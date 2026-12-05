@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>[Lesson Topic] | StudyStack Micro-Lesson</title>
+  <style data-lecture-style="studystack-lecture-v4">%%LECTURE_CSS%%</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <div class="course-id">[Subject] · Single-Point Micro-Lesson</div>
+    <div class="theme-switch" role="group" aria-label="Color theme">
+      <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+
+  <!-- Hero: never spoil the Step-0 prediction answer inside the summary card -->
+  <header class="hero">
+    <div>
+      <span class="kicker">Single Bottleneck · ~8 min</span>
+      <h1>Line one states the puzzle,<span class="accent"><span class="nb">line two names the key move</span></span></h1>
+      <p class="lede">Acknowledge what already works, isolate the one break point, and set exact expectations for the next 8 minutes.</p>
+    </div>
+    <div>
+      <div class="hero-card" aria-label="Lesson summary">
+        <div class="calc-row"><b>Given</b><span>Known conditions</span></div>
+        <div class="calc-row"><b>Break</b><span>Where intuition <span class="res">stumbles</span></span></div>
+        <div class="calc-row"><b>Goal</b><span>Predict, test boundary, solve 1 fresh variant</span></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="lesson-map" aria-label="Lesson roadmap">
+    <a class="map-card" href="#s1"><b>01</b><span>Predict first, then see why visually</span></a>
+    <a class="map-card" href="#s2"><b>02</b><span>Break the boundary condition</span></a>
+    <a class="map-card" href="#s3"><b>03</b><span>Half-step fade &amp; unhinted transfer</span></a>
+  </nav>
+
+  <div class="problem"><span class="tag">Source Prompt</span>Keep the exact problem statement and notation here.</div>
+
+  <section id="s1" aria-labelledby="h-s1">
+    <div class="section-head">
+      <div class="section-no">01</div>
+      <div><h2 id="h-s1">Look at the clean figure and predict first</h2><p class="section-intro">Step 0 hides all auxiliary lines. Commit to an intuition before unlocking the proof.</p></div>
+    </div>
+
+    <div class="stepper" data-gate="predict">
+      <figure class="stage">
+        <div class="diagram-scroll">
+          <svg viewBox="0 0 420 220" role="img" aria-label="Clean Step-0 diagram"></svg>
+        </div>
+        <figcaption>Caption describing line styles and colors.</figcaption>
+      </figure>
+      <div class="legend">
+        <span><i style="color:var(--ink)"></i>Given</span>
+        <span><i style="color:var(--blue)"></i>Group A</span>
+        <span><i style="color:var(--primary)"></i>Group B</span>
+      </div>
+      <div class="stepnav" role="group" aria-label="Step-by-step walkthrough">
+        <button type="button" data-step="0" aria-current="true">0 · Predict</button>
+        <button type="button" data-step="1">1 · First move</button>
+        <button type="button" data-step="2">2 · Visual strip</button>
+      </div>
+      <div class="steppanels">
+        <div class="steppanel" data-panel="0" data-predict="true">
+          <h3>Before revealing anything, predict:</h3>
+          <p>One sharp, non-leading question about the clean figure.</p>
+          <div class="predict-gate">
+            <div class="predict-options" role="group" aria-label="Step-0 prediction">
+              <button type="button" class="predict-opt" data-correct="true" data-fb="Exact reason why this works.">Correct intuition</button>
+              <button type="button" class="predict-opt" data-correct="false" data-fb="Why this common trap fails.">Common misconception</button>
+            </div>
+            <div class="predict-fb" hidden aria-live="polite"></div>
+            <div class="predict-actions">
+              <button type="button" class="predict-skip">Reviewing? Skip to derivation →</button>
+            </div>
+          </div>
+        </div>
+        <div class="steppanel" data-panel="1" hidden><h3>Step 1</h3><p>State object, move, and reason clearly.</p></div>
+        <div class="steppanel" data-panel="2" hidden>
+          <h3>Step 2</h3>
+          <p class="formula-block"><span class="formula">Core Equation</span></p>
+          <div class="insight say"><div class="mark">✎</div><p>How to write it cleanly on an exam: <b>concise rigorous sentence.</b></p></div>
+        </div>
+      </div>
+      <div class="step-pager">
+        <button type="button" data-step-prev>← Previous</button>
+        <span data-step-status aria-live="polite">Predict first to unlock 2 derivation steps</span>
+        <button type="button" class="next" data-step-next>Next step →</button>
+      </div>
+    </div>
+
+    <div class="concept">
+      <div class="overline">One Rule To Keep</div>
+      <blockquote>Core invariant or theorem in plain language.</blockquote>
+      <p>Explain why it holds and the exact boundary where it stops applying.</p>
+    </div>
+  </section>
+
+  <section id="s2" aria-labelledby="h-s2">
+    <div class="section-head">
+      <div class="section-no">02</div>
+      <div><h2 id="h-s2">When the rule holds vs. when it breaks</h2><p class="section-intro">Side-by-side contrast (and optional interactive boundary lab with static print-pair).</p></div>
+    </div>
+    <div class="compare">
+      <div class="cond-a"><div class="col-label">Condition A</div><p><strong>When this cue is present, use Model A.</strong></p><p>Applicability boundary.</p></div>
+      <div class="cond-b"><div class="col-label">Condition B</div><p><strong>When this cue changes, switch to Model B.</strong></p><p>Exact distinction from Condition A.</p></div>
+    </div>
+  </section>
+
+  <section id="s3" aria-labelledby="h-s3">
+    <div class="section-head">
+      <div class="section-no">03</div>
+      <div><h2 id="h-s3">Close the guide: faded step, then unhinted transfer</h2><p class="section-intro">Write your first attempt on paper before opening the answer.</p></div>
+    </div>
+    <div class="quiz">
+      <div class="faded-card">
+        <div class="q-meta"><span><span class="tag">Faded Step</span>Finish the last link</span><span>~1 min</span></div>
+        <p class="stem">The first step is already set up; complete the final step without hints.</p>
+        <div class="faded-given"><p><span class="tag green">Worked</span> Setup lines.</p></div>
+        <div class="faded-todo-label">Your turn — finish the final step:</div>
+        <div class="dot-pad" aria-hidden="true"></div>
+        <details class="ans">
+          <summary>Check Faded Step Answer (open after writing)</summary>
+          <div class="body"><p>Final step and <span class="final">result</span>.</p></div>
+        </details>
+      </div>
+
+      <div class="q-card">
+        <div class="q-meta"><span><span class="tag blue">Transfer 1</span>Independent Attempt</span><span>~3 min</span></div>
+        <p class="stem">Fresh problem with changed values/orientation and zero hints.</p>
+        <div class="dot-pad" aria-hidden="true"></div>
+        <details class="ans">
+          <summary>Check Transfer 1 Answer (open after first attempt)</summary>
+          <div class="body"><p>Key steps and <span class="final">result</span>.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="end-card" aria-labelledby="finish">
+    <h2 id="finish">Take Two Sentences With You</h2>
+    <p class="chant">Sentence one.<br>Sentence two.</p>
+    <p class="after">Same-day accuracy proves guided performance (2/5). Solve one fresh variant unhinted 2–3 days later to earn mastery.</p>
+  </section>
+
+  <footer>StudyStack Micro-Lesson · Keep your first unhinted attempt and actual minutes; respect your daily stop time.</footer>
+</main>
+<script>%%LECTURE_JS%%</script>
+</body>
+</html>

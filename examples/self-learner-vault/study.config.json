@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "mode": "self",
+  "language": "en",
+  "learner": {
+    "name": "Alex (Demo Self-Learner)",
+    "goal": "Master multivariable calculus intuition and reliable Python systems debugging"
+  },
+  "rhythm": {
+    "daily_budget_minutes": 75,
+    "stop_time": "22:00",
+    "rest_weekdays": [6]
+  },
+  "flashcards": {
+    "format": "anki-tsv"
+  },
+  "limits": {
+    "weakness_max_chars": 15000,
+    "weakness_row_max_chars": 240,
+    "focus_pool_max": 5,
+    "focus_per_subject_max": 2,
+    "focus_horizon_days": 14,
+    "snapshot_max_chars": 180,
+    "snapshot_stale_days": 14,
+    "todo_max": 10
+  },
+  "subjects": [
+    {
+      "slug": "calculus",
+      "name": "Calculus",
+      "profile_max_chars": 12000
+    },
+    {
+      "slug": "python-systems",
+      "name": "Python Systems",
+      "profile_max_chars": 12000
+    }
+  ]
+}

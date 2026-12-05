@@ -1,0 +1,14 @@
+{
+  "name": "study-stack",
+  "version": "0.2.0",
+  "description": "An anti-fluency-illusion AI learning operating system: single-hub agent skills, evidence-backed 0-5 mastery tracking, interactive predict-before-reveal micro-lessons, and deterministic vault linters.",
+  "license": "MIT",
+  "keywords": [
+    "ai-learning",
+    "agent-skills",
+    "pedagogy",
+    "mastery-learning",
+    "spaced-repetition",
+    "interactive-lectures"
+  ]
+}

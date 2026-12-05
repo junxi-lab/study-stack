@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Right-Triangle Inradius &amp; Where It Breaks | StudyStack Demo</title>
+  <style data-lecture-style="studystack-lecture-v4">/* StudyStack Lecture Engine v4 — Interactive Micro-Lesson Stylesheet
+ * Warm editorial graph-paper aesthetic with evidence-backed interactive components:
+ *   1) Step-0 Predict-Before-Reveal Gate (.predict-gate)
+ *   2) Visual-Before-Algebra Strip (.visual-strip)
+ *   3) Boundary-Breaking Micro-Lab (.lab.boundary-lab.has-print-pair)
+ *   4) Faded Half-Step Transition (.faded-card) + Unhinted Dot-Grid Transfer (.q-card / .dot-pad)
+ * Embedded inline by tools/build_lecture.py for zero-dependency offline single-file HTML.
+ */
+@layer tokens, base, layout, components, figures, utilities, print;
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+    --font-sans: "Inter", "Avenir Next", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    --font-serif: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+    --font-num: Georgia, "Times New Roman", serif;
+    --font-math: "Times New Roman", "STIX Two Math", Georgia, "Songti SC", serif;
+
+    --paper: #FFF8E9;
+    --paper-2: #F6EDDB;
+    --card: #FFFDF7;
+    --ink: #17223B;
+    --ink-2: #3C4559;
+    --muted: #596174;
+    --line: #D9CEB9;
+    --grid: rgba(23, 34, 59, 0.055);
+
+    --primary: #B92D28;        /* Vermilion: display accent, section numbers, break points, group B */
+    --primary-soft: #FDE2D8;
+    --on-primary: #FFFFFF;
+    --blue: #174EA6;           /* Cobalt: structure, auxiliary lines, group A */
+    --blue-soft: #DFEAFF;
+    --gold: #8A5900;           /* Ochre: source problem, cue callouts, exam phrasing */
+    --gold-soft: #FFF0B8;
+    --gold-line: #E6CF85;
+    --green: #176B45;          /* Pine: valid condition & verified conclusions */
+    --green-soft: #DFF2E7;
+    --err: #A12622;
+    --err-soft: #FBE1DF;
+
+    --orange: var(--primary);
+    --orange-soft: rgba(185, 45, 40, 0.13);
+    --blue-tint: rgba(23, 78, 166, 0.14);
+
+    --concept-bg: #17223B;
+    --concept-ink: #FFF8E9;
+    --concept-muted: #D7D9DC;
+    --concept-accent: #F2C35E;
+    --hard-shadow: #17223B;
+    --soft-shadow: 0 16px 46px rgba(70, 48, 22, 0.10);
+    --focus: #005FCC;
+    --radius: 20px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    accent-color: var(--blue);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --paper: #121722; --paper-2: #1B2230; --card: #1C2432;
+      --ink: #F2EEE5; --ink-2: #D4D8E0; --muted: #B8BFCC; --line: #3C4655;
+      --grid: rgba(255, 255, 255, 0.045);
+      --primary: #FF8A7E; --primary-soft: #492A2A; --on-primary: #2A0D0B;
+      --blue: #8EB6FF; --blue-soft: #263958;
+      --gold: #F2C35E; --gold-soft: #3A3018; --gold-line: #5C4C22;
+      --green: #76D5A5; --green-soft: #1D3D30;
+      --err: #FF9A91; --err-soft: #482828;
+      --orange-soft: rgba(255, 138, 126, 0.16);
+      --blue-tint: rgba(142, 182, 255, 0.16);
+      --concept-bg: #263958; --concept-ink: #F2EEE5; --concept-muted: #D0D7E3;
+      --hard-shadow: #05080D;
+      --soft-shadow: 0 18px 54px rgba(0, 0, 0, 0.28);
+      --focus: #9FC7FF;
+    }
+  }
+
+  :root[data-theme="light"] { color-scheme: light; }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #121722; --paper-2: #1B2230; --card: #1C2432;
+    --ink: #F2EEE5; --ink-2: #D4D8E0; --muted: #B8BFCC; --line: #3C4655;
+    --grid: rgba(255, 255, 255, 0.045);
+    --primary: #FF8A7E; --primary-soft: #492A2A; --on-primary: #2A0D0B;
+    --blue: #8EB6FF; --blue-soft: #263958;
+    --gold: #F2C35E; --gold-soft: #3A3018; --gold-line: #5C4C22;
+    --green: #76D5A5; --green-soft: #1D3D30;
+    --err: #FF9A91; --err-soft: #482828;
+    --orange-soft: rgba(255, 138, 126, 0.16);
+    --blue-tint: rgba(142, 182, 255, 0.16);
+    --concept-bg: #263958; --concept-ink: #F2EEE5; --concept-muted: #D0D7E3;
+    --hard-shadow: #05080D;
+    --soft-shadow: 0 18px 54px rgba(0, 0, 0, 0.28);
+    --focus: #9FC7FF;
+  }
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-block-start: 1.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-block-size: 100dvh;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.72;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--gold-soft); color: var(--ink); }
+
+  h1, h2, h3 { font-family: var(--font-serif); color: var(--ink); text-wrap: balance; margin: 0; }
+  h3 { font-size: 1.15rem; line-height: 1.45; margin-block: 1.6rem 0.5rem; }
+  p, li, blockquote { text-wrap: pretty; }
+  p { margin-block: 0.7rem; }
+  ul, ol { padding-inline-start: 1.35rem; }
+  li { margin-block: 0.35rem; }
+  strong, b { font-weight: 700; }
+  sub, sup { font-size: 0.7em; line-height: 0; }
+  a { color: var(--blue); text-underline-offset: 0.2em; }
+  button, input, textarea, summary { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  img, svg { max-inline-size: 100%; block-size: auto; }
+
+  :where(a:any-link, button, summary, [tabindex="0"]):focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  table { inline-size: 100%; border-collapse: collapse; font-size: 0.95rem; font-variant-numeric: lining-nums tabular-nums; }
+  th, td { border: 1px solid var(--line); padding: 0.55rem 0.75rem; text-align: start; vertical-align: top; }
+  th { background: var(--paper-2); font-weight: 700; }
+}
+
+@layer layout {
+  main {
+    inline-size: min(100% - 2rem, 920px);
+    margin-inline: auto;
+    padding-block-end: 4.5rem;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem 0.5rem;
+  }
+
+  .course-id {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .theme-switch {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    flex: none;
+  }
+
+  .theme-switch button {
+    min-block-size: 2.75rem;
+    min-inline-size: 3.8rem;
+    padding: 0.35rem 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .theme-switch button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 700;
+  }
+
+  header.hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 2.5rem;
+    align-items: center;
+    padding-block: 3rem 2.75rem;
+  }
+
+  header.hero > * { min-inline-size: 0; }
+
+  header.hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inline-size: min(300px, 40%);
+    aspect-ratio: 1;
+    inset-inline-end: 0;
+    inset-block-start: 1.5rem;
+    border-radius: 42% 58% 68% 32%;
+    background: var(--blue-soft);
+    opacity: 0.8;
+    rotate: -8deg;
+  }
+
+  .kicker {
+    display: inline-block;
+    padding: 0.3rem 0.65rem;
+    background: var(--gold-soft);
+    color: var(--gold);
+    border: 1px solid var(--gold-line);
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    font-variant-numeric: lining-nums;
+  }
+
+  header.hero h1 {
+    margin-block: 1.1rem 1rem;
+    font-size: clamp(1.95rem, 1.2rem + 2.8vw, 3rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  h1 .accent { display: block; color: var(--primary); }
+  .nb { display: inline-block; }
+
+  .lede {
+    max-inline-size: 36em;
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+
+  .lede strong { color: var(--ink); }
+
+  .hero-card {
+    display: grid;
+    gap: 0.65rem;
+    padding: 1.45rem 1.35rem;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 26px;
+    box-shadow: 10px 10px 0 var(--hard-shadow);
+    rotate: 1.4deg;
+  }
+
+  .calc-row {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding-block-end: 0.65rem;
+    border-block-end: 1px dashed var(--line);
+  }
+
+  .calc-row:last-child { border-block-end: 0; padding-block-end: 0; }
+  .calc-row b { font-size: 0.84rem; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+  .calc-row span { font-weight: 700; font-size: clamp(0.98rem, 0.92rem + 0.3vw, 1.14rem); line-height: 1.45; font-variant-numeric: lining-nums tabular-nums; }
+  .calc-row .res { color: var(--primary); }
+  .calc-row .ok { color: var(--green); }
+
+  .lesson-map {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-block-end: 3.25rem;
+  }
+
+  .map-card {
+    display: block;
+    min-block-size: 2.75rem;
+    padding: 1.05rem 1.1rem;
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 5px 0 var(--paper-2);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.16s var(--ease), border-color 0.16s var(--ease);
+  }
+
+  a.map-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .map-card b { display: block; color: var(--primary); font-family: var(--font-num); font-size: 1.38rem; line-height: 1.2; margin-block-end: 0.35rem; }
+  .map-card span { color: var(--muted); font-size: 0.875rem; }
+
+  section { margin-block: 3.75rem; }
+
+  .section-head {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 1.1rem;
+    align-items: start;
+    margin-block-end: 1.4rem;
+  }
+
+  .section-head > * { min-inline-size: 0; }
+
+  .section-no {
+    font-family: var(--font-num);
+    font-size: 3.5rem;
+    line-height: 1;
+    color: var(--primary);
+    border-block-start: 4px solid var(--primary);
+    padding-block-start: 0.45rem;
+    font-variant-numeric: lining-nums;
+  }
+
+  .section-head h2 {
+    font-size: clamp(1.55rem, 1.15rem + 1.7vw, 2.3rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-block-end: 0.45rem;
+  }
+
+  .section-intro { margin: 0; color: var(--muted); max-inline-size: 44em; }
+  .section-intro b, .section-intro strong { color: var(--ink); }
+
+  footer {
+    border-block-start: 1px solid var(--line);
+    margin-block-start: 3.5rem;
+    padding-block-start: 1.25rem;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.75;
+  }
+}
+
+@layer components {
+  .problem {
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-line);
+    border-inline-start: 5px solid var(--gold);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    margin-block: 0 2rem;
+    font-size: 1rem;
+  }
+
+  .problem > :first-child { margin-block-start: 0; }
+  .problem > :last-child { margin-block-end: 0; }
+
+  .tag {
+    display: inline-block;
+    margin-inline-end: 0.45rem;
+    padding: 0.05rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+    vertical-align: 1px;
+    background: var(--card);
+    border: 1px solid var(--gold-line);
+    color: var(--gold);
+  }
+
+  .tag.blue { background: var(--blue-soft); border-color: transparent; color: var(--blue); }
+  .tag.red, .tag.orange { background: var(--primary-soft); border-color: transparent; color: var(--primary); }
+  .tag.green { background: var(--green-soft); border-color: transparent; color: var(--green); }
+
+  .concept {
+    background: var(--concept-bg);
+    color: var(--concept-ink);
+    border-radius: var(--radius);
+    padding: clamp(1.4rem, 5vw, 2.5rem);
+    box-shadow: var(--soft-shadow);
+    margin-block-start: 1.4rem;
+  }
+
+  .concept .overline { font-size: 0.8125rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--concept-accent); font-weight: 800; }
+  .concept blockquote { font-family: var(--font-serif); font-size: clamp(1.18rem, 1rem + 0.9vw, 1.55rem); line-height: 1.6; margin: 0.75rem 0; }
+  .concept p { color: var(--concept-muted); margin: 0; max-inline-size: 46em; }
+  .concept b, .concept strong { color: var(--concept-ink); }
+
+  .insight {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.9rem;
+    align-items: start;
+    background: var(--blue-soft);
+    border-inline-start: 5px solid var(--blue);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    margin-block-start: 1.15rem;
+  }
+
+  .insight > * { min-inline-size: 0; }
+  .insight .mark { font: 700 1.6rem/1 var(--font-num); color: var(--blue); }
+  .insight p { margin: 0; }
+  .insight.say { background: var(--gold-soft); border-inline-start-color: var(--gold); }
+  .insight.say .mark { color: var(--gold); }
+
+  .stepper { margin-block-start: 1.4rem; }
+
+  figure.stage {
+    margin: 0;
+    padding: 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+    text-align: center;
+  }
+
+  .diagram-scroll, .figure-scroll, .tablewrap { inline-size: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  figure.stage svg { display: block; inline-size: 100%; max-inline-size: 540px; margin-inline: auto; }
+  figure.stage svg.wide { max-inline-size: 640px; }
+  figure.stage figcaption { margin-block-start: 0.6rem; font-size: 0.875rem; color: var(--muted); text-align: center; }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    align-items: center;
+    margin-block: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .legend > span > i:first-child { display: inline-block; inline-size: 20px; border-block-start: 3px solid currentColor; vertical-align: middle; margin-inline-end: 0.35rem; }
+
+  .stepnav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 0.5rem;
+    margin-block: 0.75rem;
+  }
+
+  .stepnav button {
+    min-block-size: 3.3rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--card);
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.35;
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+
+  .stepnav button:hover:not([aria-current="true"]) { border-color: var(--primary); color: var(--ink); }
+
+  .stepnav button[aria-current="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .steppanel {
+    margin: 0;
+    padding: 1rem 1.15rem;
+    border-radius: 12px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+
+  .steppanel[data-predict="true"] { background: var(--gold-soft); border-color: var(--gold-line); }
+  .steppanel h3 { margin-block: 0 0.4rem; font-family: var(--font-sans); font-size: 1.05rem; }
+  .steppanel p { margin-block: 0.45rem; }
+  .steppanel > :last-child { margin-block-end: 0; }
+
+  .step-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .step-pager button {
+    min-block-size: 2.75rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .step-pager button.next { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 700; }
+  .step-pager button:disabled { opacity: 0.45; cursor: default; }
+
+  .compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-block-start: 1.25rem;
+  }
+
+  .compare > div {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    padding: 1rem 1.15rem;
+    min-inline-size: 0;
+  }
+
+  .compare > div > :first-child { margin-block-start: 0; }
+  .compare > div > :last-child { margin-block-end: 0; }
+  .compare .was { background: var(--err-soft); border-color: transparent; }
+  .compare .should { background: var(--green-soft); border-color: transparent; }
+  .compare .cond-a { border-block-start: 4px solid var(--blue); }
+  .compare .cond-b { border-block-start: 4px solid var(--primary); }
+
+  .col-label {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-block-end: 0.4rem;
+    color: var(--ink);
+  }
+
+  .was .col-label { color: var(--err); }
+  .should .col-label { color: var(--green); }
+  .cond-a .col-label { color: var(--blue); }
+  .cond-b .col-label { color: var(--primary); }
+
+  .math, .proof { font-family: var(--font-math); font-variant-numeric: lining-nums; }
+  .formula {
+    display: inline-block;
+    font-family: var(--font-math);
+    font-size: 1.15rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 10px;
+    background: var(--green-soft);
+    color: var(--ink);
+  }
+  .formula-block { text-align: center; margin-block: 0.75rem; }
+  .frac, .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 0.88em; line-height: 1.2; margin-inline: 0.15em; }
+  .frac > span:first-child, .fr > i { font-style: normal; border-block-end: 1.2px solid currentColor; padding: 0 0.3em 0.1em; }
+  .frac > span:last-child, .fr > u { text-decoration: none; padding: 0.1em 0.3em 0; }
+
+  .lab { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.05rem 1.15rem; margin-block: 1.2rem; }
+
+  /* Step-0 Predict-Before-Reveal Gate */
+  .predict-gate { margin-block-start: 0.85rem; }
+  .predict-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.55rem;
+    margin-block-start: 0.65rem;
+  }
+  .predict-opt {
+    min-block-size: 2.75rem;
+    padding: 0.55rem 0.85rem;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: start;
+    transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease);
+  }
+  .predict-opt:hover { border-color: var(--blue); }
+  .predict-opt[aria-pressed="true"] { border-width: 2px; border-color: var(--blue); background: var(--blue-soft); font-weight: 700; }
+  .predict-opt[data-state="right"] { border-color: var(--green); background: var(--green-soft); color: var(--ink); }
+  .predict-opt[data-state="miss"] { border-color: var(--err); background: var(--err-soft); color: var(--ink); }
+  .predict-fb {
+    margin-block-start: 0.7rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    border-inline-start: 4px solid var(--blue);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+  .predict-fb[data-kind="right"] { border-inline-start-color: var(--green); background: var(--green-soft); }
+  .predict-fb[data-kind="miss"] { border-inline-start-color: var(--err); background: var(--err-soft); }
+  .predict-fb .fb-badge { display: inline-block; margin-inline-end: 0.45rem; font-weight: 800; color: var(--ink); }
+  .predict-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-start: 0.45rem;
+  }
+  .predict-skip {
+    min-block-size: 2.75rem;
+    padding: 0.35rem 0.65rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.84rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .predict-skip:hover { color: var(--ink); }
+  .stepper[data-gate="predict"]:not([data-unlocked="true"]) .stepnav button:not([data-step="0"]) {
+    background: var(--paper);
+    border-style: dashed;
+    color: var(--muted);
+  }
+
+  /* Visual Strip Before Algebra */
+  .visual-strip {
+    margin-block: 0.95rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+  }
+  .vstrip-title { font-size: 0.875rem; font-weight: 700; color: var(--muted); margin-block-end: 0.65rem; }
+  .vstrip-rows { display: grid; gap: 0.55rem; min-inline-size: 280px; }
+  .vstrip-row { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.65rem; align-items: center; }
+  .vstrip-label { font-family: var(--font-math); font-size: 0.9rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .vstrip-track { display: flex; gap: 3px; align-items: stretch; min-block-size: 2.25rem; }
+  .vstrip-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    padding: 0.2rem 0.25rem;
+    border-radius: 7px;
+    font-family: var(--font-math);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .vstrip-seg.seg-g { background: var(--green-soft); border: 1.5px solid var(--green); }
+  .vstrip-seg.seg-b { background: var(--blue-soft); border: 1.5px solid var(--blue); }
+  .vstrip-seg.seg-o { background: var(--primary-soft); border: 1.5px solid var(--primary); }
+  .vstrip-seg.seg-c { background: var(--paper-2); border: 1.5px solid var(--ink); }
+  .vstrip-seg.seg-gap { background: transparent; border: 1.5px dashed var(--green); color: var(--green); }
+  .vstrip-note { margin-block: 0.6rem 0 0; font-size: 0.9rem; color: var(--ink-2); }
+
+  /* Boundary-Breaking Micro-Lab */
+  .boundary-lab { margin-block-start: 1.4rem; }
+  .lab-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    margin-block-end: 0.75rem;
+  }
+  .lab-head h3 { margin: 0; font-family: var(--font-sans); font-size: 1.08rem; }
+  .lab-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 800;
+  }
+  .lab-badge.ok { background: var(--green-soft); color: var(--green); border: 1px solid var(--green); }
+  .lab-badge.fail { background: var(--err-soft); color: var(--err); border: 1px solid var(--err); }
+  .lab-controls {
+    display: grid;
+    gap: 0.65rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+    margin-block: 0.75rem;
+  }
+  .lab-slider-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .lab-slider-row label { font-weight: 700; font-size: 0.9375rem; color: var(--ink); }
+  .lab-range { flex: 1 1 180px; min-block-size: 2.75rem; accent-color: var(--primary); cursor: pointer; }
+  .lab-val {
+    font-family: var(--font-math);
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--primary);
+    min-inline-size: 4.5rem;
+    text-align: end;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .lab-presets { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .lab-presets button {
+    min-block-size: 2.75rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .lab-presets button[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+    font-weight: 700;
+  }
+  .lab-readout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-block-start: 0.75rem; }
+  .lab-metric {
+    padding: 0.65rem 0.85rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .lab-metric b { display: block; color: var(--muted); font-size: 0.8125rem; margin-block-end: 0.15rem; }
+  .lab-metric .stat { font-weight: 800; }
+  .lab-metric .stat.ok { color: var(--green); }
+  .lab-metric .stat.fail { color: var(--err); }
+  .lab-print-pair { display: none; }
+  .lab-print-card { border: 1px solid var(--line); border-radius: 12px; padding: 0.65rem; background: var(--card); }
+  .lab-print-card figcaption { margin-block-start: 0.4rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; }
+
+  /* Faded Half-Step Transition + Independent Transfer Practice */
+  .quiz { display: grid; gap: 1rem; }
+
+  .faded-card {
+    border: 1px solid var(--line);
+    border-inline-start: 5px solid var(--gold);
+    background: var(--card);
+    border-radius: 18px;
+    padding: 1.35rem;
+  }
+  .faded-card .stem { margin-block: 0 0.85rem; font-size: 1.05rem; font-weight: 700; line-height: 1.7; }
+  .faded-given { padding: 0.75rem 0.95rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); margin-block-end: 0.75rem; }
+  .faded-given p { margin-block: 0.35rem; }
+  .faded-given > :first-child { margin-block-start: 0; }
+  .faded-given > :last-child { margin-block-end: 0; }
+  .faded-todo-label { font-size: 0.9rem; font-weight: 700; color: var(--gold); margin-block: 0.25rem 0.35rem; }
+
+  .q-card { border: 1px solid var(--line); background: var(--card); border-radius: 18px; padding: 1.35rem; }
+  .q-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-block-end: 0.5rem; font-size: 0.8125rem; color: var(--muted); }
+  .q-card .stem { margin-block: 0 0.85rem; font-size: 1.05rem; font-weight: 700; line-height: 1.7; }
+  .q-card figure.stage { margin-block: 0.25rem 0.85rem; background: var(--paper); }
+
+  .dot-pad {
+    min-block-size: 6rem;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    background-color: var(--paper);
+    background-image: radial-gradient(circle, rgba(127, 120, 105, 0.38) 1px, transparent 1.2px);
+    background-size: 16px 16px;
+    margin-block: 0.75rem;
+  }
+
+  details.ans { border-block-start: 1px solid var(--line); margin-block-start: 0.25rem; }
+  summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-block-size: 2.75rem;
+    padding-block: 0.55rem;
+    font-weight: 700;
+    color: var(--blue);
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: "";
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    rotate: -45deg;
+    flex: none;
+  }
+  details[open] > summary::before { rotate: 45deg; }
+  details .body { padding-block: 0.25rem 0.5rem; }
+  details .body > :first-child { margin-block-start: 0; }
+  details .body > :last-child { margin-block-end: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    summary::before { transition: rotate 0.18s var(--ease); }
+  }
+
+  .final { color: var(--green); font-weight: 800; }
+
+  .end-card {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-radius: 26px;
+    padding: clamp(1.6rem, 6vw, 2.8rem);
+    box-shadow: var(--soft-shadow);
+  }
+  .end-card h2 { color: var(--on-primary); font-size: clamp(1.45rem, 1.15rem + 1.3vw, 2rem); margin-block-end: 0.75rem; }
+  .end-card .chant { font-family: var(--font-serif); font-size: clamp(1.12rem, 0.98rem + 0.8vw, 1.48rem); line-height: 1.65; margin: 0; }
+  .end-card .after { margin-block: 1rem 0; font-size: 0.9rem; opacity: 0.92; }
+
+  :root[data-theme="dark"] .end-card { background: var(--primary-soft); color: var(--ink); }
+  :root[data-theme="dark"] .end-card h2 { color: var(--ink); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .end-card { background: var(--primary-soft); color: var(--ink); }
+    :root:not([data-theme="light"]) .end-card h2 { color: var(--ink); }
+  }
+}
+
+@layer figures {
+  .s-side { stroke: var(--ink); stroke-width: 2.1; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .s-given { stroke: var(--ink); stroke-width: 1.65; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .s-aux, .s-aux2 { stroke: var(--blue); stroke-width: 2; fill: none; stroke-dasharray: 6 4; stroke-linecap: round; }
+  .s-auxo { stroke: var(--primary); stroke-width: 2.1; fill: none; stroke-dasharray: 6 4; stroke-linecap: round; }
+  .s-auxg { stroke: var(--green); stroke-width: 2.1; fill: none; stroke-dasharray: 5 3; stroke-linecap: round; }
+  .s-ghost { stroke: var(--muted); stroke-width: 1.45; fill: none; stroke-dasharray: 4 4; opacity: 0.55; }
+  .s-arc { stroke: var(--muted); stroke-width: 1.55; fill: none; }
+  .s-arcb { stroke: var(--blue); stroke-width: 2; fill: none; }
+  .s-arco { stroke: var(--primary); stroke-width: 2.05; fill: none; }
+  .s-arcg { stroke: var(--green); stroke-width: 2.15; fill: none; }
+  .s-mark { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+  .s-markb { stroke: var(--blue); stroke-width: 1.85; fill: none; }
+  .s-marko { stroke: var(--primary); stroke-width: 1.95; fill: none; }
+  .s-markg { stroke: var(--green); stroke-width: 2.05; fill: none; }
+  .hl-g { stroke: var(--green); stroke-width: 7.5; opacity: 0.25; fill: none; stroke-linecap: round; }
+  .hl-o { stroke: var(--primary); stroke-width: 7.5; opacity: 0.24; fill: none; stroke-linecap: round; }
+  .hl-b { stroke: var(--blue); stroke-width: 7.5; opacity: 0.24; fill: none; stroke-linecap: round; }
+  .wg-b { fill: var(--blue-tint); stroke: none; }
+  .wg-o { fill: var(--orange-soft); stroke: none; }
+  .wg-g { fill: var(--green-soft); stroke: none; }
+  .dot { fill: var(--ink); stroke: var(--card); stroke-width: 1.2; }
+  .dot-g { fill: var(--green); stroke: var(--card); stroke-width: 1.2; }
+  .dot-b { fill: var(--blue); stroke: var(--card); stroke-width: 1.2; }
+  .dot-o { fill: var(--primary); stroke: var(--card); stroke-width: 1.2; }
+  .lbl, .lbl2 { paint-order: stroke; stroke: var(--card); stroke-width: 3.6px; stroke-linejoin: round; }
+  .lbl { font-family: var(--font-math); font-style: italic; font-size: 17px; fill: var(--ink); }
+  .lbl2 { font-family: var(--font-math); font-size: 14.5px; fill: var(--ink-2); }
+  .lbl2.b { fill: var(--blue); font-weight: 700; }
+  .lbl2.o { fill: var(--primary); font-weight: 700; }
+  .lbl2.g { fill: var(--green); font-weight: 700; }
+  .lbl2.sm { font-size: 12.5px; }
+  .anno { opacity: 0; pointer-events: none; }
+  .anno.show { opacity: 1; pointer-events: auto; }
+  [data-dim].dim { opacity: 0.2; }
+  @media (prefers-reduced-motion: no-preference) {
+    .anno, [data-dim] { transition: opacity 0.24s var(--ease); }
+  }
+}
+
+@layer utilities {
+  .muted { color: var(--muted); }
+  .unit { white-space: nowrap; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 760px) {
+    header.hero { grid-template-columns: 1fr; padding-block: 2.1rem 2.25rem; gap: 1.8rem; }
+    header.hero::before { inline-size: 200px; inset-block-start: auto; inset-block-end: 2.5rem; }
+    .hero-card { rotate: 0deg; inline-size: calc(100% - 10px); }
+    .lesson-map { grid-template-columns: 1fr; gap: 0.5rem; margin-block-end: 2.25rem; }
+    .map-card { display: grid; grid-template-columns: 2.6rem 1fr; align-items: center; padding: 0.85rem 1rem; }
+    .map-card b { margin: 0; }
+    .section-head { grid-template-columns: 52px 1fr; }
+    .section-no { font-size: 2.5rem; }
+    .compare, .lab-readout { grid-template-columns: 1fr; }
+    section { margin-block: 2.8rem; }
+  }
+
+  @media (max-width: 430px) {
+    .topbar { align-items: flex-start; }
+    .course-id { font-size: 0.75rem; letter-spacing: 0.08em; padding-block-start: 0.65rem; }
+    header.hero h1 { font-size: 1.9rem; }
+    .section-head { grid-template-columns: 1fr; gap: 0.45rem; }
+    .section-no { font-size: 2.3rem; inline-size: max-content; padding-inline-end: 0.75rem; }
+    .calc-row { grid-template-columns: 1fr; gap: 0.15rem; }
+    .stepnav { grid-template-columns: 1fr 1fr; }
+    .step-pager { flex-wrap: wrap; justify-content: center; }
+    .step-pager [data-step-status] { order: -1; flex: 1 0 100%; text-align: center; }
+    .predict-options { grid-template-columns: 1fr; }
+    .vstrip-rows { min-inline-size: 0; }
+    .vstrip-row { grid-template-columns: 1fr; gap: 0.25rem; }
+    .vstrip-seg { font-size: 0.78rem; padding: 0.2rem 0.15rem; }
+    .concept { padding: 1.25rem; }
+    .q-card, .faded-card { padding: 1.1rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  @media (forced-colors: active) {
+    .hero-card, .q-card, .faded-card, .visual-strip, .lab, .predict-opt, .predict-fb, figure.stage, .compare > div, .problem { border: 1px solid CanvasText; }
+    .stepnav button[aria-current="true"], .theme-switch button[aria-pressed="true"], .lab-presets button[aria-pressed="true"], .predict-opt[aria-pressed="true"] {
+      forced-color-adjust: none; background: Highlight; color: HighlightText;
+    }
+  }
+}
+
+@layer print {
+  @media print {
+    body { background: #FFFFFF !important; }
+    .theme-switch, .step-pager, header.hero::before, .lab-controls, .predict-skip, .predict-fb { display: none !important; }
+    .hero-card { rotate: 0deg; box-shadow: none; }
+    .diagram-scroll, .figure-scroll, .tablewrap { overflow: visible !important; }
+    .q-card, .faded-card, .visual-strip, figure.stage, .compare > div, .concept, .end-card { box-shadow: none; break-inside: avoid; }
+    .lab.has-print-pair .lab-live, .lab.has-print-pair .lab-readout, .lab.has-print-pair .lab-badge { display: none !important; }
+    .lab.has-print-pair .lab-print-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  }
+}</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <div class="course-id">Geometry · StudyStack v4 Interactive Demo</div>
+    <div class="theme-switch" role="group" aria-label="Color theme">
+      <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+
+  <!-- Hero summary intentionally withholds the final formula so Step 0 stays unspoiled -->
+  <header class="hero">
+    <div>
+      <span class="kicker">Single-Point Micro-Lesson · ~8 min</span>
+      <h1>Why a right triangle's inradius pops out visually,<span class="accent"><span class="nb">and the exact angle where it breaks</span></span></h1>
+      <p class="lede">Most learners confuse the <strong>circumcircle</strong> (through the corners) with the <strong>incircle</strong> (tangent to all three sides), or memorize a formula without seeing its hidden 90° square. Predict first, watch the segments line up, then break the 90° corner yourself.</p>
+    </div>
+    <div>
+      <div class="hero-card" aria-label="Lesson summary">
+        <div class="calc-row"><b>Given</b><span>Right △<i>ABC</i> with legs 6, 8 and hypotenuse 10</span></div>
+        <div class="calc-row"><b>Trap</b><span>Jumping to half the hypotenuse <span class="res">(that's the circumradius!)</span></span></div>
+        <div class="calc-row"><b>This Page</b><span>Predict → Visual strip → Break 90° lab → 1 unhinted transfer</span></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="lesson-map" aria-label="Lesson roadmap">
+    <a class="map-card" href="#s1"><b>01</b><span>Predict first, then line up the tangent bars</span></a>
+    <a class="map-card" href="#s2"><b>02</b><span>Drag ∠C off 90° and watch the formula break</span></a>
+    <a class="map-card" href="#s3"><b>03</b><span>Faded half-step, then one unhinted transfer</span></a>
+  </nav>
+
+  <div class="problem"><span class="tag">Core Puzzle</span>In right triangle <i>ABC</i>, ∠<i>C</i> = 90°, leg <i>AC</i> = 6, leg <i>BC</i> = 8, and hypotenuse <i>AB</i> = 10. A circle sits snugly inside △<i>ABC</i>, touching all three sides. Find its radius <i>r</i>—and explain what breaks if ∠<i>C</i> is no longer 90°.</div>
+
+  <!-- SECTION 01: STEP-0 PREDICT-BEFORE-REVEAL + VISUAL STRIP -->
+  <section id="s1" aria-labelledby="h-s1">
+    <div class="section-head">
+      <div class="section-no">01</div>
+      <div>
+        <h2 id="h-s1">Clean figure first: predict before unlocking the proof</h2>
+        <p class="section-intro">Step 0 deliberately hides every auxiliary radius and tangent split. Commit to an answer first so your brain notices where intuition succeeds or slips.</p>
+      </div>
+    </div>
+
+    <div class="stepper" data-gate="predict">
+      <figure class="stage">
+        <div class="diagram-scroll">
+          <!-- Mathematically computed 6-8-10 triangle (scale 24 px/unit, C=(116,200), A=(116,56), B=(308,200), I=(164,152), r=48) -->
+          <svg viewBox="0 0 420 245" role="img" aria-label="Right triangle ABC with legs 6 and 8, hypotenuse 10, and an inscribed circle">
+            <!-- Step 1: green corner square fill -->
+            <rect class="wg-g anno" data-steps="1,2,3" x="116" y="152" width="48" height="48" />
+
+            <!-- Step 2-3: colored tangent highlights (blue x=4 pair, vermilion y=6 pair, green r=2 corner) -->
+            <line class="hl-g anno" data-steps="2,3" x1="116" y1="152" x2="116" y2="200" />
+            <line class="hl-g anno" data-steps="2,3" x1="116" y1="200" x2="164" y2="200" />
+            <line class="hl-b anno" data-steps="2,3" x1="116" y1="56" x2="116" y2="152" />
+            <line class="hl-b anno" data-steps="2,3" x1="116" y1="56" x2="192.8" y2="113.6" />
+            <line class="hl-o anno" data-steps="2,3" x1="164" y1="200" x2="308" y2="200" />
+            <line class="hl-o anno" data-steps="2,3" x1="192.8" y1="113.6" x2="308" y2="200" />
+
+            <!-- Base clean figure (always visible) -->
+            <polygon class="s-side" points="116,56 116,200 308,200" />
+            <path class="s-mark" d="M 126,200 L 126,190 L 116,190" />
+            <circle class="s-given" cx="164" cy="152" r="48" />
+
+            <!-- Step 1+: perpendicular radii to tangent points E, F, D -->
+            <line class="s-auxg anno" data-steps="1,2,3" x1="164" y1="152" x2="116" y2="152" />
+            <line class="s-auxg anno" data-steps="1,2,3" x1="164" y1="152" x2="164" y2="200" />
+            <line class="s-aux anno" data-steps="1,2,3" x1="164" y1="152" x2="192.8" y2="113.6" />
+            <path class="s-markg anno" data-steps="1,2,3" d="M 126,152 L 126,162 L 116,162" />
+            <path class="s-markg anno" data-steps="1,2,3" d="M 164,190 L 154,190 L 154,200" />
+            <path class="s-markb anno" data-steps="1,2,3" d="M 200.0,119.0 L 194.6,126.2 L 187.4,120.8" />
+
+            <!-- Dots -->
+            <circle class="dot" cx="116" cy="56" r="3" />
+            <circle class="dot" cx="116" cy="200" r="3" />
+            <circle class="dot" cx="308" cy="200" r="3" />
+            <circle class="dot-g anno" data-steps="1,2,3" cx="164" cy="152" r="3.4" />
+            <circle class="dot-g anno" data-steps="1,2,3" cx="116" cy="152" r="3" />
+            <circle class="dot-g anno" data-steps="1,2,3" cx="164" cy="200" r="3" />
+            <circle class="dot-b anno" data-steps="1,2,3" cx="192.8" cy="113.6" r="3" />
+
+            <!-- Vertex labels -->
+            <text class="lbl" x="100" y="50">A</text>
+            <text class="lbl" x="96" y="214">C</text>
+            <text class="lbl" x="316" y="214">B</text>
+
+            <!-- Original side length labels (dimmed once decomposed) -->
+            <text class="lbl2" data-dim="2,3" x="62" y="132">a = 6</text>
+            <text class="lbl2" data-dim="2,3" x="208" y="236" text-anchor="middle">b = 8</text>
+            <text class="lbl2" data-dim="2,3" x="236" y="114">c = 10</text>
+
+            <!-- Step 1 labels -->
+            <text class="lbl2 g anno" data-steps="1,2,3" x="171" y="164">I</text>
+            <text class="lbl2 g sm anno" data-steps="1,2,3" x="99" y="156">E</text>
+            <text class="lbl2 g sm anno" data-steps="1,2,3" x="164" y="218" text-anchor="middle">F</text>
+            <text class="lbl2 b sm anno" data-steps="1,2,3" x="201" y="106">D</text>
+            <text class="lbl2 g sm anno" data-steps="1,2,3" x="140" y="146" text-anchor="middle">r</text>
+            <text class="lbl2 g sm anno" data-steps="1,2,3" x="173" y="180">r</text>
+
+            <!-- Step 2-3 tangent segment labels -->
+            <text class="lbl2 b anno" data-steps="2,3" x="78" y="108">x</text>
+            <text class="lbl2 b anno" data-steps="2,3" x="163" y="76">x</text>
+            <text class="lbl2 o anno" data-steps="2,3" x="236" y="218" text-anchor="middle">y</text>
+            <text class="lbl2 o anno" data-steps="2,3" x="266" y="148">y</text>
+          </svg>
+        </div>
+        <figcaption>Green = corner square <i>CEIF</i> of side <i>r</i>; Blue = equal tangents from <i>A</i>; Vermilion = equal tangents from <i>B</i>.</figcaption>
+      </figure>
+
+      <div class="legend">
+        <span><i style="color:var(--ink)"></i>Given triangle &amp; incircle</span>
+        <span><i style="color:var(--green)"></i>Corner square (<i>r</i>)</span>
+        <span><i style="color:var(--blue)"></i>Tangents from <i>A</i> (<i>x</i>)</span>
+        <span><i style="color:var(--primary)"></i>Tangents from <i>B</i> (<i>y</i>)</span>
+      </div>
+
+      <div class="stepnav" role="group" aria-label="Step-by-step walkthrough">
+        <button type="button" data-step="0" aria-current="true">0 · Predict</button>
+        <button type="button" data-step="1">1 · Corner square</button>
+        <button type="button" data-step="2">2 · Tangent pairs</button>
+        <button type="button" data-step="3">3 · Visual strip</button>
+      </div>
+
+      <div class="steppanels">
+        <div class="steppanel" data-panel="0" data-predict="true">
+          <h3>Before revealing a single auxiliary line, what is the inradius <i>r</i>?</h3>
+          <p>Look at the 6–8–10 right triangle above and commit to your best estimate first:</p>
+          <div class="predict-gate">
+            <div class="predict-options" role="group" aria-label="Step-0 prediction">
+              <button type="button" class="predict-opt" data-correct="false" data-fb="5 is half the hypotenuse — that's the circumradius R (circle through vertices A, B, C), way too large to fit inside legs 6 and 8.">r = 5 (half the hypotenuse)</button>
+              <button type="button" class="predict-opt" data-correct="false" data-fb="3 is half the short leg, which would require diameter 6 — the circle would squeeze into the tilted hypotenuse before reaching height 6.">r = 3 (half the short leg)</button>
+              <button type="button" class="predict-opt" data-correct="true" data-fb="Exact! Diameter 4 fits cleanly inside legs 6 and 8 while staying tangent to the hypotenuse. Click Step 1 to see why it equals (6 + 8 − 10) / 2.">r = 2</button>
+            </div>
+            <div class="predict-fb" hidden aria-live="polite"></div>
+            <div class="predict-actions">
+              <button type="button" class="predict-skip">Already know this? Skip to derivation →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="steppanel" data-panel="1" hidden>
+          <h3>Step 1: Drop radii to the tangent points — a hidden <i>r × r</i> square appears</h3>
+          <p>Every radius to a tangent point is perpendicular to that side: <i>IE</i> ⊥ <i>AC</i> and <i>IF</i> ⊥ <i>BC</i>. Combined with ∠<i>C</i> = 90°, quadrilateral <i>CEIF</i> has three right angles (a rectangle) plus adjacent equal radii <i>IE</i> = <i>IF</i> = <i>r</i> — so <b><i>CEIF</i> is a square of side <i>r</i></b>, giving <b><i>CE</i> = <i>CF</i> = <i>r</i></b>.</p>
+        </div>
+
+        <div class="steppanel" data-panel="2" hidden>
+          <h3>Step 2: Two tangents from the same outside vertex have equal length</h3>
+          <p>From vertex <i>A</i>, the two tangent segments to the circle match: <b><i>AE</i> = <i>AD</i> = <i>x</i></b> (blue). From vertex <i>B</i>, the two tangent segments also match: <b><i>BF</i> = <i>BD</i> = <i>y</i></b> (vermilion). Now every side is split cleanly into just three colors: <i>a</i> = <i>r</i> + <i>x</i>, <i>b</i> = <i>r</i> + <i>y</i>, and <i>c</i> = <i>x</i> + <i>y</i>.</p>
+        </div>
+
+        <div class="steppanel" data-panel="3" hidden>
+          <h3>Step 3: Line up the bars visually before writing algebra</h3>
+          <div class="visual-strip">
+            <div class="vstrip-title">Compare the sum of the two legs (<i>a</i> + <i>b</i>) directly against the hypotenuse (<i>c</i>)</div>
+            <div class="vstrip-rows">
+              <div class="vstrip-row">
+                <span class="vstrip-label"><i>a</i> + <i>b</i> = 14</span>
+                <div class="vstrip-track">
+                  <span class="vstrip-seg seg-b" style="flex:4"><i>x</i> = 4</span>
+                  <span class="vstrip-seg seg-o" style="flex:6"><i>y</i> = 6</span>
+                  <span class="vstrip-seg seg-g" style="flex:2"><i>r</i></span>
+                  <span class="vstrip-seg seg-g" style="flex:2"><i>r</i></span>
+                </div>
+              </div>
+              <div class="vstrip-row">
+                <span class="vstrip-label"><i>c</i> = 10</span>
+                <div class="vstrip-track">
+                  <span class="vstrip-seg seg-b" style="flex:4"><i>x</i> = 4</span>
+                  <span class="vstrip-seg seg-o" style="flex:6"><i>y</i> = 6</span>
+                  <span class="vstrip-seg seg-gap" style="flex:4">leftover = 2<i>r</i> = 4</span>
+                </div>
+              </div>
+            </div>
+            <p class="vstrip-note">Because the blue <i>x</i> and vermilion <i>y</i> cancel identically, subtracting the hypotenuse from the two legs leaves exactly <b>two green copies of <i>r</i></b>.</p>
+          </div>
+          <p class="formula-block"><span class="formula"><i>r</i> = <span class="frac"><span><i>a</i> + <i>b</i> − <i>c</i></span><span>2</span></span> = <span class="frac"><span>6 + 8 − 10</span><span>2</span></span> = 2</span></p>
+          <div class="insight say"><div class="mark">✎</div><p>Rigorous proof sentence: <b>Because ∠<i>C</i> = 90° and <i>IE</i> ⊥ <i>AC</i>, <i>IF</i> ⊥ <i>BC</i> with <i>IE</i> = <i>IF</i> = <i>r</i>, <i>CEIF</i> is a square (<i>CE</i> = <i>CF</i> = <i>r</i>); by equal tangents, <i>a</i> + <i>b</i> − <i>c</i> = 2<i>r</i>, so <i>r</i> = (<i>a</i> + <i>b</i> − <i>c</i>)/2.</b></p></div>
+        </div>
+      </div>
+
+      <div class="step-pager">
+        <button type="button" data-step-prev>← Previous</button>
+        <span data-step-status aria-live="polite">Predict first to unlock 3 derivation steps</span>
+        <button type="button" class="next" data-step-next>Next step →</button>
+      </div>
+    </div>
+
+    <div class="concept">
+      <div class="overline">One Structural Invariant</div>
+      <blockquote><i>r</i> = (<i>a</i> + <i>b</i> − <i>c</i>) / 2 is really a shortcut for "corner tangent length <i>CE</i> equals radius <i>r</i>."</blockquote>
+      <p>The tangent length <i>CE</i> = (<i>a</i> + <i>b</i> − <i>c</i>)/2 holds in <b>every</b> triangle. What makes a right triangle special is that ∠<i>C</i> = 90° forces corner <i>CEIF</i> to be a square, turning <i>CE</i> into <i>r</i>.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 02: INTERACTIVE BOUNDARY-BREAKING MICRO-LAB + COMPARE -->
+  <section id="s2" aria-labelledby="h-s2">
+    <div class="section-head">
+      <div class="section-no">02</div>
+      <div>
+        <h2 id="h-s2">Break the premise: drag ∠<i>C</i> away from 90°</h2>
+        <p class="section-intro">A theorem isn't truly understood until you see the exact condition that breaks it. Keep legs <i>a</i> = 6 and <i>b</i> = 8 fixed and tilt ∠<i>C</i>.</p>
+      </div>
+    </div>
+
+    <div class="lab boundary-lab has-print-pair" aria-label="Interactive boundary-breaking lab for right-triangle inradius">
+      <div class="lab-head">
+        <h3>Does (<i>a</i> + <i>b</i> − <i>c</i>) / 2 still equal the true inradius <i>r</i>?</h3>
+        <span class="lab-badge ok" id="lab-status">∠C = 90° · Formula Valid ✓</span>
+      </div>
+
+      <div class="lab-live">
+        <figure class="stage">
+          <div class="diagram-scroll">
+            <svg id="lab-svg" viewBox="0 0 420 220" role="img" aria-label="Dynamic triangle showing corner quadrilateral CEIF deforming as angle C changes">
+              <polygon id="lab-quad" class="wg-g" points="140,182 140,142 180,142 180,182" />
+              <polygon id="lab-tri" class="s-side" points="140,62 140,182 300,182" />
+              <circle id="lab-circ" class="s-given" cx="180" cy="142" r="40" />
+              <line id="lab-ie" class="s-auxg" x1="180" y1="142" x2="140" y2="142" />
+              <line id="lab-if" class="s-auxg" x1="180" y1="142" x2="180" y2="182" />
+              <line id="lab-ce" class="hl-o" x1="140" y1="182" x2="140" y2="142" />
+              <circle id="lab-dot-a" class="dot" cx="140" cy="62" r="3" />
+              <circle class="dot" cx="140" cy="182" r="3" />
+              <circle class="dot" cx="300" cy="182" r="3" />
+              <circle id="lab-dot-i" class="dot-g" cx="180" cy="142" r="3.4" />
+              <circle id="lab-dot-e" class="dot-o" cx="140" cy="142" r="3" />
+              <circle id="lab-dot-f" class="dot-g" cx="180" cy="182" r="3" />
+              <text id="lab-lbl-a" class="lbl" x="128" y="54">A</text>
+              <text class="lbl" x="122" y="198">C</text>
+              <text class="lbl" x="308" y="198">B</text>
+              <text id="lab-lbl-i" class="lbl2 g sm" x="187" y="139">I</text>
+              <text id="lab-lbl-e" class="lbl2 o sm" x="122" y="146">E</text>
+              <text id="lab-lbl-f" class="lbl2 g sm" x="180" y="201" text-anchor="middle">F</text>
+            </svg>
+          </div>
+          <figcaption id="lab-cap">At ∠<i>C</i> = 90°, corner <i>CEIF</i> is a square, so tangent segment <i>CE</i> (highlighted) equals radius <i>r</i>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="lab-controls">
+        <div class="lab-slider-row">
+          <label for="angle-c">Adjust ∠<i>C</i> (legs <i>a</i> = 6, <i>b</i> = 8 fixed):</label>
+          <input id="angle-c" class="lab-range" type="range" min="60" max="120" step="1" value="90">
+          <span class="lab-val" id="angle-c-val">90°</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="Quick angle presets">
+          <button type="button" data-angle="65" aria-pressed="false">Acute 65° (Breaks)</button>
+          <button type="button" data-angle="90" aria-pressed="true">Right 90° (Valid)</button>
+          <button type="button" data-angle="115" aria-pressed="false">Obtuse 115° (Breaks)</button>
+        </div>
+      </div>
+
+      <div class="lab-readout" aria-live="polite">
+        <div class="lab-metric">
+          <b>Corner tangent (a + b − c) / 2</b>
+          <span class="stat" id="val-formula">CE = 2.00</span>
+        </div>
+        <div class="lab-metric">
+          <b>True inradius r = Area / s</b>
+          <span class="stat ok" id="val-true">r = 2.00 (matches!)</span>
+        </div>
+      </div>
+
+      <!-- Print fallback: static dual-state valid/broken diagrams (auto-shown when printing) -->
+      <div class="lab-print-pair">
+        <figure class="lab-print-card">
+          <svg viewBox="0 0 320 185" role="img" aria-label="Valid right angle state at 90 degrees">
+            <polygon class="wg-g" points="90,155 90,121 124,121 124,155" />
+            <polygon class="s-side" points="90,53 90,155 226,155" />
+            <circle class="s-given" cx="124" cy="121" r="34" />
+            <line class="s-auxg" x1="124" y1="121" x2="90" y2="121" />
+            <line class="s-auxg" x1="124" y1="121" x2="124" y2="155" />
+            <text class="lbl2 g sm" x="15" y="24">Valid ✓ ∠C = 90°</text>
+            <text class="lbl2 sm" x="15" y="42">CE = r = 2.00</text>
+          </svg>
+          <figcaption>∠<i>C</i> = 90°: <i>CEIF</i> is a square → (<i>a</i> + <i>b</i> − <i>c</i>)/2 = <i>r</i>.</figcaption>
+        </figure>
+        <figure class="lab-print-card">
+          <svg viewBox="0 0 320 185" role="img" aria-label="Broken obtuse angle state at 115 degrees">
+            <polygon class="wg-o" points="90,155 82.3,138.5 108.2,126.4 108.2,155" />
+            <polygon class="s-side" points="46.9,62.6 90,155 226,155" />
+            <circle class="s-given" cx="108.2" cy="126.4" r="28.6" />
+            <line class="s-auxo" x1="108.2" y1="126.4" x2="82.3" y2="138.5" />
+            <line class="s-auxo" x1="108.2" y1="126.4" x2="108.2" y2="155" />
+            <text class="lbl2 o sm" x="15" y="24">Breaks ✗ ∠C = 115°</text>
+            <text class="lbl2 sm" x="15" y="42">CE = 1.07 ≠ r = 1.68</text>
+          </svg>
+          <figcaption>∠<i>C</i> = 115°: <i>CEIF</i> becomes a kite → use <i>r</i> = Area / <i>s</i> instead.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="cond-a">
+        <div class="col-label">Circumcircle (Outside · Radius <i>R</i>)</div>
+        <p><strong>Passes through all 3 vertices <i>A, B, C</i>.</strong></p>
+        <p>In a right triangle, the center sits at the <b>midpoint of hypotenuse <i>AB</i></b>, so <b><i>R</i> = <i>c</i> / 2</b> (here 5).</p>
+      </div>
+      <div class="cond-b">
+        <div class="col-label">Incircle (Inside · Radius <i>r</i>)</div>
+        <p><strong>Tangent to all 3 sides <i>AC, BC, AB</i>.</strong></p>
+        <p>Center is the <b>angle-bisector intersection</b>. Only when ∠<i>C</i> = 90° does <b><i>r</i> = (<i>a</i> + <i>b</i> − <i>c</i>) / 2</b> (here 2); for any triangle, use <b><i>r</i> = Area / <i>s</i></b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 03: FADED HALF-STEP + UNHINTED TRANSFER -->
+  <section id="s3" aria-labelledby="h-s3">
+    <div class="section-head">
+      <div class="section-no">03</div>
+      <div>
+        <h2 id="h-s3">Close the proof: faded half-step, then unhinted transfer</h2>
+        <p class="section-intro">Write your full attempt on paper first. Opening an answer without attempting first creates fluency illusion.</p>
+      </div>
+    </div>
+
+    <div class="quiz">
+      <div class="faded-card">
+        <div class="q-meta"><span><span class="tag">Faded Step</span>Finish the last link</span><span>~1 min</span></div>
+        <p class="stem">A right triangle has legs 5 cm and 12 cm. Find both its circumradius <i>R</i> and its inradius <i>r</i>.</p>
+        <div class="faded-given">
+          <p><span class="tag green">Worked</span> Hypotenuse <i>c</i> = √(5² + 12²) = 13 cm, so circumradius <i>R</i> = <i>c</i>/2 = 6.5 cm.</p>
+        </div>
+        <div class="faded-todo-label">Your turn — find inradius <i>r</i> and state which geometric condition makes the shortcut valid:</div>
+        <div class="dot-pad" aria-hidden="true"></div>
+        <details class="ans">
+          <summary>Check Faded Step Answer (open after writing)</summary>
+          <div class="body">
+            <p>Because the triangle has a 90° corner, the two radii to the legs form a square of side <i>r</i>, so <i>r</i> = (5 + 12 − 13) / 2 = <span class="final">2 cm</span>.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="q-card">
+        <div class="q-meta"><span><span class="tag blue">Transfer 1</span>Unhinted Fresh Variant</span><span>~3 min</span></div>
+        <p class="stem">A carpenter cuts an isosceles triangle with sides 10 cm, 10 cm, and 12 cm. A colleague claims its largest inscribed circular cutout has radius (10 + 10 − 12)/2 = 4 cm. Is the colleague right? If not, find the true maximum radius.</p>
+        <div class="dot-pad" aria-hidden="true"></div>
+        <details class="ans">
+          <summary>Check Transfer 1 Answer (open after your first attempt)</summary>
+          <div class="body">
+            <p><b>No — the shortcut fails</b> because 10² + 10² = 200 ≠ 12² = 144, so no angle is 90° (the corner tangent quadrilateral is a kite, not a square).</p>
+            <p>Drop the altitude to base 12: half-base is 6, so altitude <i>h</i> = √(10² − 6²) = 8 cm, Area = ½ × 12 × 8 = 48 cm², semiperimeter <i>s</i> = (10 + 10 + 12)/2 = 16 cm.</p>
+            <p>Using the universal formula <i>r</i> = Area / <i>s</i> = 48 / 16 = <span class="final">3 cm</span>.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="end-card" aria-labelledby="finish">
+    <h2 id="finish">Take Two Sentences With You</h2>
+    <p class="chant">In a right triangle, <i>R</i> = <i>c</i>/2 touches the corners, while <i>r</i> = (<i>a</i> + <i>b</i> − <i>c</i>)/2 works only because ∠<i>C</i> = 90° turns the corner into an <i>r × r</i> square.<br>Whenever the angle leaves 90°, switch immediately to <i>r</i> = Area / <i>s</i>.</p>
+    <p class="after">Getting Transfer 1 right today counts as guided performance (2/5). Come back in 2–3 days and solve one fresh unhinted problem to earn real mastery.</p>
+  </section>
+
+  <footer>StudyStack v4 Interactive Micro-Lesson Demo · Zero external dependencies · Fully offline &amp; print-ready.</footer>
+</main>
+
+<script>/* StudyStack Lecture Engine v4 — Theme, Stepper & Step-0 Predict-Before-Reveal Gate
+ * Automatically detects <html lang="zh..."> vs English for bilingual UI chrome.
+ * Zero external dependencies; designed to be inlined into standalone offline HTML files.
+ */
+(() => {
+  const root = document.documentElement;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const isZh = (root.lang || '').toLowerCase().startsWith('zh');
+
+  const T = isZh
+    ? {
+        pickFirstBadge: '先做一步预测',
+        pickFirstBody: '请先点选上方一个选项，或点「直接看推导」跳过。',
+        lockedNext: '先点选上方预测再看推导',
+        unlockedNext: '看第 1 步验证 →',
+        atEnd: '已到最后一步',
+        lockedStatus: (n) => `先选一个预测（选后解锁共 ${n} 步推导）`,
+        stepZeroStatus: (n) => `先看原图（共 ${n} 步推导）`,
+        stepOf: (i, n) => `第 ${i} 步 / 共 ${n} 步`,
+        rightBadge: '判断准确 ✓',
+        missBadge: '常见直觉误区',
+      }
+    : {
+        pickFirstBadge: 'Predict First',
+        pickFirstBody: 'Choose one intuition option above, or click "Skip to derivation" for quick review.',
+        lockedNext: 'Make a prediction to unlock',
+        unlockedNext: 'Verify in Step 1 →',
+        atEnd: 'Final step reached',
+        lockedStatus: (n) => `Predict first to unlock ${n} derivation steps`,
+        stepZeroStatus: (n) => `Clean figure (${n} derivation steps)`,
+        stepOf: (i, n) => `Step ${i} of ${n}`,
+        rightBadge: 'Spot on ✓',
+        missBadge: 'Common trap',
+      };
+
+  // 1. Light / dark theme switcher (follows OS preference by default)
+  const themeBtns = Array.from(document.querySelectorAll('[data-theme-set]'));
+  const currentEffectiveTheme = () =>
+    root.dataset.theme || (media.matches ? 'dark' : 'light');
+
+  const syncThemeUI = () => {
+    const cur = currentEffectiveTheme();
+    themeBtns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.themeSet === cur));
+    });
+  };
+
+  themeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      root.dataset.theme = btn.dataset.themeSet;
+      syncThemeUI();
+    });
+  });
+
+  media.addEventListener('change', () => {
+    if (!root.dataset.theme) syncThemeUI();
+  });
+  syncThemeUI();
+
+  // 2. Step-by-step SVG reveal + Step-0 Predict-Before-Reveal Gate
+  const hasStep = (csv, step) =>
+    String(csv || '').split(',').map((s) => s.trim()).includes(String(step));
+
+  document.querySelectorAll('.stepper').forEach((box) => {
+    const buttons = Array.from(box.querySelectorAll('.stepnav [data-step]'));
+    const panels = Array.from(box.querySelectorAll('[data-panel]'));
+    const svg = box.querySelector('figure.stage svg');
+    const prevBtn = box.querySelector('[data-step-prev]');
+    const nextBtn = box.querySelector('[data-step-next]');
+    const counter = box.querySelector('[data-step-status]');
+    const gate = box.dataset.gate === 'predict' ? box.querySelector('.predict-gate') : null;
+    if (!buttons.length) return;
+
+    if (gate && box.dataset.unlocked !== 'true') {
+      box.dataset.unlocked = 'false';
+    }
+    const isUnlocked = () => !gate || box.dataset.unlocked === 'true';
+
+    let idx = Math.max(0, buttons.findIndex((b) => b.getAttribute('aria-current') === 'true'));
+    if (!isUnlocked()) idx = 0;
+
+    const showGateReminder = () => {
+      if (!gate) return;
+      const fb = gate.querySelector('.predict-fb');
+      if (fb) {
+        fb.hidden = false;
+        fb.dataset.kind = 'info';
+        fb.textContent = '';
+        const badge = document.createElement('span');
+        badge.className = 'fb-badge';
+        badge.textContent = T.pickFirstBadge;
+        fb.append(badge, T.pickFirstBody);
+      }
+      const firstOpt = gate.querySelector('.predict-opt');
+      if (firstOpt) firstOpt.focus();
+    };
+
+    const activate = (nextIdx, moveFocus = false) => {
+      const targetIdx = Math.max(0, Math.min(buttons.length - 1, nextIdx));
+      if (targetIdx > 0 && !isUnlocked()) {
+        showGateReminder();
+        return;
+      }
+      idx = targetIdx;
+      const step = buttons[idx].dataset.step;
+
+      buttons.forEach((b, i) => {
+        if (i === idx) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
+
+      panels.forEach((p) => {
+        p.hidden = String(p.dataset.panel) !== String(step);
+      });
+
+      if (svg) {
+        svg.querySelectorAll('[data-steps]').forEach((el) => {
+          el.classList.toggle('show', hasStep(el.dataset.steps, step));
+        });
+        svg.querySelectorAll('[data-dim]').forEach((el) => {
+          el.classList.toggle('dim', hasStep(el.dataset.dim, step));
+        });
+      }
+
+      const hasZeroLead = buttons[0].dataset.step === '0';
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) {
+        if (nextBtn.dataset.defaultLabel === undefined) {
+          nextBtn.dataset.defaultLabel = nextBtn.textContent;
+        }
+        const atEnd = idx === buttons.length - 1;
+        if (idx === 0 && !isUnlocked()) {
+          nextBtn.disabled = true;
+          nextBtn.textContent = T.lockedNext;
+        } else if (idx === 0 && gate) {
+          nextBtn.disabled = false;
+          nextBtn.textContent = T.unlockedNext;
+        } else {
+          nextBtn.disabled = atEnd;
+          nextBtn.textContent = atEnd ? T.atEnd : nextBtn.dataset.defaultLabel;
+        }
+      }
+      if (counter) {
+        if (idx === 0 && !isUnlocked()) {
+          counter.textContent = T.lockedStatus(buttons.length - 1);
+        } else {
+          counter.textContent = hasZeroLead
+            ? (idx === 0 ? T.stepZeroStatus(buttons.length - 1) : T.stepOf(idx, buttons.length - 1))
+            : T.stepOf(idx + 1, buttons.length);
+        }
+      }
+      if (moveFocus) buttons[idx].focus();
+    };
+
+    if (gate) {
+      const opts = Array.from(gate.querySelectorAll('.predict-opt'));
+      const fb = gate.querySelector('.predict-fb');
+      const skipBtn = gate.querySelector('.predict-skip');
+      opts.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          const isRight = opt.dataset.correct === 'true';
+          opts.forEach((o) => {
+            o.setAttribute('aria-pressed', String(o === opt));
+            if (o === opt) o.dataset.state = isRight ? 'right' : 'miss';
+            else o.removeAttribute('data-state');
+          });
+          if (fb) {
+            fb.hidden = false;
+            fb.dataset.kind = isRight ? 'right' : 'miss';
+            fb.textContent = '';
+            const badge = document.createElement('span');
+            badge.className = 'fb-badge';
+            badge.textContent = isRight ? T.rightBadge : T.missBadge;
+            fb.append(badge, opt.dataset.fb || '');
+          }
+          box.dataset.unlocked = 'true';
+          activate(0);
+        });
+      });
+      if (skipBtn) {
+        skipBtn.addEventListener('click', () => {
+          box.dataset.unlocked = 'true';
+          activate(1);
+        });
+      }
+    }
+
+    buttons.forEach((btn, i) => {
+      btn.addEventListener('click', () => activate(i));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); activate(i + 1, true); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); activate(i - 1, true); }
+      });
+    });
+
+    if (prevBtn) prevBtn.addEventListener('click', () => activate(idx - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => activate(idx + 1));
+    activate(idx);
+  });
+})();</script>
+<script>
+(() => {
+  const slider = document.getElementById('angle-c');
+  const valEl = document.getElementById('angle-c-val');
+  const statusEl = document.getElementById('lab-status');
+  const capEl = document.getElementById('lab-cap');
+  const fEl = document.getElementById('val-formula');
+  const tEl = document.getElementById('val-true');
+  const presets = Array.from(document.querySelectorAll('.lab-presets [data-angle]'));
+
+  const quad = document.getElementById('lab-quad');
+  const tri = document.getElementById('lab-tri');
+  const circ = document.getElementById('lab-circ');
+  const lineIE = document.getElementById('lab-ie');
+  const lineIF = document.getElementById('lab-if');
+  const lineCE = document.getElementById('lab-ce');
+  const dotA = document.getElementById('lab-dot-a');
+  const dotI = document.getElementById('lab-dot-i');
+  const dotE = document.getElementById('lab-dot-e');
+  const dotF = document.getElementById('lab-dot-f');
+  const lblA = document.getElementById('lab-lbl-a');
+  const lblI = document.getElementById('lab-lbl-i');
+  const lblE = document.getElementById('lab-lbl-e');
+  const lblF = document.getElementById('lab-lbl-f');
+
+  if (!slider || !tri) return;
+
+  const SCALE = 20;
+  const aLen = 6;
+  const bLen = 8;
+  const Cx = 140;
+  const Cy = 182;
+  const Bx = Cx + bLen * SCALE;
+  const By = Cy;
+
+  const fmt = (n) => n.toFixed(2);
+
+  function render(deg) {
+    const rad = (deg * Math.PI) / 180;
+    const Ax = Cx + aLen * SCALE * Math.cos(rad);
+    const Ay = Cy - aLen * SCALE * Math.sin(rad);
+
+    const cLen = Math.sqrt(aLen * aLen + bLen * bLen - 2 * aLen * bLen * Math.cos(rad));
+    const s = (aLen + bLen + cLen) / 2;
+    const area = 0.5 * aLen * bLen * Math.sin(rad);
+    const rTrue = area / s;
+    const rFormula = (aLen + bLen - cLen) / 2;
+
+    // Exact incenter weighted by opposite side lengths: opp(A)=bLen, opp(B)=aLen, opp(C)=cLen
+    const perim = aLen + bLen + cLen;
+    const Ix = (bLen * Ax + aLen * Bx + cLen * Cx) / perim;
+    const Iy = (bLen * Ay + aLen * By + cLen * Cy) / perim;
+    const rPx = rTrue * SCALE;
+
+    // Tangent point F on horizontal leg CB
+    const Fx = Ix;
+    const Fy = Cy;
+
+    // Tangent point E on leg CA (distance CE = rFormula * SCALE along unit vector C -> A)
+    const ux = Math.cos(rad);
+    const uy = -Math.sin(rad);
+    const Ex = Cx + rFormula * SCALE * ux;
+    const Ey = Cy + rFormula * SCALE * uy;
+
+    tri.setAttribute('points', `${fmt(Ax)},${fmt(Ay)} ${Cx},${Cy} ${Bx},${By}`);
+    quad.setAttribute('points', `${Cx},${Cy} ${fmt(Ex)},${fmt(Ey)} ${fmt(Ix)},${fmt(Iy)} ${fmt(Fx)},${fmt(Fy)}`);
+    circ.setAttribute('cx', fmt(Ix));
+    circ.setAttribute('cy', fmt(Iy));
+    circ.setAttribute('r', fmt(rPx));
+
+    lineIE.setAttribute('x1', fmt(Ix)); lineIE.setAttribute('y1', fmt(Iy));
+    lineIE.setAttribute('x2', fmt(Ex)); lineIE.setAttribute('y2', fmt(Ey));
+    lineIF.setAttribute('x1', fmt(Ix)); lineIF.setAttribute('y1', fmt(Iy));
+    lineIF.setAttribute('x2', fmt(Fx)); lineIF.setAttribute('y2', fmt(Fy));
+    lineCE.setAttribute('x1', String(Cx)); lineCE.setAttribute('y1', String(Cy));
+    lineCE.setAttribute('x2', fmt(Ex)); lineCE.setAttribute('y2', fmt(Ey));
+
+    dotA.setAttribute('cx', fmt(Ax)); dotA.setAttribute('cy', fmt(Ay));
+    dotI.setAttribute('cx', fmt(Ix)); dotI.setAttribute('cy', fmt(Iy));
+    dotE.setAttribute('cx', fmt(Ex)); dotE.setAttribute('cy', fmt(Ey));
+    dotF.setAttribute('cx', fmt(Fx)); dotF.setAttribute('cy', fmt(Fy));
+
+    lblA.setAttribute('x', fmt(Ax - 12)); lblA.setAttribute('y', fmt(Ay - 8));
+    lblI.setAttribute('x', fmt(Ix + 8)); lblI.setAttribute('y', fmt(Iy - 4));
+    lblE.setAttribute('x', fmt(Ex - 18)); lblE.setAttribute('y', fmt(Ey + 4));
+    lblF.setAttribute('x', fmt(Fx)); lblF.setAttribute('y', fmt(Fy + 19));
+
+    const isRight = deg === 90;
+    quad.setAttribute('class', isRight ? 'wg-g' : 'wg-o');
+    lineIE.setAttribute('class', isRight ? 's-auxg' : 's-auxo');
+    lineIF.setAttribute('class', isRight ? 's-auxg' : 's-auxo');
+
+    valEl.textContent = `${deg}°`;
+    fEl.textContent = `CE = ${fmt(rFormula)}`;
+    if (isRight) {
+      statusEl.textContent = '∠C = 90° · Formula Valid ✓';
+      statusEl.className = 'lab-badge ok';
+      tEl.textContent = `r = ${fmt(rTrue)} (matches!)`;
+      tEl.className = 'stat ok';
+      capEl.textContent = 'At ∠C = 90°, corner CEIF is a square, so tangent segment CE equals radius r.';
+    } else {
+      const diff = Math.abs(rTrue - rFormula);
+      statusEl.textContent = `∠C = ${deg}° · Formula Breaks ✗`;
+      statusEl.className = 'lab-badge fail';
+      tEl.textContent = `r = ${fmt(rTrue)} (off by ${fmt(diff)}!)`;
+      tEl.className = 'stat fail';
+      capEl.textContent = `At ∠C = ${deg}°, corner CEIF deforms into a kite: CE = ${fmt(rFormula)} no longer equals r = ${fmt(rTrue)}.`;
+    }
+
+    presets.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.angle) === deg));
+    });
+  }
+
+  slider.addEventListener('input', () => render(Number(slider.value)));
+  presets.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const deg = Number(btn.dataset.angle);
+      slider.value = String(deg);
+      render(deg);
+    });
+  });
+  render(90);
+})();
+</script>
+</body>
+</html>

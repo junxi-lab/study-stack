@@ -1,0 +1,46 @@
+---
+name: micro-lesson
+description: Author a single-point 5-10 minute offline interactive HTML micro-lesson with Step-0 prediction gate, visual strip, boundary-breaking lab, faded half-step, and unhinted transfer check.
+disable-model-invocation: true
+---
+
+# Interactive Single-Point Micro-Lesson (Lecture Engine v4)
+
+Fight the **fluency illusion**: one focused bottleneck per lesson, visual intuition before algebra, prediction before explanation, and unhinted transfer at the end.
+
+## 1. Scope & Anti-Slop Discipline
+
+- **One bottleneck only** (5–10 minutes reading + practice; fits inside the learner's daily time budget).
+- Check existing lessons first: if an already-verified lesson covers this exact break, link the learner to that specific section and attach 1–2 fresh transfer variants instead of rewriting from scratch.
+- Write in clear, target-level exam/working language—zero unexplained jargon, zero internal ledger IDs or tags leaked into student copy.
+- Never replace this lesson with a chain of leading Socratic hints that spoon-feed the construction.
+
+## 2. Required Pedagogical Architecture (`templates/lecture-v4/skeleton.html`)
+
+Build a clean HTML source using `templates/lecture-v4/skeleton.html` and assemble a single offline file with `tools/build_lecture.py`:
+
+1. **Hero & Summary Card**: state what the learner already got right (if diagnosing work), the single break point, and the exact action/time budget. **Never spoil the prediction answer in the hero card.**
+2. **Section 01 — Step-0 Predict-Before-Reveal Gate (`.stepper[data-gate="predict"]`)**:
+   - Show a **clean Step-0 figure** (no auxiliary lines, no answer annotations).
+   - Provide 2–3 symmetric intuition options (`.predict-opt`) with targeted misconception feedback (`data-fb`) plus a `.predict-skip` link for fast review.
+   - Unlock Step 1..N step-by-step reveals (`[data-steps]` / `[data-dim]`) only after prediction or explicit skip.
+   - **Hard guardrail**: `.predict-gate` belongs strictly in Section 01 teaching; never put prediction buttons or hints inside independent practice.
+3. **Visual Strip Before Algebra (`.visual-strip`)**: align proportional color bars or structural blocks so the invariant pops out visually before introducing equations.
+4. **Section 02 — Boundary-Breaking Lab or Side-by-Side Contrast**:
+   - When a rule has a strict applicability premise, embed an interactive `.lab.boundary-lab.has-print-pair` slider/toggle that flips between `Valid` and `Breaks` live—**and include `.lab-print-pair` static dual-state figures for printing**.
+   - Pair with a `.compare` two-column card contrasting the trigger condition vs. the commonly confused trap.
+5. **Section 03 — Faded Half-Step + 1–2 Unhinted Fresh Transfer Items**:
+   - Optional 1 `.faded-card` (first half worked, final step left as a blank `.dot-pad`).
+   - 1–2 `.q-card` transfer problems with changed numbers, diagram orientation, or context—never verbatim recall of the worked example.
+   - Every student answer area uses pure white space or `.dot-pad` (zero `placeholder`, zero pre-filled text, zero pre-drawn auxiliary lines). Wrap answers in `<details class="ans">`.
+6. **Takeaway End Card (`.end-card`)**: 2 crisp sentences to carry out the door + clear reminder that delayed unhinted transfer (2–3 days later) proves real mastery.
+
+## 3. Build, Lint & Visual Verification (Mandatory)
+
+1. Assemble and lint into a standalone single-file HTML:
+   ```bash
+   python3 <study-stack>/tools/build_lecture.py <lesson.src.html> -o <lesson.html>
+   ```
+   Fix all blocking errors (`placeholder` in practice inputs, `.predict-gate` inside `.quiz`, missing `.lab-print-pair`, raw SVG `transform=`) until exit code is `0`.
+2. Render and inspect real screenshots at desktop light (`1280px`), desktop dark (`1280px`), and mobile (`390px`), testing the Step-0 prediction gate, step reveals, boundary lab states, and collapsible answers.
+3. Submit the finished HTML and screenshots to `agents/study-reviewer.md` before student handoff.

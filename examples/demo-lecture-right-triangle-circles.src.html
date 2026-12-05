@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Right-Triangle Inradius &amp; Where It Breaks | StudyStack Demo</title>
+  <style data-lecture-style="studystack-lecture-v4">%%LECTURE_CSS%%</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <div class="course-id">Geometry · StudyStack v4 Interactive Demo</div>
+    <div class="theme-switch" role="group" aria-label="Color theme">
+      <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+
+  <!-- Hero summary intentionally withholds the final formula so Step 0 stays unspoiled -->
+  <header class="hero">
+    <div>
+      <span class="kicker">Single-Point Micro-Lesson · ~8 min</span>
+      <h1>Why a right triangle's inradius pops out visually,<span class="accent"><span class="nb">and the exact angle where it breaks</span></span></h1>
+      <p class="lede">Most learners confuse the <strong>circumcircle</strong> (through the corners) with the <strong>incircle</strong> (tangent to all three sides), or memorize a formula without seeing its hidden 90° square. Predict first, watch the segments line up, then break the 90° corner yourself.</p>
+    </div>
+    <div>
+      <div class="hero-card" aria-label="Lesson summary">
+        <div class="calc-row"><b>Given</b><span>Right △<i>ABC</i> with legs 6, 8 and hypotenuse 10</span></div>
+        <div class="calc-row"><b>Trap</b><span>Jumping to half the hypotenuse <span class="res">(that's the circumradius!)</span></span></div>
+        <div class="calc-row"><b>This Page</b><span>Predict → Visual strip → Break 90° lab → 1 unhinted transfer</span></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="lesson-map" aria-label="Lesson roadmap">
+    <a class="map-card" href="#s1"><b>01</b><span>Predict first, then line up the tangent bars</span></a>
+    <a class="map-card" href="#s2"><b>02</b><span>Drag ∠C off 90° and watch the formula break</span></a>
+    <a class="map-card" href="#s3"><b>03</b><span>Faded half-step, then one unhinted transfer</span></a>
+  </nav>
+
+  <div class="problem"><span class="tag">Core Puzzle</span>In right triangle <i>ABC</i>, ∠<i>C</i> = 90°, leg <i>AC</i> = 6, leg <i>BC</i> = 8, and hypotenuse <i>AB</i> = 10. A circle sits snugly inside △<i>ABC</i>, touching all three sides. Find its radius <i>r</i>—and explain what breaks if ∠<i>C</i> is no longer 90°.</div>
+
+  <!-- SECTION 01: STEP-0 PREDICT-BEFORE-REVEAL + VISUAL STRIP -->
+  <section id="s1" aria-labelledby="h-s1">
+    <div class="section-head">
+      <div class="section-no">01</div>
+      <div>
+        <h2 id="h-s1">Clean figure first: predict before unlocking the proof</h2>
+        <p class="section-intro">Step 0 deliberately hides every auxiliary radius and tangent split. Commit to an answer first so your brain notices where intuition succeeds or slips.</p>
+      </div>
+    </div>
+
+    <div class="stepper" data-gate="predict">
+      <figure class="stage">
+        <div class="diagram-scroll">
+          <!-- Mathematically computed 6-8-10 triangle (scale 24 px/unit, C=(116,200), A=(116,56), B=(308,200), I=(164,152), r=48) -->
+          <svg viewBox="0 0 420 245" role="img" aria-label="Right triangle ABC with legs 6 and 8, hypotenuse 10, and an inscribed circle">
+            <!-- Step 1: green corner square fill -->
+            <rect class="wg-g anno" data-steps="1,2,3" x="116" y="152" width="48" height="48" />
+
+            <!-- Step 2-3: colored tangent highlights (blue x=4 pair, vermilion y=6 pair, green r=2 corner) -->
+            <line class="hl-g anno" data-steps="2,3" x1="116" y1="152" x2="116" y2="200" />
+            <line class="hl-g anno" data-steps="2,3" x1="116" y1="200" x2="164" y2="200" />
+            <line class="hl-b anno" data-steps="2,3" x1="116" y1="56" x2="116" y2="152" />
+            <line class="hl-b anno" data-steps="2,3" x1="116" y1="56" x2="192.8" y2="113.6" />
+            <line class="hl-o anno" data-steps="2,3" x1="164" y1="200" x2="308" y2="200" />
+            <line class="hl-o anno" data-steps="2,3" x1="192.8" y1="113.6" x2="308" y2="200" />
+
+            <!-- Base clean figure (always visible) -->
+            <polygon class="s-side" points="116,56 116,200 308,200" />
+            <path class="s-mark" d="M 126,200 L 126,190 L 116,190" />
+            <circle class="s-given" cx="164" cy="152" r="48" />
+
+            <!-- Step 1+: perpendicular radii to tangent points E, F, D -->
+            <line class="s-auxg anno" data-steps="1,2,3" x1="164" y1="152" x2="116" y2="152" />
+            <line class="s-auxg anno" data-steps="1,2,3" x1="164" y1="152" x2="164" y2="200" />
+            <line class="s-aux anno" data-steps="1,2,3" x1="164" y1="152" x2="192.8" y2="113.6" />
+            <path class="s-markg anno" data-steps="1,2,3" d="M 126,152 L 126,162 L 116,162" />
+            <path class="s-markg anno" data-steps="1,2,3" d="M 164,190 L 154,190 L 154,200" />
+            <path class="s-markb anno" data-steps="1,2,3" d="M 200.0,119.0 L 194.6,126.2 L 187.4,120.8" />
+
+            <!-- Dots -->
+            <circle class="dot" cx="116" cy="56" r="3" />
+            <circle class="dot" cx="116" cy="200" r="3" />
+            <circle class="dot" cx="308" cy="200" r="3" />
+            <circle class="dot-g anno" data-steps="1,2,3" cx="164" cy="152" r="3.4" />
+            <circle class="dot-g anno" data-steps="1,2,3" cx="116" cy="152" r="3" />
+            <circle class="dot-g anno" data-steps="1,2,3" cx="164" cy="200" r="3" />
+            <circle class="dot-b anno" data-steps="1,2,3" cx="192.8" cy="113.6" r="3" />
+
+            <!-- Vertex labels -->
+            <text class="lbl" x="100" y="50">A</text>
+            <text class="lbl" x="96" y="214">C</text>
+            <text class="lbl" x="316" y="214">B</text>
+
+            <!-- Original side length labels (dimmed once decomposed) -->
+            <text class="lbl2" data-dim="2,3" x="62" y="132">a = 6</text>
+            <text class="lbl2" data-dim="2,3" x="208" y="236" text-anchor="middle">b = 8</text>
+            <text class="lbl2" data-dim="2,3" x="236" y="114">c = 10</text>
+
+            <!-- Step 1 labels -->
+            <text class="lbl2 g anno" data-steps="1,2,3" x="171" y="164">I</text>
+            <text class="lbl2 g sm anno" data-steps="1,2,3" x="99" y="156">E</text>
+            <text class="lbl2 g sm anno" data-steps="1,2,3" x="164" y="218" text-anchor="middle">F</text>
+            <text class="lbl2 b sm anno" data-steps="1,2,3" x="201" y="106">D</text>
+            <text class="lbl2 g sm anno" data-steps="1,2,3" x="140" y="146" text-anchor="middle">r</text>
+            <text class="lbl2 g sm anno" data-steps="1,2,3" x="173" y="180">r</text>
+
+            <!-- Step 2-3 tangent segment labels -->
+            <text class="lbl2 b anno" data-steps="2,3" x="78" y="108">x</text>
+            <text class="lbl2 b anno" data-steps="2,3" x="163" y="76">x</text>
+            <text class="lbl2 o anno" data-steps="2,3" x="236" y="218" text-anchor="middle">y</text>
+            <text class="lbl2 o anno" data-steps="2,3" x="266" y="148">y</text>
+          </svg>
+        </div>
+        <figcaption>Green = corner square <i>CEIF</i> of side <i>r</i>; Blue = equal tangents from <i>A</i>; Vermilion = equal tangents from <i>B</i>.</figcaption>
+      </figure>
+
+      <div class="legend">
+        <span><i style="color:var(--ink)"></i>Given triangle &amp; incircle</span>
+        <span><i style="color:var(--green)"></i>Corner square (<i>r</i>)</span>
+        <span><i style="color:var(--blue)"></i>Tangents from <i>A</i> (<i>x</i>)</span>
+        <span><i style="color:var(--primary)"></i>Tangents from <i>B</i> (<i>y</i>)</span>
+      </div>
+
+      <div class="stepnav" role="group" aria-label="Step-by-step walkthrough">
+        <button type="button" data-step="0" aria-current="true">0 · Predict</button>
+        <button type="button" data-step="1">1 · Corner square</button>
+        <button type="button" data-step="2">2 · Tangent pairs</button>
+        <button type="button" data-step="3">3 · Visual strip</button>
+      </div>
+
+      <div class="steppanels">
+        <div class="steppanel" data-panel="0" data-predict="true">
+          <h3>Before revealing a single auxiliary line, what is the inradius <i>r</i>?</h3>
+          <p>Look at the 6–8–10 right triangle above and commit to your best estimate first:</p>
+          <div class="predict-gate">
+            <div class="predict-options" role="group" aria-label="Step-0 prediction">
+              <button type="button" class="predict-opt" data-correct="false" data-fb="5 is half the hypotenuse — that's the circumradius R (circle through vertices A, B, C), way too large to fit inside legs 6 and 8.">r = 5 (half the hypotenuse)</button>
+              <button type="button" class="predict-opt" data-correct="false" data-fb="3 is half the short leg, which would require diameter 6 — the circle would squeeze into the tilted hypotenuse before reaching height 6.">r = 3 (half the short leg)</button>
+              <button type="button" class="predict-opt" data-correct="true" data-fb="Exact! Diameter 4 fits cleanly inside legs 6 and 8 while staying tangent to the hypotenuse. Click Step 1 to see why it equals (6 + 8 − 10) / 2.">r = 2</button>
+            </div>
+            <div class="predict-fb" hidden aria-live="polite"></div>
+            <div class="predict-actions">
+              <button type="button" class="predict-skip">Already know this? Skip to derivation →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="steppanel" data-panel="1" hidden>
+          <h3>Step 1: Drop radii to the tangent points — a hidden <i>r × r</i> square appears</h3>
+          <p>Every radius to a tangent point is perpendicular to that side: <i>IE</i> ⊥ <i>AC</i> and <i>IF</i> ⊥ <i>BC</i>. Combined with ∠<i>C</i> = 90°, quadrilateral <i>CEIF</i> has three right angles (a rectangle) plus adjacent equal radii <i>IE</i> = <i>IF</i> = <i>r</i> — so <b><i>CEIF</i> is a square of side <i>r</i></b>, giving <b><i>CE</i> = <i>CF</i> = <i>r</i></b>.</p>
+        </div>
+
+        <div class="steppanel" data-panel="2" hidden>
+          <h3>Step 2: Two tangents from the same outside vertex have equal length</h3>
+          <p>From vertex <i>A</i>, the two tangent segments to the circle match: <b><i>AE</i> = <i>AD</i> = <i>x</i></b> (blue). From vertex <i>B</i>, the two tangent segments also match: <b><i>BF</i> = <i>BD</i> = <i>y</i></b> (vermilion). Now every side is split cleanly into just three colors: <i>a</i> = <i>r</i> + <i>x</i>, <i>b</i> = <i>r</i> + <i>y</i>, and <i>c</i> = <i>x</i> + <i>y</i>.</p>
+        </div>
+
+        <div class="steppanel" data-panel="3" hidden>
+          <h3>Step 3: Line up the bars visually before writing algebra</h3>
+          <div class="visual-strip">
+            <div class="vstrip-title">Compare the sum of the two legs (<i>a</i> + <i>b</i>) directly against the hypotenuse (<i>c</i>)</div>
+            <div class="vstrip-rows">
+              <div class="vstrip-row">
+                <span class="vstrip-label"><i>a</i> + <i>b</i> = 14</span>
+                <div class="vstrip-track">
+                  <span class="vstrip-seg seg-b" style="flex:4"><i>x</i> = 4</span>
+                  <span class="vstrip-seg seg-o" style="flex:6"><i>y</i> = 6</span>
+                  <span class="vstrip-seg seg-g" style="flex:2"><i>r</i></span>
+                  <span class="vstrip-seg seg-g" style="flex:2"><i>r</i></span>
+                </div>
+              </div>
+              <div class="vstrip-row">
+                <span class="vstrip-label"><i>c</i> = 10</span>
+                <div class="vstrip-track">
+                  <span class="vstrip-seg seg-b" style="flex:4"><i>x</i> = 4</span>
+                  <span class="vstrip-seg seg-o" style="flex:6"><i>y</i> = 6</span>
+                  <span class="vstrip-seg seg-gap" style="flex:4">leftover = 2<i>r</i> = 4</span>
+                </div>
+              </div>
+            </div>
+            <p class="vstrip-note">Because the blue <i>x</i> and vermilion <i>y</i> cancel identically, subtracting the hypotenuse from the two legs leaves exactly <b>two green copies of <i>r</i></b>.</p>
+          </div>
+          <p class="formula-block"><span class="formula"><i>r</i> = <span class="frac"><span><i>a</i> + <i>b</i> − <i>c</i></span><span>2</span></span> = <span class="frac"><span>6 + 8 − 10</span><span>2</span></span> = 2</span></p>
+          <div class="insight say"><div class="mark">✎</div><p>Rigorous proof sentence: <b>Because ∠<i>C</i> = 90° and <i>IE</i> ⊥ <i>AC</i>, <i>IF</i> ⊥ <i>BC</i> with <i>IE</i> = <i>IF</i> = <i>r</i>, <i>CEIF</i> is a square (<i>CE</i> = <i>CF</i> = <i>r</i>); by equal tangents, <i>a</i> + <i>b</i> − <i>c</i> = 2<i>r</i>, so <i>r</i> = (<i>a</i> + <i>b</i> − <i>c</i>)/2.</b></p></div>
+        </div>
+      </div>
+
+      <div class="step-pager">
+        <button type="button" data-step-prev>← Previous</button>
+        <span data-step-status aria-live="polite">Predict first to unlock 3 derivation steps</span>
+        <button type="button" class="next" data-step-next>Next step →</button>
+      </div>
+    </div>
+
+    <div class="concept">
+      <div class="overline">One Structural Invariant</div>
+      <blockquote><i>r</i> = (<i>a</i> + <i>b</i> − <i>c</i>) / 2 is really a shortcut for "corner tangent length <i>CE</i> equals radius <i>r</i>."</blockquote>
+      <p>The tangent length <i>CE</i> = (<i>a</i> + <i>b</i> − <i>c</i>)/2 holds in <b>every</b> triangle. What makes a right triangle special is that ∠<i>C</i> = 90° forces corner <i>CEIF</i> to be a square, turning <i>CE</i> into <i>r</i>.</p>
+    </div>
+  </section>
+
+  <!-- SECTION 02: INTERACTIVE BOUNDARY-BREAKING MICRO-LAB + COMPARE -->
+  <section id="s2" aria-labelledby="h-s2">
+    <div class="section-head">
+      <div class="section-no">02</div>
+      <div>
+        <h2 id="h-s2">Break the premise: drag ∠<i>C</i> away from 90°</h2>
+        <p class="section-intro">A theorem isn't truly understood until you see the exact condition that breaks it. Keep legs <i>a</i> = 6 and <i>b</i> = 8 fixed and tilt ∠<i>C</i>.</p>
+      </div>
+    </div>
+
+    <div class="lab boundary-lab has-print-pair" aria-label="Interactive boundary-breaking lab for right-triangle inradius">
+      <div class="lab-head">
+        <h3>Does (<i>a</i> + <i>b</i> − <i>c</i>) / 2 still equal the true inradius <i>r</i>?</h3>
+        <span class="lab-badge ok" id="lab-status">∠C = 90° · Formula Valid ✓</span>
+      </div>
+
+      <div class="lab-live">
+        <figure class="stage">
+          <div class="diagram-scroll">
+            <svg id="lab-svg" viewBox="0 0 420 220" role="img" aria-label="Dynamic triangle showing corner quadrilateral CEIF deforming as angle C changes">
+              <polygon id="lab-quad" class="wg-g" points="140,182 140,142 180,142 180,182" />
+              <polygon id="lab-tri" class="s-side" points="140,62 140,182 300,182" />
+              <circle id="lab-circ" class="s-given" cx="180" cy="142" r="40" />
+              <line id="lab-ie" class="s-auxg" x1="180" y1="142" x2="140" y2="142" />
+              <line id="lab-if" class="s-auxg" x1="180" y1="142" x2="180" y2="182" />
+              <line id="lab-ce" class="hl-o" x1="140" y1="182" x2="140" y2="142" />
+              <circle id="lab-dot-a" class="dot" cx="140" cy="62" r="3" />
+              <circle class="dot" cx="140" cy="182" r="3" />
+              <circle class="dot" cx="300" cy="182" r="3" />
+              <circle id="lab-dot-i" class="dot-g" cx="180" cy="142" r="3.4" />
+              <circle id="lab-dot-e" class="dot-o" cx="140" cy="142" r="3" />
+              <circle id="lab-dot-f" class="dot-g" cx="180" cy="182" r="3" />
+              <text id="lab-lbl-a" class="lbl" x="128" y="54">A</text>
+              <text class="lbl" x="122" y="198">C</text>
+              <text class="lbl" x="308" y="198">B</text>
+              <text id="lab-lbl-i" class="lbl2 g sm" x="187" y="139">I</text>
+              <text id="lab-lbl-e" class="lbl2 o sm" x="122" y="146">E</text>
+              <text id="lab-lbl-f" class="lbl2 g sm" x="180" y="201" text-anchor="middle">F</text>
+            </svg>
+          </div>
+          <figcaption id="lab-cap">At ∠<i>C</i> = 90°, corner <i>CEIF</i> is a square, so tangent segment <i>CE</i> (highlighted) equals radius <i>r</i>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="lab-controls">
+        <div class="lab-slider-row">
+          <label for="angle-c">Adjust ∠<i>C</i> (legs <i>a</i> = 6, <i>b</i> = 8 fixed):</label>
+          <input id="angle-c" class="lab-range" type="range" min="60" max="120" step="1" value="90">
+          <span class="lab-val" id="angle-c-val">90°</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="Quick angle presets">
+          <button type="button" data-angle="65" aria-pressed="false">Acute 65° (Breaks)</button>
+          <button type="button" data-angle="90" aria-pressed="true">Right 90° (Valid)</button>
+          <button type="button" data-angle="115" aria-pressed="false">Obtuse 115° (Breaks)</button>
+        </div>
+      </div>
+
+      <div class="lab-readout" aria-live="polite">
+        <div class="lab-metric">
+          <b>Corner tangent (a + b − c) / 2</b>
+          <span class="stat" id="val-formula">CE = 2.00</span>
+        </div>
+        <div class="lab-metric">
+          <b>True inradius r = Area / s</b>
+          <span class="stat ok" id="val-true">r = 2.00 (matches!)</span>
+        </div>
+      </div>
+
+      <!-- Print fallback: static dual-state valid/broken diagrams (auto-shown when printing) -->
+      <div class="lab-print-pair">
+        <figure class="lab-print-card">
+          <svg viewBox="0 0 320 185" role="img" aria-label="Valid right angle state at 90 degrees">
+            <polygon class="wg-g" points="90,155 90,121 124,121 124,155" />
+            <polygon class="s-side" points="90,53 90,155 226,155" />
+            <circle class="s-given" cx="124" cy="121" r="34" />
+            <line class="s-auxg" x1="124" y1="121" x2="90" y2="121" />
+            <line class="s-auxg" x1="124" y1="121" x2="124" y2="155" />
+            <text class="lbl2 g sm" x="15" y="24">Valid ✓ ∠C = 90°</text>
+            <text class="lbl2 sm" x="15" y="42">CE = r = 2.00</text>
+          </svg>
+          <figcaption>∠<i>C</i> = 90°: <i>CEIF</i> is a square → (<i>a</i> + <i>b</i> − <i>c</i>)/2 = <i>r</i>.</figcaption>
+        </figure>
+        <figure class="lab-print-card">
+          <svg viewBox="0 0 320 185" role="img" aria-label="Broken obtuse angle state at 115 degrees">
+            <polygon class="wg-o" points="90,155 82.3,138.5 108.2,126.4 108.2,155" />
+            <polygon class="s-side" points="46.9,62.6 90,155 226,155" />
+            <circle class="s-given" cx="108.2" cy="126.4" r="28.6" />
+            <line class="s-auxo" x1="108.2" y1="126.4" x2="82.3" y2="138.5" />
+            <line class="s-auxo" x1="108.2" y1="126.4" x2="108.2" y2="155" />
+            <text class="lbl2 o sm" x="15" y="24">Breaks ✗ ∠C = 115°</text>
+            <text class="lbl2 sm" x="15" y="42">CE = 1.07 ≠ r = 1.68</text>
+          </svg>
+          <figcaption>∠<i>C</i> = 115°: <i>CEIF</i> becomes a kite → use <i>r</i> = Area / <i>s</i> instead.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="cond-a">
+        <div class="col-label">Circumcircle (Outside · Radius <i>R</i>)</div>
+        <p><strong>Passes through all 3 vertices <i>A, B, C</i>.</strong></p>
+        <p>In a right triangle, the center sits at the <b>midpoint of hypotenuse <i>AB</i></b>, so <b><i>R</i> = <i>c</i> / 2</b> (here 5).</p>
+      </div>
+      <div class="cond-b">
+        <div class="col-label">Incircle (Inside · Radius <i>r</i>)</div>
+        <p><strong>Tangent to all 3 sides <i>AC, BC, AB</i>.</strong></p>
+        <p>Center is the <b>angle-bisector intersection</b>. Only when ∠<i>C</i> = 90° does <b><i>r</i> = (<i>a</i> + <i>b</i> − <i>c</i>) / 2</b> (here 2); for any triangle, use <b><i>r</i> = Area / <i>s</i></b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 03: FADED HALF-STEP + UNHINTED TRANSFER -->
+  <section id="s3" aria-labelledby="h-s3">
+    <div class="section-head">
+      <div class="section-no">03</div>
+      <div>
+        <h2 id="h-s3">Close the proof: faded half-step, then unhinted transfer</h2>
+        <p class="section-intro">Write your full attempt on paper first. Opening an answer without attempting first creates fluency illusion.</p>
+      </div>
+    </div>
+
+    <div class="quiz">
+      <div class="faded-card">
+        <div class="q-meta"><span><span class="tag">Faded Step</span>Finish the last link</span><span>~1 min</span></div>
+        <p class="stem">A right triangle has legs 5 cm and 12 cm. Find both its circumradius <i>R</i> and its inradius <i>r</i>.</p>
+        <div class="faded-given">
+          <p><span class="tag green">Worked</span> Hypotenuse <i>c</i> = √(5² + 12²) = 13 cm, so circumradius <i>R</i> = <i>c</i>/2 = 6.5 cm.</p>
+        </div>
+        <div class="faded-todo-label">Your turn — find inradius <i>r</i> and state which geometric condition makes the shortcut valid:</div>
+        <div class="dot-pad" aria-hidden="true"></div>
+        <details class="ans">
+          <summary>Check Faded Step Answer (open after writing)</summary>
+          <div class="body">
+            <p>Because the triangle has a 90° corner, the two radii to the legs form a square of side <i>r</i>, so <i>r</i> = (5 + 12 − 13) / 2 = <span class="final">2 cm</span>.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="q-card">
+        <div class="q-meta"><span><span class="tag blue">Transfer 1</span>Unhinted Fresh Variant</span><span>~3 min</span></div>
+        <p class="stem">A carpenter cuts an isosceles triangle with sides 10 cm, 10 cm, and 12 cm. A colleague claims its largest inscribed circular cutout has radius (10 + 10 − 12)/2 = 4 cm. Is the colleague right? If not, find the true maximum radius.</p>
+        <div class="dot-pad" aria-hidden="true"></div>
+        <details class="ans">
+          <summary>Check Transfer 1 Answer (open after your first attempt)</summary>
+          <div class="body">
+            <p><b>No — the shortcut fails</b> because 10² + 10² = 200 ≠ 12² = 144, so no angle is 90° (the corner tangent quadrilateral is a kite, not a square).</p>
+            <p>Drop the altitude to base 12: half-base is 6, so altitude <i>h</i> = √(10² − 6²) = 8 cm, Area = ½ × 12 × 8 = 48 cm², semiperimeter <i>s</i> = (10 + 10 + 12)/2 = 16 cm.</p>
+            <p>Using the universal formula <i>r</i> = Area / <i>s</i> = 48 / 16 = <span class="final">3 cm</span>.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="end-card" aria-labelledby="finish">
+    <h2 id="finish">Take Two Sentences With You</h2>
+    <p class="chant">In a right triangle, <i>R</i> = <i>c</i>/2 touches the corners, while <i>r</i> = (<i>a</i> + <i>b</i> − <i>c</i>)/2 works only because ∠<i>C</i> = 90° turns the corner into an <i>r × r</i> square.<br>Whenever the angle leaves 90°, switch immediately to <i>r</i> = Area / <i>s</i>.</p>
+    <p class="after">Getting Transfer 1 right today counts as guided performance (2/5). Come back in 2–3 days and solve one fresh unhinted problem to earn real mastery.</p>
+  </section>
+
+  <footer>StudyStack v4 Interactive Micro-Lesson Demo · Zero external dependencies · Fully offline &amp; print-ready.</footer>
+</main>
+
+<script>%%LECTURE_JS%%</script>
+<script>
+(() => {
+  const slider = document.getElementById('angle-c');
+  const valEl = document.getElementById('angle-c-val');
+  const statusEl = document.getElementById('lab-status');
+  const capEl = document.getElementById('lab-cap');
+  const fEl = document.getElementById('val-formula');
+  const tEl = document.getElementById('val-true');
+  const presets = Array.from(document.querySelectorAll('.lab-presets [data-angle]'));
+
+  const quad = document.getElementById('lab-quad');
+  const tri = document.getElementById('lab-tri');
+  const circ = document.getElementById('lab-circ');
+  const lineIE = document.getElementById('lab-ie');
+  const lineIF = document.getElementById('lab-if');
+  const lineCE = document.getElementById('lab-ce');
+  const dotA = document.getElementById('lab-dot-a');
+  const dotI = document.getElementById('lab-dot-i');
+  const dotE = document.getElementById('lab-dot-e');
+  const dotF = document.getElementById('lab-dot-f');
+  const lblA = document.getElementById('lab-lbl-a');
+  const lblI = document.getElementById('lab-lbl-i');
+  const lblE = document.getElementById('lab-lbl-e');
+  const lblF = document.getElementById('lab-lbl-f');
+
+  if (!slider || !tri) return;
+
+  const SCALE = 20;
+  const aLen = 6;
+  const bLen = 8;
+  const Cx = 140;
+  const Cy = 182;
+  const Bx = Cx + bLen * SCALE;
+  const By = Cy;
+
+  const fmt = (n) => n.toFixed(2);
+
+  function render(deg) {
+    const rad = (deg * Math.PI) / 180;
+    const Ax = Cx + aLen * SCALE * Math.cos(rad);
+    const Ay = Cy - aLen * SCALE * Math.sin(rad);
+
+    const cLen = Math.sqrt(aLen * aLen + bLen * bLen - 2 * aLen * bLen * Math.cos(rad));
+    const s = (aLen + bLen + cLen) / 2;
+    const area = 0.5 * aLen * bLen * Math.sin(rad);
+    const rTrue = area / s;
+    const rFormula = (aLen + bLen - cLen) / 2;
+
+    // Exact incenter weighted by opposite side lengths: opp(A)=bLen, opp(B)=aLen, opp(C)=cLen
+    const perim = aLen + bLen + cLen;
+    const Ix = (bLen * Ax + aLen * Bx + cLen * Cx) / perim;
+    const Iy = (bLen * Ay + aLen * By + cLen * Cy) / perim;
+    const rPx = rTrue * SCALE;
+
+    // Tangent point F on horizontal leg CB
+    const Fx = Ix;
+    const Fy = Cy;
+
+    // Tangent point E on leg CA (distance CE = rFormula * SCALE along unit vector C -> A)
+    const ux = Math.cos(rad);
+    const uy = -Math.sin(rad);
+    const Ex = Cx + rFormula * SCALE * ux;
+    const Ey = Cy + rFormula * SCALE * uy;
+
+    tri.setAttribute('points', `${fmt(Ax)},${fmt(Ay)} ${Cx},${Cy} ${Bx},${By}`);
+    quad.setAttribute('points', `${Cx},${Cy} ${fmt(Ex)},${fmt(Ey)} ${fmt(Ix)},${fmt(Iy)} ${fmt(Fx)},${fmt(Fy)}`);
+    circ.setAttribute('cx', fmt(Ix));
+    circ.setAttribute('cy', fmt(Iy));
+    circ.setAttribute('r', fmt(rPx));
+
+    lineIE.setAttribute('x1', fmt(Ix)); lineIE.setAttribute('y1', fmt(Iy));
+    lineIE.setAttribute('x2', fmt(Ex)); lineIE.setAttribute('y2', fmt(Ey));
+    lineIF.setAttribute('x1', fmt(Ix)); lineIF.setAttribute('y1', fmt(Iy));
+    lineIF.setAttribute('x2', fmt(Fx)); lineIF.setAttribute('y2', fmt(Fy));
+    lineCE.setAttribute('x1', String(Cx)); lineCE.setAttribute('y1', String(Cy));
+    lineCE.setAttribute('x2', fmt(Ex)); lineCE.setAttribute('y2', fmt(Ey));
+
+    dotA.setAttribute('cx', fmt(Ax)); dotA.setAttribute('cy', fmt(Ay));
+    dotI.setAttribute('cx', fmt(Ix)); dotI.setAttribute('cy', fmt(Iy));
+    dotE.setAttribute('cx', fmt(Ex)); dotE.setAttribute('cy', fmt(Ey));
+    dotF.setAttribute('cx', fmt(Fx)); dotF.setAttribute('cy', fmt(Fy));
+
+    lblA.setAttribute('x', fmt(Ax - 12)); lblA.setAttribute('y', fmt(Ay - 8));
+    lblI.setAttribute('x', fmt(Ix + 8)); lblI.setAttribute('y', fmt(Iy - 4));
+    lblE.setAttribute('x', fmt(Ex - 18)); lblE.setAttribute('y', fmt(Ey + 4));
+    lblF.setAttribute('x', fmt(Fx)); lblF.setAttribute('y', fmt(Fy + 19));
+
+    const isRight = deg === 90;
+    quad.setAttribute('class', isRight ? 'wg-g' : 'wg-o');
+    lineIE.setAttribute('class', isRight ? 's-auxg' : 's-auxo');
+    lineIF.setAttribute('class', isRight ? 's-auxg' : 's-auxo');
+
+    valEl.textContent = `${deg}°`;
+    fEl.textContent = `CE = ${fmt(rFormula)}`;
+    if (isRight) {
+      statusEl.textContent = '∠C = 90° · Formula Valid ✓';
+      statusEl.className = 'lab-badge ok';
+      tEl.textContent = `r = ${fmt(rTrue)} (matches!)`;
+      tEl.className = 'stat ok';
+      capEl.textContent = 'At ∠C = 90°, corner CEIF is a square, so tangent segment CE equals radius r.';
+    } else {
+      const diff = Math.abs(rTrue - rFormula);
+      statusEl.textContent = `∠C = ${deg}° · Formula Breaks ✗`;
+      statusEl.className = 'lab-badge fail';
+      tEl.textContent = `r = ${fmt(rTrue)} (off by ${fmt(diff)}!)`;
+      tEl.className = 'stat fail';
+      capEl.textContent = `At ∠C = ${deg}°, corner CEIF deforms into a kite: CE = ${fmt(rFormula)} no longer equals r = ${fmt(rTrue)}.`;
+    }
+
+    presets.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.angle) === deg));
+    });
+  }
+
+  slider.addEventListener('input', () => render(Number(slider.value)));
+  presets.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const deg = Number(btn.dataset.angle);
+      slider.value = String(deg);
+      render(deg);
+    });
+  });
+  render(90);
+})();
+</script>
+</body>
+</html>

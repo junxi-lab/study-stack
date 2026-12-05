@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>StudyStack Board · Alex (Demo Self-Learner)</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #FFF8E9; --paper-2: #F6EDDB; --card: #FFFDF7;
+      --ink: #17223B; --muted: #596174; --line: #D9CEB9;
+      --grid: rgba(23, 34, 59, 0.05);
+      --primary: #B92D28; --primary-soft: #FDE2D8;
+      --blue: #174EA6; --blue-soft: #DFEAFF;
+      --green: #176B45; --green-soft: #DFF2E7;
+      --gold: #8A5900; --gold-soft: #FFF0B8;
+      --font-sans: "Inter", "Avenir Next", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --font-serif: "Iowan Old Style", Georgia, "Songti SC", serif;
+    }
+    :root[data-theme="dark"] {
+      --paper: #121722; --paper-2: #1B2230; --card: #1C2432;
+      --ink: #F2EEE5; --muted: #B8BFCC; --line: #3C4655;
+      --grid: rgba(255, 255, 255, 0.04);
+      --primary: #FF8A7E; --primary-soft: #492A2A;
+      --blue: #8EB6FF; --blue-soft: #263958;
+      --green: #76D5A5; --green-soft: #1D3D30;
+      --gold: #F2C35E; --gold-soft: #3A3018;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: var(--ink); background-color: var(--paper);
+      background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      font-family: var(--font-sans); line-height: 1.6;
+    }
+    main { max-width: 1060px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; }
+    .eyebrow { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--primary); }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.4rem); margin: 0.25rem 0; line-height: 1.15; }
+    .goal { margin: 0; color: var(--muted); font-size: 0.95rem; max-width: 48ch; }
+    .theme-btn {
+      min-height: 44px; padding: 0.4rem 1rem; border: 1px solid var(--line); border-radius: 999px;
+      background: var(--card); color: var(--ink); font-weight: 700; cursor: pointer;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.8rem; margin-bottom: 1.8rem; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.1rem;
+      box-shadow: 0 4px 0 var(--paper-2);
+    }
+    .kpi b { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi .num { font-family: var(--font-serif); font-size: 1.85rem; font-weight: 700; margin-top: 0.15rem; }
+    .kpi .sub { font-size: 0.82rem; color: var(--muted); }
+    h2 { font-family: var(--font-serif); font-size: 1.35rem; margin: 2rem 0 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
+    .focus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.85rem; }
+    .focus-card {
+      background: var(--card); border: 1.5px solid var(--ink); border-radius: 18px; padding: 1rem 1.15rem;
+      box-shadow: 5px 5px 0 var(--ink); display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .fc-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+    .lvl-pill { background: var(--primary-soft); color: var(--primary); padding: 0.1rem 0.5rem; border-radius: 999px; font-weight: 800; }
+    .focus-card h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+    .fc-next { margin: 0; font-size: 0.88rem; color: var(--muted); flex: 1; }
+    .chip { display: inline-block; padding: 0.18rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--paper-2); color: var(--ink); }
+    .chip.ok { background: var(--green-soft); color: var(--green); }
+    .chip.warn { background: var(--gold-soft); color: var(--gold); }
+    .chip.err { background: var(--primary-soft); color: var(--primary); }
+    .sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 0.85rem; }
+    .sub-card {
+      background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--accent);
+      border-radius: 16px; padding: 1rem 1.15rem;
+    }
+    .sub-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+    .sub-head h3 { margin: 0; font-family: var(--font-serif); font-size: 1.15rem; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.65rem; }
+    .mini-pill { font-size: 0.78rem; padding: 0.12rem 0.5rem; border-radius: 8px; background: var(--paper-2); }
+    .mini-pill.ok { background: var(--green-soft); color: var(--green); font-weight: 700; }
+    .sub-list { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; }
+    .sub-list li { margin: 0.3rem 0; }
+    .lv-tag { font-size: 0.75rem; font-weight: 700; color: var(--blue); background: var(--blue-soft); padding: 0.05rem 0.35rem; border-radius: 5px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1.1rem 1.2rem; }
+    .strip { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 0.35rem; margin-bottom: 1rem; }
+    .day-cell {
+      border: 1px solid var(--line); border-radius: 10px; padding: 0.35rem 0.2rem; text-align: center;
+      font-size: 0.78rem; line-height: 1.2;
+    }
+    .day-cell small { display: block; color: var(--muted); font-size: 0.68rem; }
+    .day-cell.lvl-0 { background: var(--paper); }
+    .day-cell.lvl-1 { background: var(--blue-soft); border-color: var(--blue); font-weight: 700; }
+    .day-cell.lvl-2 { background: var(--green-soft); border-color: var(--green); font-weight: 800; }
+    .day-cell.rest { border-style: dashed; }
+    .feed { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; font-size: 0.88rem; }
+    .feed li { display: grid; grid-template-columns: 6.2rem 8.5rem 1fr; gap: 0.6rem; padding-bottom: 0.45rem; border-bottom: 1px dashed var(--line); }
+    .feed li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .ev-date { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); }
+    .ev-sub { font-weight: 700; color: var(--blue); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--line); padding: 0.55rem 0.6rem; text-align: left; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .muted, .empty { color: var(--muted); }
+    footer { margin-top: 2.5rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 1rem; }
+    @media (max-width: 680px) {
+      .strip { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+      .feed li { grid-template-columns: 1fr; gap: 0.15rem; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">StudyStack · Self-Learner Mode · As of 2026-12-05</div>
+      <h1>Alex (Demo Self-Learner)</h1>
+      <p class="goal">Master multivariable calculus intuition and reliable Python systems debugging</p>
+    </div>
+    <button type="button" class="theme-btn" id="theme-toggle">Toggle Light / Dark</button>
+  </header>
+
+  <section class="kpis" aria-label="Vault overview">
+    <div class="kpi"><b>Focus Pool (WIP)</b><div class="num">2 / 5</div><div class="sub">Hard cap active</div></div>
+    <div class="kpi"><b>Active Bottlenecks</b><div class="num">3</div><div class="sub">Across 2 subject(s)</div></div>
+    <div class="kpi"><b>Graduated (4/5+)</b><div class="num">1</div><div class="sub">Verified unhinted</div></div>
+    <div class="kpi"><b>Ledger Health</b><div class="num">18%</div><div class="sub">2,691 / 15,000 chars</div></div>
+    <div class="kpi"><b>Human Rhythm</b><div class="num">75m</div><div class="sub">Stop 22:00 · Rest: Sun</div></div>
+  </section>
+
+  <h2>Active Focus Pool</h2>
+  <section class="focus-grid"><article class="focus-card"><div class="fc-top"><span class="slot">Focus 1 · Calculus</span><span class="lvl-pill">1/5</span></div><h3>#2 Verify continuity and differentiability before applying Mean Value Theorem</h3><p class="fc-next">Boundary-lab micro-lesson + fresh piecewise transfer check</p><div class="fc-foot"><span class="chip ok">In 3d · 2026-12-08</span></div></article><article class="focus-card"><div class="fc-top"><span class="slot">Focus 2 · Python Systems</span><span class="lvl-pill">2/5</span></div><h3>#4 Isolate mutable default arguments across recursive calls</h3><p class="fc-next">Unhinted fresh debugging task (full runnable test)</p><div class="fc-foot"><span class="chip ok">In 4d · 2026-12-09</span></div></article></section>
+
+  <h2>Subjects</h2>
+  <section class="sub-grid"><article class="sub-card" style="--accent:#174EA6"><div class="sub-head"><h3>Calculus</h3><span class="chip ">Last log: 2026-12-04</span></div><div class="pill-row"><span class="mini-pill">1/5: <b>1</b></span><span class="mini-pill">3/5: <b>1</b></span></div><ul class="sub-list"><li><code>#2</code> <span class="lv-tag">1/5</span> Verify continuity and differentiability before applying Mean Value Theorem</li><li><code>#3</code> <span class="lv-tag">3/5</span> Choose u-substitution vs. integration by parts from integrand structure</li></ul></article><article class="sub-card" style="--accent:#B92D28"><div class="sub-head"><h3>Python Systems</h3><span class="chip ">Last log: 2026-12-05</span></div><div class="pill-row"><span class="mini-pill">2/5: <b>1</b></span></div><ul class="sub-list"><li><code>#4</code> <span class="lv-tag">2/5</span> Isolate mutable default arguments across recursive calls</li></ul></article></section>
+
+  <h2>Last 14 Days &amp; Evidence Feed</h2>
+  <section class="panel">
+    <div class="strip" aria-label="14 day activity"><div class="day-cell lvl-0 rest" title="2026-11-22 · 0 logged event(s)"><span>22</span><small>S</small></div><div class="day-cell lvl-0" title="2026-11-23 · 0 logged event(s)"><span>23</span><small>M</small></div><div class="day-cell lvl-0" title="2026-11-24 · 0 logged event(s)"><span>24</span><small>T</small></div><div class="day-cell lvl-0" title="2026-11-25 · 0 logged event(s)"><span>25</span><small>W</small></div><div class="day-cell lvl-0" title="2026-11-26 · 0 logged event(s)"><span>26</span><small>T</small></div><div class="day-cell lvl-0" title="2026-11-27 · 0 logged event(s)"><span>27</span><small>F</small></div><div class="day-cell lvl-0" title="2026-11-28 · 0 logged event(s)"><span>28</span><small>S</small></div><div class="day-cell lvl-0 rest" title="2026-11-29 · 0 logged event(s)"><span>29</span><small>S</small></div><div class="day-cell lvl-0" title="2026-11-30 · 0 logged event(s)"><span>30</span><small>M</small></div><div class="day-cell lvl-1" title="2026-12-01 · 1 logged event(s)"><span>01</span><small>T</small></div><div class="day-cell lvl-1" title="2026-12-02 · 1 logged event(s)"><span>02</span><small>W</small></div><div class="day-cell lvl-1" title="2026-12-03 · 1 logged event(s)"><span>03</span><small>T</small></div><div class="day-cell lvl-1" title="2026-12-04 · 1 logged event(s)"><span>04</span><small>F</small></div><div class="day-cell lvl-1" title="2026-12-05 · 1 logged event(s)"><span>05</span><small>S</small></div></div>
+    <ul class="feed"><li><span class="ev-date">2026-12-05</span><span class="ev-sub">Python Systems</span><span class="ev-txt">Completed guided micro-lesson on Python mutable default arguments; learner fixed faded example cleanly (2/5). Merged #5 into #4.</span></li><li><span class="ev-date">2026-12-04</span><span class="ev-sub">Calculus</span><span class="ev-txt">Ran 3-min MVT micro-probe. Block 1 (secant vs tangent visual) passed; Block 2 (boundary counterexample on f(x)=|x|) missed cusp at x=0. Opened #2 at 1/5.</span></li><li><span class="ev-date">2026-12-03</span><span class="ev-sub">Calculus</span><span class="ev-txt">Completed 90s route-selection flash drill on u-sub vs IBP (3/3 unhinted). Promoted #3 to 3/5 (capped below 4/5 until full-task pass).</span></li><li><span class="ev-date">2026-12-02</span><span class="ev-sub">Calculus</span><span class="ev-txt">Unhinted full problem set verified chain rule across trig/exp nesting; second distinct-day pass -&gt; graduated #1 to 4/5.</span></li><li><span class="ev-date">2026-12-01</span><span class="ev-sub">Python Systems</span><span class="ev-txt">First-break triage on recursive graph traversal bug revealed shared default list across calls; opened #4 at 1/5.</span></li></ul>
+  </section>
+
+  <h2>Graduated &amp; Merged History</h2>
+  <section class="panel">
+    <table>
+      <thead><tr><th>ID</th><th>Skill</th><th>Level</th><th>Closure</th></tr></thead>
+      <tbody><tr><td>#1</td><td>Apply chain rule to nested composite functions without dropping inner factor</td><td><code>4/5</code></td><td>2026-12-02</td></tr><tr><td>#5</td><td>Catch shared list reference bugs in default function parameters</td><td><code>1/5</code></td><td>merged -&gt; #4</td></tr></tbody>
+    </table>
+  </section>
+
+  <footer>Generated strictly from single-source vault files by StudyStack build_board.py · Offline single-file HTML.</footer>
+</main>
+<script>
+(() => {
+  const root = document.documentElement;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const btn = document.getElementById('theme-toggle');
+  const cur = () => root.dataset.theme || (media.matches ? 'dark' : 'light');
+  btn.addEventListener('click', () => {
+    root.dataset.theme = cur() === 'dark' ? 'light' : 'dark';
+  });
+})();
+</script>
+</body>
+</html>
