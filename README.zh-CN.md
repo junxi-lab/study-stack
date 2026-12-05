@@ -53,10 +53,12 @@ python3 tools/check_vault.py --root ../my-study-vault
 
 ### 3. 安装到你的 AI Agent 工具
 ```bash
+git clone https://github.com/junxi-lab/study-stack.git
+cd study-stack
 npm run build:harnesses
 ```
 构建后在 `dist/` 下自动生成三端适配包：
-- `dist/universal/skills/`：适用于 `npx skills add`、Codex、Antigravity、OpenCode。
+- `dist/universal/skills/`：适用于 `npx skills add junxi-lab/study-stack`、Codex、Antigravity、OpenCode。
 - `dist/claude-code/`：适用于 Claude Code 插件（自动命名空间 `/study-stack:study-mode`）。
 - `dist/cursor/`：适用于 Cursor 插件。
 

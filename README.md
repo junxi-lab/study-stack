@@ -52,15 +52,17 @@ python3 tools/check_vault.py --root ../my-study-vault
 ```
 
 ### 3. Install Skills Into Your Agent Harness
-Regenerate or inspect pre-compiled harness trees (`dist/universal`, `dist/claude-code`, `dist/cursor`):
+Clone the repository or install directly from `junxi-lab/study-stack`:
 
 ```bash
+git clone https://github.com/junxi-lab/study-stack.git
+cd study-stack
 npm run build:harnesses
 ```
 
-- **Claude Code**: install `dist/claude-code/` as a local plugin and invoke `/study-stack:study-mode`.
+- **Claude Code**: install `dist/claude-code/` as a plugin and invoke `/study-stack:study-mode`.
 - **Cursor**: load `dist/cursor/` via plugin directory and invoke `/study-mode`.
-- **Codex / Antigravity / OpenCode (`npx skills add`)**: copy or point your skills loader at `dist/universal/skills/`.
+- **Codex / Antigravity / OpenCode (`npx skills add`)**: install from `dist/universal/skills/` (or `npx skills add junxi-lab/study-stack`).
 
 ---
 
