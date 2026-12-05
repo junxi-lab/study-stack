@@ -7,7 +7,7 @@ description: Use for structured AI-assisted learning workflows: starting a new t
 
 Generation is no longer the bottleneck in AI tutoring—**verifying real mastery** is. Reading a smooth explanation creates an *illusion of fluency*; only unhinted, delayed transfer proves competence.
 
-`study-mode` is the single always-loaded entry point for StudyStack. Keep leaf skills and playbooks out of context until a branch fires.
+`/study-stack:study-mode` is the single always-loaded entry point for StudyStack. Keep leaf skills and playbooks out of context until a branch fires.
 
 ## 0. Casual Question Escape Hatch
 
@@ -44,18 +44,18 @@ When a real learning task begins:
 
 Load the full `skills/<name>/SKILL.md` file whenever a decision hits a hard edge case.
 
-1. **`evidence-over-exposure`** — Watching, nodding, or copying corrections is not mastery; only unhinted, delayed transfer counts.
-2. **`diagnose-first-break`** — Trace the causal chain to the *first* invalid step; isolate blocked downstream steps and proven slips.
-3. **`no-spoiler-before-attempt`** — Predict before revealing in lessons; keep independent practice inputs blank or dot-grid with zero hints or placeholders.
-4. **`visual-before-algebra`** — Expose geometric, structural, or proportional invariants visually before formal symbol manipulation.
-5. **`anti-socratic-spoonfeeding`** — Do not drag a stuck learner through leading mini-questions that reveal the key construction; deliver one crisp single-point lesson instead.
-6. **`wip-cap`** — Cap the active focus pool (`focus_pool_max` total, `focus_per_subject_max` per subject); attack one bottleneck at a time.
-7. **`dual-track-graduation`** — 90-second first-break flash drills can ice-break `1/5 -> 3/5`, but `4/5` graduation requires at least one full unhinted task or verified higher-order transfer.
-8. **`probe-before-lecture`** — Run a 3-minute visual route-selection micro-probe (with boundary counterexamples) before lecturing an unfamiliar topic.
-9. **`human-rhythm-first`** — Respect configured rest days, daily time budgets, and sleep cutoffs; unfinished work rolls forward without debt stacking.
-10. **`verify-raw-evidence`** — Read original high-resolution crops on photographed work; tally visible marks independently without fudging totals.
-11. **`independent-review`** — Separate material authoring from read-only review; inspect actual rendered screenshots before shipping visual lessons.
-12. **`encode-in-validators`** — When an AI tutoring mistake recurs, fix it in schema, templates, or deterministic scripts before adding more prose rules.
+1. **`principle-evidence-over-exposure`** — Watching, nodding, or copying corrections is not mastery; only unhinted, delayed transfer counts.
+2. **`principle-diagnose-first-break`** — Trace the causal chain to the *first* invalid step; isolate blocked downstream steps and proven slips.
+3. **`principle-no-spoiler-before-attempt`** — Predict before revealing in lessons; keep independent practice inputs blank or dot-grid with zero hints or placeholders.
+4. **`principle-visual-before-algebra`** — Expose geometric, structural, or proportional invariants visually before formal symbol manipulation.
+5. **`principle-anti-socratic-spoonfeeding`** — Do not drag a stuck learner through leading mini-questions that reveal the key construction; deliver one crisp single-point lesson instead.
+6. **`principle-wip-cap`** — Cap the active focus pool (`focus_pool_max` total, `focus_per_subject_max` per subject); attack one bottleneck at a time.
+7. **`principle-dual-track-graduation`** — 90-second first-break flash drills can ice-break `1/5 -> 3/5`, but `4/5` graduation requires at least one full unhinted task or verified higher-order transfer.
+8. **`principle-probe-before-lecture`** — Run a 3-minute visual route-selection micro-probe (with boundary counterexamples) before lecturing an unfamiliar topic.
+9. **`principle-human-rhythm-first`** — Respect configured rest days, daily time budgets, and sleep cutoffs; unfinished work rolls forward without debt stacking.
+10. **`principle-verify-raw-evidence`** — Read original high-resolution crops on photographed work; tally visible marks independently without fudging totals.
+11. **`principle-independent-review`** — Separate material authoring from read-only review; inspect actual rendered screenshots before shipping visual lessons.
+12. **`principle-encode-in-validators`** — When an AI tutoring mistake recurs, fix it in schema, templates, or deterministic scripts before adding more prose rules.
 
 ## 4. Explicit Leaf Skill Paths
 

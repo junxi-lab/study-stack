@@ -35,10 +35,10 @@ Build the pre-packaged harness bundles once:
 npm run build:harnesses
 ```
 
-Then load the matching folder from `dist/`:
+Then load the matching self-contained folder from `dist/` (each includes `skills/`, `agents/`, `tools/`, and `templates/`):
 - **Claude Code**: install `dist/claude-code/` as a plugin → invoke `/study-stack:study-mode`.
-- **Cursor**: load `dist/cursor/` → invoke `/study-mode`.
-- **Codex / Antigravity / OpenCode (`npx skills add`)**: point to `dist/universal/skills/`.
+- **Cursor**: load `dist/cursor/` (`.cursor-plugin/plugin.json`) → invoke `/study-mode`.
+- **Codex / Antigravity / OpenCode**: load `dist/universal/` (or install the skills-only tree with `npx skills add junxi-lab/study-stack` and keep a local clone for `tools/`).
 
 ## Step 3: Run Your First Real Loop
 

@@ -1,6 +1,6 @@
 ---
 name: memory-cards
-description: Author atomic, self-contained flashcards for memorization gaps, validate with check_cards.py, and export to Anki TSV, FSRS Markdown, or Xiyu format.
+description: Author atomic, self-contained flashcards for memorization gaps, validate with check_cards.py, and export to Anki TSV, CSV, FSRS Markdown, or Xiyu format.
 disable-model-invocation: true
 ---
 
@@ -19,7 +19,7 @@ Whenever diagnosis, probing, or teaching exposes something that must be recalled
 
 1. **1 atomic fact per card**; keep single-line backs concise (`<=360` chars).
 2. **Self-contained front**: never write `"in the passage above"` or `"as shown earlier"`.
-3. **Syntax**: use `Front :: Back` for single-line cards, and wrap multi-line or bulleted cards inside `:::` fences with a single `::` separator line. Never use `|` as a card delimiter.
+3. **Syntax**: use `Front :: Back` (or `- Front :: Back` for Xiyu) for single-line cards, and wrap multi-line or bulleted cards inside `:::` fences separated by either a single `::` line (canonical Markdown) or the first blank line (Xiyu dialect). Never use `|` as a card delimiter.
 4. Check existing card files first—reuse accurate cards instead of duplicating them.
 
 ## 3. Mandatory Validation & Export
@@ -28,7 +28,7 @@ Whenever diagnosis, probing, or teaching exposes something that must be recalled
    ```bash
    python3 <study-stack>/tools/check_cards.py check <cards.md>
    ```
-2. Export to the learner's configured `flashcards.format` in `study.config.json` (`anki-tsv`, `markdown`, or `xiyu`):
+2. Export to the learner's configured `flashcards.format` in `study.config.json` (`anki-tsv`, `markdown`, `csv`, or `xiyu`):
    ```bash
    python3 <study-stack>/tools/check_cards.py export <cards.md> --format <format> -o <output-file>
    ```

@@ -49,8 +49,8 @@ EXPECTED_FOCUS_TABLE_HEADER = ("Slot", "Subject", "Skill", "Level", "Next Action
 EXPECTED_CLOSED_TABLE_HEADER = ("ID", "Target Skill", "Level at Close", "Graduated Date or Merged Into", "Evidence")
 
 
-def load_config(root: Path, config_path: Path | None = None) -> tuple[dict | None, list[str]]:
-    cfg_file = config_path or (root / "study.config.json")
+def load_config(root: Path) -> tuple[dict | None, list[str]]:
+    cfg_file = root / "study.config.json"
     if not cfg_file.exists():
         return None, [f"config: missing {cfg_file.name}. Fix: run setup-study or init_vault.py to create study.config.json."]
     try:
@@ -138,21 +138,26 @@ def parse_list_items(body: list[str]) -> list[str]:
     return items
 
 
-def _table_header(body: list[str] | None) -> tuple[str, ...]:
+def split_table_line(line: str) -> list[str]:
+    cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:]]
+    if cells and cells[-1] == "":
+        cells.pop()
+    return cells
+
+
+def parse_table_header(body: list[str] | None) -> tuple[str, ...]:
     for line in body or []:
         if not line.startswith("|"):
             continue
         if re.fullmatch(r"\s*\|(?:\s*:?-+:?\s*\|)+\s*", line):
             continue
-        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:]]
-        if cells and cells[-1] == "":
-            cells.pop()
+        cells = split_table_line(line)
         if cells:
             return tuple(cells)
     return ()
 
 
-def _table_rows(body: list[str] | None) -> list[tuple[str, list[str]]]:
+def parse_table_rows(body: list[str] | None) -> list[tuple[str, list[str]]]:
     rows: list[tuple[str, list[str]]] = []
     saw_header = False
     for line in body or []:
@@ -160,9 +165,7 @@ def _table_rows(body: list[str] | None) -> list[tuple[str, list[str]]]:
             continue
         if re.fullmatch(r"\s*\|(?:\s*:?-+:?\s*\|)+\s*", line):
             continue
-        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:]]
-        if cells and cells[-1] == "":
-            cells.pop()
+        cells = split_table_line(line)
         if not cells:
             continue
         if not saw_header:
@@ -170,6 +173,22 @@ def _table_rows(body: list[str] | None) -> list[tuple[str, list[str]]]:
             continue
         rows.append((line, cells))
     return rows
+
+
+def parse_table_dicts(body: list[str] | None) -> list[dict[str, str]]:
+    header = parse_table_header(body)
+    if not header:
+        return []
+    out: list[dict[str, str]] = []
+    for _, cells in parse_table_rows(body):
+        if len(cells) < len(header):
+            continue
+        out.append(dict(zip(header, cells)))
+    return out
+
+
+_table_header = parse_table_header
+_table_rows = parse_table_rows
 
 
 def _has_anchor(target_text: str, frag: str) -> bool:

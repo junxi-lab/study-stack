@@ -2,13 +2,17 @@
 /**
  * generate-harness-trees.mjs
  *
- * Compiles the single canonical skills/ + agents/ source tree into clean,
- * ready-to-install harness bundles:
- *   - dist/universal/   (npx skills add / Codex / Antigravity / OpenCode)
+ * Compiles the single canonical skills/ + agents/ + tools/ + templates/ tree into
+ * self-contained, ready-to-install harness bundles:
+ *   - dist/universal/   (Codex / Antigravity / OpenCode / universal skills + tools)
  *   - dist/claude-code/ (Claude Code plugin format with namespaced /study-stack:study-mode)
- *   - dist/cursor/      (Cursor plugin format)
+ *   - dist/cursor/      (Cursor plugin format at .cursor-plugin/plugin.json)
  *
- * Run with `--check` in CI to fail if canonical edits were not regenerated into dist/.
+ * Also enforces Trust Pyramid invariants on every build and `--check`:
+ *   1. package.json version === plugin.json version (single source of truth)
+ *   2. Every referenced relative skill, principle, playbook, agent, tool, and template path exists
+ *   3. Claude Code `/study-mode` -> `/study-stack:study-mode` rewrite matches >= 1 occurrence
+ *
  * Zero external npm dependencies (Node built-ins only).
  */
 import fs from 'node:fs';
@@ -20,6 +24,9 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const SKILLS_SRC = path.join(ROOT, 'skills');
 const AGENTS_SRC = path.join(ROOT, 'agents');
+const TOOLS_SRC = path.join(ROOT, 'tools');
+const TEMPLATES_SRC = path.join(ROOT, 'templates');
+const PACKAGE_JSON = path.join(ROOT, 'package.json');
 const PLUGIN_JSON = path.join(ROOT, 'plugin.json');
 const DIST_DIR = path.join(ROOT, 'dist');
 
@@ -29,6 +36,9 @@ function walkFiles(dir, base = dir) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === '__pycache__' || entry.name === '.DS_Store' || entry.name.endsWith('.pyc')) {
+      continue;
+    }
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       out.push(...walkFiles(full, base));
@@ -54,22 +64,102 @@ function collectCanonicalSkills() {
   return files;
 }
 
-function buildExpectedFiles() {
-  const expected = new Map(); // relative to DIST_DIR -> string content
-  const canonicalSkills = collectCanonicalSkills();
-  const pluginMeta = JSON.parse(fs.readFileSync(PLUGIN_JSON, 'utf8'));
-  const agentFiles = walkFiles(AGENTS_SRC).map(({ full, rel }) => ({
-    rel,
+function collectRuntimeFiles(dir, prefix) {
+  return walkFiles(dir).map(({ full, rel }) => ({
+    rel: `${prefix}/${rel}`,
     content: fs.readFileSync(full, 'utf8'),
   }));
+}
 
-  // 1. Universal (npx skills add / Codex / Antigravity / OpenCode)
+function validateBundleLinks(bundleName, expected) {
+  const prefix = `${bundleName}/`;
+  const bundlePaths = new Set();
+  for (const key of expected.keys()) {
+    if (key.startsWith(prefix)) {
+      bundlePaths.add(key.slice(prefix.length));
+    }
+  }
+
+  const hasPathOrDir = (relPath) => {
+    const clean = relPath.replace(/\/$/, '');
+    if (bundlePaths.has(clean)) return true;
+    const dirPrefix = `${clean}/`;
+    for (const p of bundlePaths) {
+      if (p.startsWith(dirPrefix)) return true;
+    }
+    return false;
+  };
+
+  const errors = [];
+  const pathRefRe = /`((?:skills|agents|tools|templates)\/[A-Za-z0-9._/-]+)`/g;
+  const playbookRefRe = /`(playbooks\/[A-Za-z0-9._-]+\.md)`/g;
+  const principleIndexRe = /^\d+\.\s+\*\*`(principle-[a-z0-9-]+)`\*\*/gm;
+
+  for (const [key, content] of expected.entries()) {
+    if (!key.startsWith(`${prefix}skills/`) || !key.endsWith('.md')) continue;
+    const relFile = key.slice(prefix.length);
+
+    for (const match of content.matchAll(pathRefRe)) {
+      const target = match[1];
+      if (!hasPathOrDir(target)) {
+        errors.push(`[${bundleName}] ${relFile} references missing path \`${target}\``);
+      }
+    }
+
+    if (relFile === 'skills/study-mode/SKILL.md') {
+      for (const match of content.matchAll(playbookRefRe)) {
+        const target = `skills/study-mode/${match[1]}`;
+        if (!hasPathOrDir(target)) {
+          errors.push(`[${bundleName}] ${relFile} references missing playbook \`${match[1]}\``);
+        }
+      }
+      const indexedPrinciples = [...content.matchAll(principleIndexRe)].map((m) => m[1]);
+      if (indexedPrinciples.length < 12) {
+        errors.push(
+          `[${bundleName}] ${relFile} lists ${indexedPrinciples.length} \`principle-*\` entries (expected >= 12).`,
+        );
+      }
+      for (const pname of indexedPrinciples) {
+        const target = `skills/${pname}/SKILL.md`;
+        if (!hasPathOrDir(target)) {
+          errors.push(`[${bundleName}] ${relFile} indexes missing principle \`${pname}\` (expected ${target})`);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
+function buildExpectedFiles() {
+  const pkgMeta = JSON.parse(fs.readFileSync(PACKAGE_JSON, 'utf8'));
+  const pluginMeta = JSON.parse(fs.readFileSync(PLUGIN_JSON, 'utf8'));
+
+  if (pkgMeta.version !== pluginMeta.version) {
+    console.error(
+      `BAD version mismatch: package.json (${pkgMeta.version}) !== plugin.json (${pluginMeta.version}).`,
+    );
+    console.error('Fix: keep package.json and plugin.json versions identical before building harnesses.');
+    process.exit(1);
+  }
+
+  const expected = new Map(); // relative to DIST_DIR -> string content
+  const canonicalSkills = collectCanonicalSkills();
+  const sharedRuntime = [
+    ...collectRuntimeFiles(AGENTS_SRC, 'agents'),
+    ...collectRuntimeFiles(TOOLS_SRC, 'tools'),
+    ...collectRuntimeFiles(TEMPLATES_SRC, 'templates'),
+  ];
+
+  const bundles = ['universal', 'claude-code', 'cursor'];
+
+  // 1. Universal (Codex / Antigravity / OpenCode / standalone)
+  expected.set('universal/plugin.json', JSON.stringify(pluginMeta, null, 2) + '\n');
   for (const [rel, content] of canonicalSkills.entries()) {
     const adjusted = content.replaceAll('skills/principles/', 'skills/');
     expected.set(`universal/skills/${rel}`, adjusted);
   }
-  for (const { rel, content } of agentFiles) {
-    expected.set(`universal/agents/${rel}`, content);
+  for (const { rel, content } of sharedRuntime) {
+    expected.set(`universal/${rel}`, content);
   }
 
   // 2. Claude Code Plugin
@@ -81,31 +171,50 @@ function buildExpectedFiles() {
     keywords: pluginMeta.keywords,
   };
   expected.set('claude-code/.claude-plugin/plugin.json', JSON.stringify(claudePlugin, null, 2) + '\n');
+  let claudeRewriteHits = 0;
   for (const [rel, content] of canonicalSkills.entries()) {
-    const adjusted = content
-      .replaceAll('skills/principles/', 'skills/')
-      .replaceAll('/study-mode', '/study-stack:study-mode');
+    const step1 = content.replaceAll('skills/principles/', 'skills/');
+    const hits = step1.split('/study-mode').length - 1;
+    claudeRewriteHits += hits;
+    const adjusted = step1.replaceAll('/study-mode', '/study-stack:study-mode');
     expected.set(`claude-code/skills/${rel}`, adjusted);
   }
-  for (const { rel, content } of agentFiles) {
-    expected.set(`claude-code/agents/${rel}`, content);
+  if (claudeRewriteHits === 0) {
+    console.error('BAD claude-code namespace rewrite matched 0 occurrences of `/study-mode`.');
+    console.error('Fix: ensure skills/study-mode/SKILL.md references `/study-mode` explicitly.');
+    process.exit(1);
+  }
+  for (const { rel, content } of sharedRuntime) {
+    expected.set(`claude-code/${rel}`, content);
   }
 
-  // 3. Cursor Plugin
-  expected.set('cursor/plugin.json', JSON.stringify(pluginMeta, null, 2) + '\n');
+  // 3. Cursor Plugin (native .cursor-plugin/plugin.json manifest)
+  expected.set('cursor/.cursor-plugin/plugin.json', JSON.stringify(pluginMeta, null, 2) + '\n');
   for (const [rel, content] of canonicalSkills.entries()) {
     const adjusted = content.replaceAll('skills/principles/', 'skills/');
     expected.set(`cursor/skills/${rel}`, adjusted);
   }
-  for (const { rel, content } of agentFiles) {
-    expected.set(`cursor/agents/${rel}`, content);
+  for (const { rel, content } of sharedRuntime) {
+    expected.set(`cursor/${rel}`, content);
   }
 
-  return expected;
+  // Validate internal references across every compiled harness bundle
+  const linkErrors = [];
+  for (const bundle of bundles) {
+    linkErrors.push(...validateBundleLinks(bundle, expected));
+  }
+  if (linkErrors.length > 0) {
+    console.error(`BAD broken internal skill references (${linkErrors.length}):`);
+    for (const err of linkErrors.slice(0, 25)) console.error(`   - ${err}`);
+    console.error('Fix: repair the referenced paths in canonical skills/ and rerun build:harnesses.');
+    process.exit(1);
+  }
+
+  return { expected, version: pkgMeta.version };
 }
 
 function run() {
-  const expected = buildExpectedFiles();
+  const { expected, version } = buildExpectedFiles();
 
   if (CHECK_MODE) {
     const actualFiles = new Map();
@@ -133,7 +242,9 @@ function run() {
       console.error('Fix: run `node scripts/generate-harness-trees.mjs` (or `npm run build:harnesses`).');
       process.exit(1);
     }
-    console.log(`OK  harness trees verified (${expected.size} files across universal, claude-code, cursor)`);
+    console.log(
+      `OK  StudyStack v${version} harness trees verified (${expected.size} files, 0 broken links across universal, claude-code, cursor)`,
+    );
     return;
   }
 
@@ -143,7 +254,9 @@ function run() {
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, content, 'utf8');
   }
-  console.log(`OK  generated ${expected.size} harness files in dist/ (universal, claude-code, cursor)`);
+  console.log(
+    `OK  generated StudyStack v${version} harness trees (${expected.size} files across universal, claude-code, cursor)`,
+  );
 }
 
 run();

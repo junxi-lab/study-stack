@@ -41,10 +41,10 @@ python3 tools/check_vault.py --root ../my-study-vault
 npm run build:harnesses
 ```
 
-按你的工具选用 `dist/` 下的对应目录：
-- **Claude Code**：安装 `dist/claude-code/` 插件，输入 `/study-stack:study-mode` 启动。
-- **Cursor**：加载 `dist/cursor/` 插件，输入 `/study-mode` 启动。
-- **Codex / Antigravity / OpenCode（`npx skills add`）**：指向 `dist/universal/skills/`。
+按你的工具选用 `dist/` 下的对应**完整自包含**目录（均打包 `skills/`、`agents/`、`tools/`、`templates/`）：
+- **Claude Code**：安装 `dist/claude-code/` 插件（`.claude-plugin/plugin.json`），输入 `/study-stack:study-mode` 启动。
+- **Cursor**：加载 `dist/cursor/` 插件（`.cursor-plugin/plugin.json`），输入 `/study-mode` 启动。
+- **Codex / Antigravity / OpenCode**：加载 `dist/universal/`（也可通过 `npx skills add junxi-lab/study-stack` 仅装技能，并配合本地克隆运行 `tools/`）。
 
 ## 第三步：开始你的第一轮闭环
 

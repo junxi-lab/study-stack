@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to **StudyStack** are documented in this file.
+This project follows [Semantic Versioning](https://semver.org/):
+
+- **`0.2.x`** — Hardening, bug fixes, and real-world multi-subject canary validation.
+- **`0.3.x`** — Expanded human guide chapters, GitHub Actions CI, and skill evaluation suite.
+- **`1.0.0`** — First stable release after sustained multi-subject verification.
+
+## [0.2.1] - 2026-12-06
+
+### Fixed
+- **Broken principle paths in hub router**: Added the missing `principle-` prefix to all 12 entries in `skills/study-mode/SKILL.md` so `skills/principles/<name>/SKILL.md` (and flattened `dist/*/skills/<name>/SKILL.md`) resolves cleanly.
+- **True Xiyu (`xiyu`) flashcard dialect & CSV export**: Rewrote `tools/check_cards.py` so `--dialect xiyu` and `--format xiyu` match real Xiyu Memory Card rules (`- Front :: Back` single-line cards, first-blank-line `:::` fenced cards, no bare `#tag` lines, heading-touching-`:::` trap detection, and code-block-safe `$` / vague-front checks). Added RFC-4180 `csv` export and fixed `markdown-fsrs` -> `markdown` in `skills/setup-study/SKILL.md`.
+- **Anti-spoiler & student copy hygiene**: Removed the Step-0 prediction hint from the flagship demo hero card (`examples/demo-lecture-right-triangle-circles.src.html`) and removed internal ledger labels (`2/5`) from student-facing `.end-card` copy in both the demo and `templates/lecture-v4/skeleton.html`.
+- **Single-source snapshot limit**: Replaced hardcoded `<=150 chars` rules in `skills/study-finish/SKILL.md` and `skills/study-mode/playbooks/finish-session.md` with `limits.snapshot_max_chars` (default `180` in `study.config.json`).
+- **Self-contained harness bundles & Cursor manifest**: `scripts/generate-harness-trees.mjs` now bundles `tools/` and `templates/` into every `dist/{universal,claude-code,cursor}/` target, emits Cursor's manifest at `dist/cursor/.cursor-plugin/plugin.json`, and verifies Claude Code `/study-mode` -> `/study-stack:study-mode` rewriting hits >=1 match.
+- **Shared tool helpers & WIP test fix**: Extracted shared SVG box/width geometry into `tools/_svg_geom.py` (eliminating `0.56` vs `0.54` drift between `figlib.py` and `check_svg.py`), exposed public `split_table_line`/`parse_table_dicts` in `tools/check_vault.py` for `build_board.py` and `read_vault.py`, removed unused `config_path` param, and fixed `test_catches_per_subject_focus_wip_cap` to genuinely test `focus_per_subject_max`.
+
+### Added
+- **Trust Pyramid harness link & version linter**: `node scripts/generate-harness-trees.mjs --check` now enforces `package.json` == `plugin.json` version parity and verifies every internal `skills/`, `playbooks/`, `agents/`, `tools/`, and `templates/` path referenced across skills resolves in every compiled harness tree.
+
+## [0.2.0] - 2026-12-05
+
+### Added
+- Initial open-source release of StudyStack: single-hub `/study-mode` router, 8 task playbooks, 9 leaf skills, 12 atomic pedagogical principles, independent read-only `agents/study-reviewer.md`, Lecture v4 offline template + flagship interactive geometry demo, zero-dependency Python stdlib toolchain (`init_vault.py`, `check_vault.py`, `read_vault.py`, `build_lecture.py`, `print_lecture.py`, `figlib.py`, `check_svg.py`, `check_cards.py`, `build_board.py`), runnable `examples/self-learner-vault/`, bilingual README & 3-chapter guide, and multi-harness compiler.

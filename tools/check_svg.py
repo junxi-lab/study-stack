@@ -19,31 +19,16 @@ import sys
 
 STRUCTURAL_CLASSES = {"s-side", "s-given", "s-aux", "s-aux2", "s-auxo", "s-auxg"}
 
+_TOOLS_DIR = str(Path(__file__).resolve().parent)
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
 
-def _font_size(cls: str) -> float:
-    toks = cls.split()
-    if "sm" in toks:
-        return 12.5
-    if "lbl2" in toks:
-        return 14.5
-    return 17.0
-
-
-def _text_width(s: str, fs: float) -> float:
-    w = 0.0
-    for ch in s:
-        o = ord(ch)
-        if o > 0x2000 and ch not in "−×≈":
-            w += 1.0
-        elif ch == "°":
-            w += 0.50
-        elif ch == " ":
-            w += 0.30
-        elif ch in "=+−-()×":
-            w += 0.62
-        else:
-            w += 0.54
-    return w * fs
+from _svg_geom import (  # noqa: E402
+    boxes_overlap as _boxes_overlap,
+    font_size as _font_size,
+    seg_hits_box as _geom_seg_hits_box,
+    text_width as _text_width,
+)
 
 
 def _parse_steps(val: str | None) -> frozenset[str] | None:
@@ -58,32 +43,7 @@ def _co_visible(s1: frozenset[str] | None, s2: frozenset[str] | None) -> bool:
 
 
 def _seg_hits_box(a: tuple[float, float], b: tuple[float, float], box: tuple[float, float, float, float], inset: float = 1.5) -> bool:
-    x0, y0, x1, y1 = box[0] + inset, box[1] + inset, box[2] - inset, box[3] - inset
-    if x1 <= x0 or y1 <= y0:
-        return False
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    t0, t1 = 0.0, 1.0
-    for p, q in ((-dx, a[0] - x0), (dx, x1 - a[0]), (-dy, a[1] - y0), (dy, y1 - a[1])):
-        if abs(p) < 1e-9:
-            if q < 0:
-                return False
-        else:
-            r = q / p
-            if p < 0:
-                if r > t1:
-                    return False
-                if r > t0:
-                    t0 = r
-            else:
-                if r < t0:
-                    return False
-                if r < t1:
-                    t1 = r
-    return t0 <= t1
-
-
-def _boxes_overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> bool:
-    return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
+    return _geom_seg_hits_box(a, b, box, margin=-inset)
 
 
 class _SVGCollector(HTMLParser):

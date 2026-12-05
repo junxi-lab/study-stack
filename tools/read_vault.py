@@ -15,6 +15,12 @@ from pathlib import Path
 import re
 import sys
 
+_TOOLS_DIR = str(Path(__file__).resolve().parent)
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+
+from check_vault import split_table_line  # noqa: E402
+
 DATA_URI_RE = re.compile(
     r"""data:[^,\s"'<>]*;base64,[A-Za-z0-9+/=\s]*|data:[^,\s"'<>]*,[^"'<>\s)]*""",
     re.I,
@@ -141,7 +147,7 @@ def extract_item(lines: list[str], item_id: str) -> str:
         if line.startswith("|") and i + 1 < len(lines) and re.fullmatch(r"\s*\|(?:\s*:?-+:?\s*\|)+\s*", lines[i + 1]):
             current_table_header = [line, lines[i + 1]]
         if line.startswith("|"):
-            cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip())[1:]]
+            cells = split_table_line(line)
             if cells and (cells[0] == num or (anchor and anchor in line) or f"#{num} " in line):
                 if current_table_header:
                     out.extend(current_table_header)

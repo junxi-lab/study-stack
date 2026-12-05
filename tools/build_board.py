@@ -83,25 +83,24 @@ def parse_vault_data(root: Path, as_of: date) -> dict:
 
     # Parse Active Focus Pool
     focus_cards: list[FocusCard] = []
-    for _, cells in check_vault._table_rows(check_vault.find_exact_section(secs, "Active Focus Pool")):
-        if len(cells) < 6:
-            continue
-        m = re.search(r"\[#(\d+)\s+([^\]]+)\]", cells[2])
+    for row in check_vault.parse_table_dicts(check_vault.find_exact_section(secs, "Active Focus Pool")):
+        skill_cell = row.get("Skill", "")
+        m = re.search(r"\[#(\d+)\s+([^\]]+)\]", skill_cell)
         wid = int(m.group(1)) if m else 0
-        title = m.group(2).strip() if m else _strip_md(cells[2])
-        due_str = cells[5].strip("* `")
+        title = m.group(2).strip() if m else _strip_md(skill_cell)
+        due_str = row.get("Target Date", "").strip("* `")
         days_left = None
         try:
             days_left = (datetime.strptime(due_str, "%Y-%m-%d").date() - as_of).days
         except ValueError:
             pass
         focus_cards.append(FocusCard(
-            slot=cells[0],
-            subject=cells[1],
+            slot=row.get("Slot", ""),
+            subject=row.get("Subject", ""),
             wid=wid,
             title=title,
-            level=cells[3].strip("* `"),
-            next_action=_strip_md(cells[4]),
+            level=row.get("Level", "").strip("* `"),
+            next_action=_strip_md(row.get("Next Action & Channel", "")),
             target_date=due_str,
             days_left=days_left,
         ))
@@ -110,15 +109,16 @@ def parse_vault_data(root: Path, as_of: date) -> dict:
     active_items: list[ActiveItem] = []
     for sub in config.get("subjects", []):
         body = check_vault.find_exact_section(secs, sub["name"])
-        for _, cells in check_vault._table_rows(body):
-            if len(cells) < 5 or not cells[0].isdecimal():
+        for row in check_vault.parse_table_dicts(body):
+            id_str = row.get("ID", "")
+            if not id_str.isdecimal():
                 continue
             active_items.append(ActiveItem(
-                wid=int(cells[0]),
+                wid=int(id_str),
                 subject=sub["name"],
-                title=_strip_md(cells[1]),
-                level=cells[2].strip("* `"),
-                next_check=_strip_md(cells[4]),
+                title=_strip_md(row.get("Target Skill", "")),
+                level=row.get("Level", "").strip("* `"),
+                next_check=_strip_md(row.get("Next Verification", "")),
             ))
 
     # Parse Closed / Merged (+ Archive)
@@ -134,14 +134,15 @@ def parse_vault_data(root: Path, as_of: date) -> dict:
             else None
         ),
     ):
-        for _, cells in check_vault._table_rows(body):
-            if len(cells) < 5 or not cells[0].isdecimal():
+        for row in check_vault.parse_table_dicts(body):
+            id_str = row.get("ID", "")
+            if not id_str.isdecimal():
                 continue
             closed_items.append(ClosedItem(
-                wid=int(cells[0]),
-                title=_strip_md(cells[1]),
-                level=cells[2].strip("* `"),
-                closure=cells[3].strip("* `"),
+                wid=int(id_str),
+                title=_strip_md(row.get("Target Skill", "")),
+                level=row.get("Level at Close", "").strip("* `"),
+                closure=row.get("Graduated Date or Merged Into", "").strip("* `"),
             ))
 
     # Parse Subject Logs

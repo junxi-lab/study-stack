@@ -1,10 +1,10 @@
-# StudyStack
+# StudyStack `v0.2.1`
 
 **An anti-fluency-illusion AI learning operating system.**
 
 > *"Generation is no longer the bottleneck in AI tutoring—verifying real mastery is."*
 
-[中文说明 (README.zh-CN.md)](README.zh-CN.md) · [Human Guide](docs/guide/README.md) · [中文使用指南](docs/guide/README.zh-CN.md) · [Interactive v4 Lesson Demo](examples/demo-lecture-right-triangle-circles.html)
+[中文说明 (README.zh-CN.md)](README.zh-CN.md) · [Human Guide](docs/guide/README.md) · [中文使用指南](docs/guide/README.zh-CN.md) · [Interactive v4 Lesson Demo](examples/demo-lecture-right-triangle-circles.html) · [Changelog](CHANGELOG.md)
 
 ---
 
@@ -60,9 +60,9 @@ cd study-stack
 npm run build:harnesses
 ```
 
-- **Claude Code**: install `dist/claude-code/` as a plugin and invoke `/study-stack:study-mode`.
-- **Cursor**: load `dist/cursor/` via plugin directory and invoke `/study-mode`.
-- **Codex / Antigravity / OpenCode (`npx skills add`)**: install from `dist/universal/skills/` (or `npx skills add junxi-lab/study-stack`).
+- **Claude Code**: install self-contained `dist/claude-code/` as a plugin (includes `skills/`, `agents/`, `tools/`, `templates/`) and invoke `/study-stack:study-mode`.
+- **Cursor**: load self-contained `dist/cursor/` (`.cursor-plugin/plugin.json`) and invoke `/study-mode`.
+- **Codex / Antigravity / OpenCode**: load self-contained `dist/universal/` (or install the skills-only tree via `npx skills add junxi-lab/study-stack` and keep a local clone for `tools/` + `templates/`).
 
 ---
 
@@ -77,7 +77,7 @@ study-stack/
 │   ├── diagnose-work/            # Raw crop visual audit & First-Break 3-way triage
 │   ├── micro-lesson/             # Single-point Lecture v4 interactive HTML builder
 │   ├── drill-and-verify/         # 90s flash drills, 15m pocket sheets & graduation exams
-│   ├── memory-cards/             # Atomic FSRS flashcards (Anki TSV / Markdown / Xiyu)
+│   ├── memory-cards/             # Atomic FSRS flashcards (Anki TSV / CSV / Markdown / Xiyu)
 │   ├── review-material/          # Deterministic lint + visual QA + independent review
 │   ├── study-finish/             # 0-5 mastery reconciliation, FIRe credit & board refresh
 │   ├── study-correct/            # Trust Pyramid self-correction & weekly vault meditation
@@ -94,7 +94,7 @@ study-stack/
 │   ├── print_lecture.py          # Headless Chrome DOM-expanded A4 PDF printer
 │   ├── figlib.py                 # Programmatic step-aware SVG geometry & label avoidance
 │   ├── check_svg.py              # Step-aware SVG overlap / clipping / transform= linter
-│   ├── check_cards.py            # Flashcard quality linter + Anki/Markdown/Xiyu exporter
+│   ├── check_cards.py            # Flashcard quality linter + Anki/CSV/Markdown/Xiyu exporter
 │   └── build_board.py            # Offline single-file visual dashboard (board.html)
 ├── scripts/generate-harness-trees.mjs  # Compiles canonical skills/ -> dist/{universal,claude-code,cursor}
 ├── examples/                     # Runnable self-learner vault + board.html + v4 demo

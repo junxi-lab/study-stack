@@ -16,8 +16,20 @@ from __future__ import annotations
 from contextlib import contextmanager
 from html import escape
 import math
+from pathlib import Path
+import sys
 
-Point = tuple[float, float]
+_TOOLS_DIR = str(Path(__file__).resolve().parent)
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+
+from _svg_geom import (  # noqa: E402
+    Point,
+    boxes_overlap as _boxes_overlap,
+    font_size as _font_size,
+    seg_hits_box as _geom_seg_hits_box,
+    text_width as _text_width,
+)
 
 
 # ---- Vector math helpers ----
@@ -81,61 +93,12 @@ def _fmt(x: float) -> str:
     return f"{x:.2f}"
 
 
-def _font_size(cls: str) -> float:
-    tokens = cls.split()
-    if "sm" in tokens:
-        return 12.5
-    if "lbl2" in tokens:
-        return 14.5
-    return 17.0
-
-
-def _text_width(text: str, fs: float) -> float:
-    w = 0.0
-    for ch in text:
-        o = ord(ch)
-        if o > 0x2000 and ch not in "−×≈":
-            w += 1.0
-        elif ch == "°":
-            w += 0.50
-        elif ch == " ":
-            w += 0.30
-        elif ch in "=+−-()×":
-            w += 0.62
-        else:
-            w += 0.56
-    return w * fs
-
-
 def _visible_together(s1: frozenset[int] | None, s2: frozenset[int] | None) -> bool:
     return s1 is None or s2 is None or bool(s1 & s2)
 
 
 def _seg_hits_box(a: Point, b: Point, box: tuple[float, float, float, float], pad: float = 2.0) -> bool:
-    x0, y0, x1, y1 = box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    t0, t1 = 0.0, 1.0
-    for p, q in ((-dx, a[0] - x0), (dx, x1 - a[0]), (-dy, a[1] - y0), (dy, y1 - a[1])):
-        if abs(p) < 1e-9:
-            if q < 0:
-                return False
-        else:
-            r = q / p
-            if p < 0:
-                if r > t1:
-                    return False
-                if r > t0:
-                    t0 = r
-            else:
-                if r < t0:
-                    return False
-                if r < t1:
-                    t1 = r
-    return t0 <= t1
-
-
-def _boxes_overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float], pad: float = 2.0) -> bool:
-    return not (a[2] + pad <= b[0] or b[2] + pad <= a[0] or a[3] + pad <= b[1] or b[3] + pad <= a[1])
+    return _geom_seg_hits_box(a, b, box, margin=pad)
 
 
 class Figure:

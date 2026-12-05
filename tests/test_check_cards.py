@@ -1,3 +1,5 @@
+import csv
+import io
 from pathlib import Path
 import sys
 import unittest
@@ -19,9 +21,62 @@ class CheckCardsTests(unittest.TestCase):
         self.assertIn("\t", tsv)
         self.assertIn("calculus mean-value-theorem", tsv)
 
+        csv_out = check_cards.export_cards(cards, "csv")
+        rows = list(csv.reader(io.StringIO(csv_out)))
+        self.assertEqual(rows[0], ["front", "back", "tags"])
+        self.assertEqual(len(rows), 4)
+
         xiyu = check_cards.export_cards(cards, "xiyu")
+        self.assertNotIn("#calculus", xiyu)
+        self.assertIn("- ", xiyu)
         self.assertIn(":::", xiyu)
-        self.assertIn(" :: ", xiyu)
+        self.assertNotIn("\n::\n", xiyu)
+        # Round-trip exported Xiyu cards strictly under --dialect xiyu
+        rt_cards, rt_errors, _ = check_cards.parse_and_check(xiyu, dialect="xiyu")
+        self.assertEqual(rt_errors, [])
+        self.assertEqual(len(rt_cards), 3)
+
+    def test_parses_real_xiyu_blank_line_fence_with_geometry_block(self):
+        sample = (
+            ":::\n"
+            "What is the apothem of a regular hexagon with centre O?\n"
+            "```geometry\n"
+            "point O 0 0\n"
+            "point A 2 0\n"
+            "segment O A\n"
+            "label O \"O\" above\n"
+            "label A \"A\" below\n"
+            "```\n"
+            "\n"
+            "The perpendicular distance from centre O to any side ($OH \\perp AB$).\n"
+            ":::\n"
+            "\n"
+            "- Right-triangle circumradius formula? :: $R = c / 2$ (half the hypotenuse).\n"
+        )
+        cards, errors, _ = check_cards.parse_and_check(sample, dialect="xiyu")
+        self.assertEqual(errors, [])
+        self.assertEqual(len(cards), 2)
+        self.assertTrue(cards[0].fenced)
+        self.assertIn("```geometry", cards[0].front)
+        self.assertFalse(cards[1].fenced)
+        self.assertEqual(cards[1].front, "Right-triangle circumradius formula?")
+
+    def test_xiyu_dialect_rejects_bare_tags_literal_colons_and_heading_touching_fence(self):
+        bad_tags = "#math #geometry\n- Formula? :: $a^2+b^2=c^2$\n"
+        _, errors, _ = check_cards.parse_and_check(bad_tags, dialect="xiyu")
+        self.assertTrue(any("bare '#tag'" in e for e in errors), errors)
+
+        bad_fence = ":::\nFront\n::\nBack\n:::\n"
+        _, errors, _ = check_cards.parse_and_check(bad_fence, dialect="xiyu")
+        self.assertTrue(any("literal '::'" in e for e in errors), errors)
+
+        bad_single = "Formula? :: $R = c/2$\n"
+        _, errors, _ = check_cards.parse_and_check(bad_single, dialect="xiyu")
+        self.assertTrue(any("must start with '- '" in e for e in errors), errors)
+
+        bad_heading = "# Title\n:::\nFront\n\nBack\n:::\n"
+        _, errors, _ = check_cards.parse_and_check(bad_heading, dialect="xiyu")
+        self.assertTrue(any("touches the preceding heading" in e for e in errors), errors)
 
     def test_rejects_vague_context_dependent_front(self):
         _, errors, _ = check_cards.parse_and_check("In the passage above, why does MVT fail? :: Cusp at x=0.")

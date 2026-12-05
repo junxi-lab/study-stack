@@ -30,7 +30,7 @@ Use only these 7 exact states in `weakness-ledger.md` (no fuzzy qualifiers like 
 ## 3. Single-Source Record Updates
 
 1. **Raw Evidence -> `<subject>/log.md`**: prepend dated entries (`- YYYY-MM-DD: ...`); never rewrite historical lines (append explicit correction notes if fixing an earlier misread).
-2. **Current Snapshot -> `<subject>/profile.md`**: keep concise pointers (`<=150` chars each) to `log.md` / `ledger.md`, pruning snapshots older than `snapshot_stale_days`.
+2. **Current Snapshot -> `<subject>/profile.md`**: keep concise pointers (`<= limits.snapshot_max_chars`, default `180` in `study.config.json`) to `log.md` / `ledger.md`, pruning snapshots older than `snapshot_stale_days`.
 3. **Active State & Focus Pool -> `weakness-ledger.md`**:
    - Keep each row `<=` configured `weakness_row_max_chars` and total file `<=` `weakness_max_chars` (roll older closed items into `weakness-archive.md` when approaching cap).
    - Active Focus Pool holds **only** `unlocated` and `0/5`–`2/5` items (`3/5` near-graduation items verify inside regular mixed practice without occupying focus slots).
