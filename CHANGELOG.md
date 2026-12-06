@@ -7,6 +7,11 @@ This project follows [Semantic Versioning](https://semver.org/):
 - **`0.3.x`** — Expanded human guide chapters, GitHub Actions CI, and skill evaluation suite.
 - **`1.0.0`** — First stable release after sustained multi-subject verification.
 
+## [0.2.4] - 2026-12-06
+
+### Fixed
+- **Automatic offline dashboard refresh across session-closing skills and playbooks**: Added `python3 <study-stack>/tools/build_board.py --root <vault-root>` alongside `check_vault.py` in `skills/study-finish/SKILL.md`, `skills/study-mode/playbooks/finish-session.md`, `skills/study-mode/playbooks/weekly-hygiene.md`, and `skills/study-mode/playbooks/diagnose-work.md` (and rebuilt all `dist/{universal,claude-code,cursor}/` harness trees) so `board.html` stays automatically synced after every session close, diagnostic triage, and weekly hygiene pass.
+
 ## [0.2.3] - 2026-12-06
 
 ### Added

@@ -36,13 +36,14 @@ Use only these 7 exact states in `weakness-ledger.md` (no fuzzy qualifiers like 
    - Active Focus Pool holds **only** `unlocated` and `0/5`–`2/5` items (`3/5` near-graduation items verify inside regular mixed practice without occupying focus slots).
    - Enforce `focus_pool_max` total, `focus_per_subject_max` per subject, valid non-overdue target dates, and **zero target dates on configured `rest_weekdays`**.
 
-## 4. Mandatory Deterministic Check
+## 4. Mandatory Deterministic Check & Dashboard Refresh
 
 ```bash
 python3 <study-stack>/tools/check_vault.py --root <vault-root>
+python3 <study-stack>/tools/build_board.py --root <vault-root>
 ```
 
-Resolve every violation until exit code is `0`. Never claim completion while `check_vault.py` fails.
+Resolve every violation until `check_vault.py` exits `0`, then refresh the offline dashboard (`board.html`) from single-source vault files. Never claim completion while `check_vault.py` fails.
 
 ## 5. Closing Receipt
 

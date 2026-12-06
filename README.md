@@ -1,4 +1,4 @@
-# StudyStack `v0.2.3`
+# StudyStack `v0.2.4`
 
 **Open-source agent skills to help students and self-learners study effectively with LLMs (for Claude Code, Cursor, Codex, and Antigravity).**
 

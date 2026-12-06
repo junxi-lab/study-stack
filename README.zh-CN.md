@@ -1,4 +1,4 @@
-# StudyStack `v0.2.3`
+# StudyStack `v0.2.4`
 
 **帮助学生和自学者高效利用大模型学习的开源技能套件（适用于 Claude Code、Cursor、Codex、Antigravity）。**
 

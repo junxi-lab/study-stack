@@ -11,5 +11,5 @@ Copy these steps verbatim into your active task list:
    - Move `4/5` graduated items and merged duplicates to the closed section, preserving `#wNN` anchors.
    - Rebalance the Active Focus Pool within `focus_pool_max` and `focus_per_subject_max`, aligning due dates to non-rest days.
 4. Append raw diagnostic and grading details to each touched subject's `log.md` (append-only; never rewrite prior history) and refresh concise snapshots in `profile.md` within `limits.snapshot_max_chars` (default `180`).
-5. Run `python3 <study-stack>/tools/check_vault.py` and fix every violation until exit code is `0`.
+5. Run `python3 <study-stack>/tools/check_vault.py` and fix every violation until exit code is `0`, then refresh the offline dashboard with `python3 <study-stack>/tools/build_board.py`.
 6. Present a concise session receipt separating: **verified mastery changes**, **delivered materials**, **pending / unverified items**, and **next session's #1 focus action** (citing governing principles).
