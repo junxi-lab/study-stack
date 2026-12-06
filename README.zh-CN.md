@@ -144,7 +144,7 @@ python3 tools/init_vault.py \
   > `/study-mode` 把今天学的电磁感应方向判别条件做成记忆卡，检查后导出成 Anki TSV。
 
 #### `review-material` — 机检 + 真实渲染截图 + 独立只读审稿
-- **功能**：不让 AI 自己写完自己夸。先跑通 `build_lecture.py --check`、`check_svg.py`、`check_cards.py`，再截取桌面浅/深色（`1280px`）与手机端（`390px`）真实渲染画面（PDF 则逐页转图核对），最后派独立只读代理 `agents/study-reviewer.md` 检查可读性、学科准确度、有无泄底和图文是否一致，给出 `SHIP / REVISE / REWRITE`。
+- **功能**：不让 AI 自己写完自己夸，也不允许拿同弱项号下的旧例题页顶替新错卷或复发主入口。先跑通 `build_lecture.py --check [--source-date YYYY-MM-DD]`（拦截剧透与旧页顶替 `STALE_LESSON_LINK`）、`check_svg.py`、`check_cards.py`，再截取桌面浅/深色（`1280px`）与手机端（`390px`）真实渲染画面（PDF 则逐页转图核对），最后派独立只读代理 `agents/study-reviewer.md` 核查**原题与子卡点对齐**、可读性、学科准确度、有无泄底和图文一致，分别给出成品判定（`SHIP / REVISE / REWRITE`）与任务完整度判定。
 - **怎么用**：制作讲义和练习卷的剧本会自动调用；也可以单独跑：
   > `/study-mode` 按 `review-material` 对 `maths/lessons/tangent-radius.html` 做完整截图和独立审稿。
 

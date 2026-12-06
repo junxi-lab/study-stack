@@ -16,7 +16,7 @@ Every script uses only the Python standard library. During `/study-mode` session
 | `check_vault.py` | Automatically after ledger edits | Validates focus-pool caps (`<=5` total, `<=2` per subject), blocks target dates on rest days, flags `4/5` items left in active tables, and warns on `profile.md` snapshots older than 14 days.<br>`python3 tools/check_vault.py --root ../my-study-vault` |
 | `build_board.py` | Automatically at wrap-up | Reads `study.config.json`, `weakness-ledger.md`, and `<subject>/log.md` to build an offline progress dashboard (`board.html`).<br>`python3 tools/build_board.py --root ../my-study-vault` |
 | `read_vault.py` | Automatically during lookups | Extracts a single weakness ID (`--item 2`), Markdown section (`--section`), or stripped HTML text (`--text`) so long histories never flood context. |
-| `build_lecture.py` | Automatically when building HTML lessons | Assembles `.src.html` into a standalone offline `.html` file and blocks `placeholder` hints, prediction buttons inside quizzes, or missing `.lab-print-pair` figures.<br>`python3 tools/build_lecture.py --check lesson.html` |
+| `build_lecture.py` | Automatically when building HTML lessons | Assembles `.src.html` into a standalone offline `.html` file and blocks `placeholder` hints, prediction buttons inside quizzes, missing `.lab-print-pair` figures, or stale lessons older than `--source-date` (`STALE_LESSON_LINK`).<br>`python3 tools/build_lecture.py --check [--source-date YYYY-MM-DD] lesson.html` |
 | `print_lecture.py` | On demand for paper handouts | Uses local Chrome/Chromium to expand an interactive HTML lesson into a clean A4 PDF and moves all `<details class="ans">` solutions to a separate Answer Key page.<br>`python3 tools/print_lecture.py lesson.html` |
 | `figlib.py` & `_svg_geom.py` | Called when drawing geometry | Builds coordinate-exact SVGs with step visibility attributes (`data-steps`) and automatic label collision avoidance. |
 | `check_svg.py` | Automatically on SVG pages | Audits each step state for overlapping labels, line collisions, `viewBox` clipping, and disallowed SVG `transform` attributes.<br>`python3 tools/check_svg.py lesson.html` |
@@ -50,7 +50,7 @@ Under `--dialect xiyu`, `check_cards.py` enforces Xiyu formatting rules:
 ### Q1: Can study notes, lessons, and flashcards be written in Chinese?
 Yes. Prompts, interactive HTML lessons (`lang="zh-CN"` switches UI buttons to Chinese), flashcards, and all descriptions or logs inside Markdown tables work natively in Chinese.
 
-In `v0.2.1`, `init_vault.py` uses fixed English filenames and section headings (`weakness-ledger.md`, `## Active Focus Pool`, `profile.md`) so `check_vault.py` and `build_board.py` parse tables deterministically. Keep those generated filenames and headings intact and write table cell contents in Chinese or any language. Configurable localized filenames and headings are planned for `v0.3.x`.
+In `v0.2.2`, `init_vault.py` uses fixed English filenames and section headings (`weakness-ledger.md`, `## Active Focus Pool`, `profile.md`) so `check_vault.py` and `build_board.py` parse tables deterministically. Keep those generated filenames and headings intact and write table cell contents in Chinese or any language. Configurable localized filenames and headings are planned for `v0.3.x`.
 
 ### Q2: How do I permanently stop a recurring AI mistake?
 Run the `study-correct` loop:

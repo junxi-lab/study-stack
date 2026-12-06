@@ -144,7 +144,7 @@ In daily study, start your message with **`/study-mode` + what you want to do** 
   > `/study-mode` Turn today's electromagnetic induction direction rules into atomic flashcards and export an Anki TSV file.
 
 #### `review-material` — Linters, Real Screenshots & Independent Read-Only Review
-- **What it does**: Stops the AI from grading its own draft. Runs `build_lecture.py --check`, `check_svg.py`, and `check_cards.py` first, captures desktop light (`1280px`), desktop dark (`1280px`), and mobile (`390px`) screenshots (or rendered PDF pages), and dispatches `agents/study-reviewer.md` in a read-only context to score **Artifact Verdict** (`SHIP / REVISE / REWRITE`) and **Task Completeness** separately.
+- **What it does**: Stops the AI from grading its own draft or substituting an older example for a new missed problem. Runs `build_lecture.py --check [--source-date YYYY-MM-DD]`, `check_svg.py`, and `check_cards.py` first, captures desktop light (`1280px`), desktop dark (`1280px`), and mobile (`390px`) screenshots (or rendered PDF pages), and dispatches `agents/study-reviewer.md` in a read-only context to enforce **Source-Problem & Sub-Break Alignment** alongside visual/pedagogical checks, scoring **Artifact Verdict** (`SHIP / REVISE / REWRITE`) and **Task Completeness** separately.
 - **How to use**: Runs automatically inside lesson and drill playbooks, or explicitly:
   > `/study-mode` Run `review-material` with desktop/mobile screenshots and independent review on `maths/lessons/tangent-radius.html`.
 
