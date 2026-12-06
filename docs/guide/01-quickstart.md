@@ -43,6 +43,7 @@ python3 tools/init_vault.py \
   --rest-weekdays 6
 
 # Example 2: Parent/tutor supporting Maths & Physics, resting on Fridays (4 = Fri)
+# Pass --language zh-CN to scaffold Chinese section headings and table headers
 python3 tools/init_vault.py \
   --root ../family-study-vault \
   --mode companion \

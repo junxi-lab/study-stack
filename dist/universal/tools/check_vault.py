@@ -29,24 +29,77 @@ import re
 import sys
 import urllib.parse
 
-ACTIVE_LEVELS = {"unlocated", "0/5", "1/5", "2/5", "3/5"}
-FOCUS_ELIGIBLE_LEVELS = {"unlocated", "0/5", "1/5", "2/5"}
+ACTIVE_LEVELS = {"unlocated", "待定位", "0/5", "1/5", "2/5", "3/5"}
+FOCUS_ELIGIBLE_LEVELS = {"unlocated", "待定位", "0/5", "1/5", "2/5"}
 GRADUATED_LEVELS = {"4/5", "5/5"}
 VALID_CLOSED_LEVELS = ACTIVE_LEVELS | GRADUATED_LEVELS
 
 WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 REQUIRED_PROFILE_SECTIONS = ("Goals", "Strengths", "Recent Snapshots", "Active Todo")
+PROFILE_GOALS_TITLES = ("Goals", "目标")
+PROFILE_STRENGTHS_TITLES = ("Strengths", "优势", "能力画像")
+PROFILE_SNAPSHOTS_TITLES = ("Recent Snapshots", "近期快照", "进度快照")
+PROFILE_TODO_TITLES = ("Active Todo", "当前待办", "待办")
+REQUIRED_PROFILE_SECTION_GROUPS = (
+    PROFILE_GOALS_TITLES,
+    PROFILE_STRENGTHS_TITLES,
+    PROFILE_SNAPSHOTS_TITLES,
+    PROFILE_TODO_TITLES,
+)
 LOG_HEADER_PREFIX = "> Append-only raw learning evidence log."
+LOG_HEADER_PREFIXES = (
+    LOG_HEADER_PREFIX,
+    "> 只追加的原始学习证据日志。",
+    "> 本文件是历史日志",
+)
 
-POINTER_RE = re.compile(r"(?:log\s+\d{4}-\d{2}-\d{2}|log\s+\d{2}-\d{2}|ledger\s+#\d+|#w\d+)", re.I)
+POINTER_RE = re.compile(
+    r"(?:(?:log|日志)\s*\d{4}-\d{2}-\d{2}|(?:log|日志)\s*\d{2}-\d{2}|(?:ledger|台账|挂帐|弱项)\s*#\d+|#w\d+)",
+    re.I,
+)
 DATE_ITEM_RE = re.compile(r"^- \**(\d{4}-\d{2}-\d{2})\**")
 LINK_RE = re.compile(r"\[[^\]]+\]\(((?:[^()\n]+|\([^()\n]*\))+)\)")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+MERGE_RE = re.compile(r"(?:merged\s*(?:->|into)|并入)\s*#(\d+)", re.I)
 
 EXPECTED_SUBJECT_TABLE_HEADER = ("ID", "Target Skill", "Level", "Latest Evidence & Source", "Next Verification")
 EXPECTED_FOCUS_TABLE_HEADER = ("Slot", "Subject", "Skill", "Level", "Next Action & Channel", "Target Date")
 EXPECTED_CLOSED_TABLE_HEADER = ("ID", "Target Skill", "Level at Close", "Graduated Date or Merged Into", "Evidence")
+
+ZH_SUBJECT_TABLE_HEADER = ("编号", "要会的动作", "当前等级", "最新证据与真源", "下次怎么验")
+ZH_FOCUS_TABLE_HEADER = ("顺位", "科目", "弱项", "当前等级", "下一步与嵌入渠道", "目标日期")
+ZH_CLOSED_TABLE_HEADER = ("编号", "动作", "当时等级", "销号日期或并入的编号", "验收或并号依据")
+ZH_CLOSED_TABLE_HEADER_ALT = ("编号", "动作", "当时等级", "销号日期或并入的编号", "本科验收或并号依据")
+
+SUBJECT_CANONICAL_KEYS = ("id", "skill", "level", "evidence", "next_check")
+FOCUS_CANONICAL_KEYS = ("slot", "subject", "skill", "level", "next_action", "target_date")
+CLOSED_CANONICAL_KEYS = ("id", "skill", "level", "closure", "evidence")
+
+VALID_SUBJECT_TABLE_HEADERS = (EXPECTED_SUBJECT_TABLE_HEADER, ZH_SUBJECT_TABLE_HEADER)
+VALID_FOCUS_TABLE_HEADERS = (EXPECTED_FOCUS_TABLE_HEADER, ZH_FOCUS_TABLE_HEADER)
+VALID_CLOSED_TABLE_HEADERS = (
+    EXPECTED_CLOSED_TABLE_HEADER,
+    ZH_CLOSED_TABLE_HEADER,
+    ZH_CLOSED_TABLE_HEADER_ALT,
+)
+
+FOCUS_SECTION_TITLES = ("Active Focus Pool", "当前主攻池")
+CLOSED_SECTION_TITLES = ("Closed or Merged", "已销号或已并号")
+ARCHIVE_SECTION_TITLES = ("Archived Closed or Merged", "已销号或已并号归档")
+
+
+def is_zh_language(lang: str | None) -> bool:
+    return str(lang or "").strip().lower().startswith("zh")
+
+
+def preferred_headers(language: str | None) -> dict[str, tuple[str, ...]]:
+    zh = is_zh_language(language)
+    return {
+        "subject": ZH_SUBJECT_TABLE_HEADER if zh else EXPECTED_SUBJECT_TABLE_HEADER,
+        "focus": ZH_FOCUS_TABLE_HEADER if zh else EXPECTED_FOCUS_TABLE_HEADER,
+        "closed": ZH_CLOSED_TABLE_HEADER if zh else EXPECTED_CLOSED_TABLE_HEADER,
+    }
 
 
 def load_config(root: Path) -> tuple[dict | None, list[str]]:
@@ -113,6 +166,22 @@ def find_exact_section(secs: list[tuple[str, list[str]]], title: str) -> list[st
     for heading, body in secs:
         h_l = heading.lower()
         if h_l == title_l or h_l.startswith(title_l + " (") or h_l.startswith(title_l + "（"):
+            return body
+    return None
+
+
+def find_section_any(secs: list[tuple[str, list[str]]], keys: tuple[str, ...]) -> list[str] | None:
+    for key in keys:
+        body = find_section(secs, key)
+        if body is not None:
+            return body
+    return None
+
+
+def find_exact_section_any(secs: list[tuple[str, list[str]]], titles: tuple[str, ...]) -> list[str] | None:
+    for title in titles:
+        body = find_exact_section(secs, title)
+        if body is not None:
             return body
     return None
 
@@ -187,6 +256,22 @@ def parse_table_dicts(body: list[str] | None) -> list[dict[str, str]]:
     return out
 
 
+def parse_canonical_table(
+    body: list[str] | None,
+    valid_headers: tuple[tuple[str, ...], ...],
+    canonical_keys: tuple[str, ...],
+) -> list[dict[str, str]]:
+    header = parse_table_header(body)
+    if not header or header not in valid_headers:
+        return []
+    out: list[dict[str, str]] = []
+    for _, cells in parse_table_rows(body):
+        if len(cells) < len(canonical_keys):
+            continue
+        out.append(dict(zip(canonical_keys, cells)))
+    return out
+
+
 _table_header = parse_table_header
 _table_rows = parse_table_rows
 
@@ -207,9 +292,10 @@ def _has_anchor(target_text: str, frag: str) -> bool:
     return False
 
 
-def check_subject(root: Path, subject_cfg: dict, limits: dict, as_of: date) -> list[str]:
+def check_subject(root: Path, subject_cfg: dict, limits: dict, as_of: date, language: str = "en") -> list[str]:
     v: list[str] = []
     slug = subject_cfg["slug"]
+    zh = is_zh_language(language)
     max_chars = int(subject_cfg.get("profile_max_chars", 12000))
     snapshot_max = int(limits.get("snapshot_max_chars", 180))
     stale_days = int(limits.get("snapshot_stale_days", 14))
@@ -229,17 +315,18 @@ def check_subject(root: Path, subject_cfg: dict, limits: dict, as_of: date) -> l
         v.append(f"{slug}: profile.md contains ~~ strikethroughs. Fix: delete obsolete lines; history lives in {slug}/log.md.")
 
     secs = parse_sections(text)
-    for req in REQUIRED_PROFILE_SECTIONS:
-        if find_section(secs, req) is None:
-            v.append(f"{slug}: profile.md missing section '## {req}'. Fix: add required heading.")
+    for group in REQUIRED_PROFILE_SECTION_GROUPS:
+        if find_section_any(secs, group) is None:
+            preferred = group[1] if zh else group[0]
+            v.append(f"{slug}: profile.md missing section '## {preferred}'. Fix: add required heading ({' / '.join(group)}).")
 
-    todo_body = find_section(secs, "Active Todo")
+    todo_body = find_section_any(secs, PROFILE_TODO_TITLES)
     if todo_body is not None:
         todos = parse_list_items(todo_body)
         if len(todos) > todo_max:
             v.append(f"{slug}: Active Todo has {len(todos)} items (cap {todo_max}). Fix: remove completed items or consolidate.")
 
-    snap_body = find_section(secs, "Recent Snapshots")
+    snap_body = find_section_any(secs, PROFILE_SNAPSHOTS_TITLES)
     if snap_body is not None:
         for item in parse_list_items(snap_body):
             head = item.splitlines()[0]
@@ -263,15 +350,16 @@ def check_subject(root: Path, subject_cfg: dict, limits: dict, as_of: date) -> l
             if len(item) > snapshot_max:
                 v.append(f"{slug}: snapshot {d_str} is {len(item)} chars (cap {snapshot_max}). Fix: tighten summary and keep details in log.md.")
             if not POINTER_RE.search(item):
-                v.append(f"{slug}: snapshot {d_str} lacks source pointer (e.g. 'log {d_str}' or 'ledger #1'). Fix: add pointer.")
+                v.append(f"{slug}: snapshot {d_str} lacks source pointer (e.g. 'log {d_str}', '日志 {d_str}', or 'ledger #1'). Fix: add pointer.")
 
     log_path = root / slug / "log.md"
     if not log_path.exists():
         v.append(f"{slug}: missing {slug}/log.md. Fix: create append-only log.md with standard header.")
     else:
         non_empty = [ln.strip() for ln in log_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        if not non_empty or not non_empty[0].startswith(LOG_HEADER_PREFIX):
-            v.append(f"{slug}: {slug}/log.md must start with '{LOG_HEADER_PREFIX}'. Fix: restore standard append-only header.")
+        if not non_empty or not any(non_empty[0].startswith(prefix) for prefix in LOG_HEADER_PREFIXES):
+            expected_prefix = LOG_HEADER_PREFIXES[1] if zh else LOG_HEADER_PREFIX
+            v.append(f"{slug}: {slug}/log.md must start with '{expected_prefix}' (or '{LOG_HEADER_PREFIX}'). Fix: restore standard append-only header.")
 
     return v
 
@@ -309,6 +397,8 @@ def check_weakness_ledger(root: Path, config: dict, as_of: date) -> list[str]:
             )
 
     secs = parse_sections(text)
+    pref_headers = preferred_headers(config.get("language"))
+    zh = is_zh_language(config.get("language"))
     seen_ids: set[int] = set()
     active_ids: set[int] = set()
     id_info: dict[int, tuple[str, str, str]] = {}
@@ -318,10 +408,10 @@ def check_weakness_ledger(root: Path, config: dict, as_of: date) -> list[str]:
         if body is None:
             v.append(f"weakness-ledger: missing subject section '## {subj}'. Fix: add section matching study.config.json.")
             continue
-        if _table_header(body) != EXPECTED_SUBJECT_TABLE_HEADER:
+        if _table_header(body) not in VALID_SUBJECT_TABLE_HEADERS:
             v.append(
                 f"weakness-ledger: '{subj}' table header mismatch. "
-                f"Fix: use exact columns {EXPECTED_SUBJECT_TABLE_HEADER}."
+                f"Fix: use exact columns {pref_headers['subject']} (or EN/ZH standard header)."
             )
         for raw, cells in _table_rows(body):
             if not cells[0].isdecimal():
@@ -354,13 +444,19 @@ def check_weakness_ledger(root: Path, config: dict, as_of: date) -> list[str]:
 
             lvl = cells[2].strip("* `")
             if lvl == "4/5":
-                if "target 5/5" not in cells[4].lower():
+                if (
+                    "target 5/5" not in cells[4].lower()
+                    and "目标 5/5" not in cells[4]
+                    and "目标5/5" not in cells[4]
+                ):
+                    closed_heading = CLOSED_SECTION_TITLES[1] if zh else CLOSED_SECTION_TITLES[0]
                     v.append(
                         f"weakness-ledger: #{num} reached 4/5 and must graduate. "
-                        f"Fix: move #{num} to '## Closed or Merged' (or note 'target 5/5' if explicitly pushing to 5/5)."
+                        f"Fix: move #{num} to '## {closed_heading}' (or note 'target 5/5' / '目标 5/5' if explicitly pushing to 5/5)."
                     )
             elif lvl == "5/5":
-                v.append(f"weakness-ledger: #{num} reached 5/5. Fix: move #{num} to '## Closed or Merged'.")
+                closed_heading = CLOSED_SECTION_TITLES[1] if zh else CLOSED_SECTION_TITLES[0]
+                v.append(f"weakness-ledger: #{num} reached 5/5. Fix: move #{num} to '## {closed_heading}'.")
             elif lvl not in ACTIVE_LEVELS:
                 v.append(
                     f"weakness-ledger: #{num} invalid level '{lvl}'. "
@@ -374,14 +470,15 @@ def check_weakness_ledger(root: Path, config: dict, as_of: date) -> list[str]:
             id_info[num] = (subj, lvl, bold_title)
 
     # Active Focus Pool checks
-    focus_body = find_exact_section(secs, "Active Focus Pool")
+    focus_body = find_exact_section_any(secs, FOCUS_SECTION_TITLES)
     if focus_body is None:
-        v.append("weakness-ledger: missing section '## Active Focus Pool'. Fix: add the WIP-capped focus table.")
+        focus_heading = FOCUS_SECTION_TITLES[1] if zh else FOCUS_SECTION_TITLES[0]
+        v.append(f"weakness-ledger: missing section '## {focus_heading}'. Fix: add the WIP-capped focus table.")
     else:
-        if _table_header(focus_body) != EXPECTED_FOCUS_TABLE_HEADER:
+        if _table_header(focus_body) not in VALID_FOCUS_TABLE_HEADERS:
             v.append(
                 f"weakness-ledger: Active Focus Pool header mismatch. "
-                f"Fix: use exact columns {EXPECTED_FOCUS_TABLE_HEADER}."
+                f"Fix: use exact columns {pref_headers['focus']} (or EN/ZH standard header)."
             )
         focus_rows = _table_rows(focus_body)
         if len(focus_rows) > focus_max:
@@ -399,9 +496,13 @@ def check_weakness_ledger(root: Path, config: dict, as_of: date) -> list[str]:
                 v.append(f"weakness-ledger: Focus row {idx} has {len(cells)} columns (expected 6). Fix: align columns.")
                 continue
             slot = cells[0]
-            expected_slot = f"Focus {idx}"
-            if slot != expected_slot:
-                v.append(f"weakness-ledger: Focus row {idx} slot '{slot}' must be '{expected_slot}'. Fix: renumber sequentially.")
+            valid_slots = (f"Focus {idx}", f"主攻{idx}")
+            if slot not in valid_slots:
+                expected_slot = valid_slots[1] if zh else valid_slots[0]
+                v.append(
+                    f"weakness-ledger: Focus row {idx} slot '{slot}' must be '{expected_slot}' "
+                    f"(accepted: '{valid_slots[0]}' / '{valid_slots[1]}'). Fix: renumber sequentially."
+                )
             subj = cells[1]
             if subj not in subject_names:
                 v.append(f"weakness-ledger: {slot} subject '{subj}' not in study.config.json subjects {subject_names}. Fix: align name.")
@@ -411,7 +512,7 @@ def check_weakness_ledger(root: Path, config: dict, as_of: date) -> list[str]:
             if lvl not in FOCUS_ELIGIBLE_LEVELS:
                 v.append(
                     f"weakness-ledger: {slot} level '{lvl}' not allowed in Focus Pool. "
-                    f"Fix: only unlocated and 0/5-2/5 belong in Focus Pool; verify 3/5 items in mixed practice."
+                    f"Fix: only unlocated/待定位 and 0/5-2/5 belong in Focus Pool; verify 3/5 items in mixed practice."
                 )
 
             m_link = re.fullmatch(r"\[#(\d+)\s+([^\]]+)\]\(#(w\d+)\)", cells[2].strip())
@@ -467,13 +568,16 @@ def check_weakness_ledger(root: Path, config: dict, as_of: date) -> list[str]:
                 )
 
     # Closed or Merged validation
-    closed_body = find_exact_section(secs, "Closed or Merged")
+    closed_body = find_exact_section_any(secs, CLOSED_SECTION_TITLES)
     merge_targets: list[tuple[int, int]] = []
     graduated_ids: set[int] = set()
 
     def _validate_closed(body: list[str], label: str) -> None:
-        if _table_header(body) != EXPECTED_CLOSED_TABLE_HEADER:
-            v.append(f"weakness-ledger: {label} header mismatch. Fix: use exact columns {EXPECTED_CLOSED_TABLE_HEADER}.")
+        if _table_header(body) not in VALID_CLOSED_TABLE_HEADERS:
+            v.append(
+                f"weakness-ledger: {label} header mismatch. "
+                f"Fix: use exact columns {pref_headers['closed']} (or EN/ZH standard header)."
+            )
         for raw, cells in _table_rows(body):
             if not cells[0].isdecimal():
                 v.append(f"weakness-ledger: {label} non-numeric ID '{cells[0]}'. Fix: use integer ID.")
@@ -498,7 +602,7 @@ def check_weakness_ledger(root: Path, config: dict, as_of: date) -> list[str]:
             if not cells[4].strip() or not LINK_RE.search(cells[4]):
                 v.append(f"weakness-ledger: {label} #{num} missing evidence link. Fix: link to graduation or merge record.")
             closure = cells[3].strip("* `")
-            m_merge = re.fullmatch(r"merged\s*(?:->|into)\s*#(\d+)", closure, re.I)
+            m_merge = MERGE_RE.fullmatch(closure)
             if m_merge:
                 merge_targets.append((num, int(m_merge.group(1))))
             elif ISO_DATE_RE.match(closure):
@@ -511,18 +615,19 @@ def check_weakness_ledger(root: Path, config: dict, as_of: date) -> list[str]:
                 if lvl not in GRADUATED_LEVELS:
                     v.append(
                         f"weakness-ledger: {label} #{num} closed at '{lvl}' (< 4/5) without merging. "
-                        f"Fix: graduate only at 4/5 or 5/5, or mark 'merged -> #NN'."
+                        f"Fix: graduate only at 4/5 or 5/5, or mark 'merged -> #NN' / '并入 #NN'."
                     )
                 else:
                     graduated_ids.add(num)
             else:
                 v.append(
                     f"weakness-ledger: {label} #{num} closure '{closure}' invalid. "
-                    f"Fix: write YYYY-MM-DD (if graduated) or 'merged -> #NN'."
+                    f"Fix: write YYYY-MM-DD (if graduated) or 'merged -> #NN' / '并入 #NN'."
                 )
 
     if closed_body is None:
-        v.append("weakness-ledger: missing section '## Closed or Merged'. Fix: add closed/merged tracking table.")
+        closed_heading = CLOSED_SECTION_TITLES[1] if zh else CLOSED_SECTION_TITLES[0]
+        v.append(f"weakness-ledger: missing section '## {closed_heading}'. Fix: add closed/merged tracking table.")
     else:
         _validate_closed(closed_body, "Closed or Merged")
 
@@ -531,9 +636,10 @@ def check_weakness_ledger(root: Path, config: dict, as_of: date) -> list[str]:
     if archive_path.exists():
         archive_text = archive_path.read_text(encoding="utf-8")
         archive_secs = parse_sections(archive_text)
-        archive_body = find_exact_section(archive_secs, "Archived Closed or Merged")
+        archive_body = find_exact_section_any(archive_secs, ARCHIVE_SECTION_TITLES)
         if archive_body is None:
-            v.append("weakness-archive: missing section '## Archived Closed or Merged'. Fix: add standard section.")
+            archive_heading = ARCHIVE_SECTION_TITLES[1] if zh else ARCHIVE_SECTION_TITLES[0]
+            v.append(f"weakness-archive: missing section '## {archive_heading}'. Fix: add standard section.")
         else:
             _validate_closed(archive_body, "weakness-archive")
 
@@ -599,8 +705,9 @@ def run_checks(root: Path, subjects_filter: list[str] | None = None, as_of: date
 
     messages: list[str] = []
     bad = 0
+    language = str(config.get("language", "en"))
     for sub in selected:
-        vs = check_subject(root, sub, limits, as_of_date)
+        vs = check_subject(root, sub, limits, as_of_date, language=language)
         p = root / sub["slug"] / "profile.md"
         chars = len(p.read_text(encoding="utf-8")) if p.exists() else 0
         cap = sub.get("profile_max_chars", 12000)

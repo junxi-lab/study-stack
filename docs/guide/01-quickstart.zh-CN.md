@@ -35,17 +35,19 @@ npm run build:harnesses
 在 `study-stack` 目录下执行建库命令（也可以进去后让 `setup-study` 技能引导创建）：
 
 ```bash
-# 例 1：自学微积分和 Python，每周日休息（6 = 周日）
+# 例 1：自学微积分和 Python，每周日休息（6 = 周日），生成中文表头与中文看板
 python3 tools/init_vault.py \
   --root ../my-study-vault \
   --mode self \
+  --language zh-CN \
   --subjects "calculus:微积分,python-systems:Python系统" \
   --rest-weekdays 6
 
-# 例 2：家长伴学数学和物理，每周五晚上休息（4 = 周五）
+# 例 2：家长伴学数学和物理，每周五晚上休息（4 = 周五），生成中文表头与中文看板
 python3 tools/init_vault.py \
   --root ../family-study-vault \
   --mode companion \
+  --language zh-CN \
   --subjects "maths:数学,physics:物理" \
   --rest-weekdays 4
 ```

@@ -47,10 +47,10 @@ python3 tools/check_cards.py export ../my-study-vault/calculus/cards.md \
 
 ## 3. 常见问题
 
-### Q1：学习笔记、讲义和错题记录全用中文可以吗？
-可以。日常对话、互动 HTML 讲义（`lang="zh-CN"` 时界面按钮自动显示中文）、记忆卡以及表格单元格内的弱项描述和 `log.md` 日志都原生支持中文。
+### Q1：学习笔记、讲义、台账表头和看板全用中文可以吗？
+可以。日常对话、互动 HTML 讲义（`lang="zh-CN"` 时界面按钮自动显示中文）、离线看板 `board.html`、记忆卡以及 `weakness-ledger.md` / `profile.md` 的二级标题和表格表头都已原生支持中文。
 
-当前 `v0.2.2` 版本中，`init_vault.py` 生成的文件名与二级表头固定为英文（如 `weakness-ledger.md`、`## Active Focus Pool`、`profile.md`），以便 `check_vault.py` 和 `build_board.py` 稳定解析表格；保留这些英文文件名与表头，直接在表格内容里写中文即可。可配置的中文台账文件名与表头映射计划在 `v0.3.x` 提供。
+建库时加上 `--language zh-CN`（或在 `study.config.json` 中写 `"language": "zh-CN"`），`init_vault.py` 会直接生成中文标题与中文表头（如 `## 当前主攻池`、`| 顺位 | 科目 | 弱项 | 当前等级 | 下一步与嵌入渠道 | 目标日期 |`、`| 编号 | 要会的动作 | 当前等级 | 最新证据与真源 | 下次怎么验 |`、`待定位`、`主攻1`、`并入 #NN`）。`check_vault.py` 和 `build_board.py` 同时识别英文与中文表头；文件名保留标准英文（`weakness-ledger.md`、`profile.md`）以确保跨平台脚本稳定定位。
 
 ### Q2：如果发现 AI 在某个新地方反复出错，怎么永久防住？
 直接调用 `study-correct` 闭环：

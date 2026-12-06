@@ -26,8 +26,99 @@ if str(SCRIPT_DIR) not in sys.path:
 import check_vault  # noqa: E402
 
 WEEKDAY_SHORT = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-LOG_ENTRY_RE = re.compile(r"^- \**(\d{4}-\d{2}-\d{2})\**:?\s*(.+)$")
+WEEKDAY_ZH = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+WEEKDAY_ZH_CHAR = ("一", "二", "三", "四", "五", "六", "日")
+LOG_ENTRY_RE = re.compile(r"^- \**(\d{4}-\d{2}-\d{2})\**[:：]?\s*(.+)$")
 PALETTE = ("#174EA6", "#B92D28", "#176B45", "#8A5900", "#6B3FA0", "#0E7490")
+
+_BOARD_UI = {
+    "en": {
+        "html_lang": "en",
+        "weekdays": WEEKDAY_SHORT,
+        "day_chars": tuple(w[0] for w in WEEKDAY_SHORT),
+        "rest_sep": ", ",
+        "rest_none": "None",
+        "day_title": "{day} · {cnt} logged event(s)",
+        "empty_focus": "No active focus slots right now — run a micro-probe or review recent work.",
+        "due_overdue": "Overdue {days}d",
+        "due_today": "In 0d",
+        "due_in": "In {days}d",
+        "no_log": "No log yet",
+        "zero_bottlenecks": "0 active bottlenecks",
+        "clean_slate": "Clean slate — ready for next micro-probe.",
+        "last_log": "Last log: ",
+        "no_events": "No logged sessions yet.",
+        "no_closed": "No graduated or merged items yet.",
+        "mode_companion": "Companion Mode",
+        "mode_self": "Self-Learner Mode",
+        "default_learner": "Learner",
+        "title": "StudyStack Board · {name}",
+        "eyebrow": "StudyStack · {mode} · As of {as_of}",
+        "theme_btn": "Toggle Light / Dark",
+        "kpi_aria": "Vault overview",
+        "kpi_focus_t": "Focus Pool (WIP)",
+        "kpi_focus_s": "Hard cap active",
+        "kpi_active_t": "Active Bottlenecks",
+        "kpi_active_s": "Across {n} subject(s)",
+        "kpi_grad_t": "Graduated (4/5+)",
+        "kpi_grad_s": "Verified unhinted",
+        "kpi_health_t": "Ledger Health",
+        "kpi_health_s": "{chars:,} / {cap:,} chars",
+        "kpi_rhythm_t": "Human Rhythm",
+        "kpi_rhythm_num": "{mins}m",
+        "kpi_rhythm_s": "Stop {stop} · Rest: {rest}",
+        "h2_focus": "Active Focus Pool",
+        "h2_subjects": "Subjects",
+        "h2_feed": "Last 14 Days &amp; Evidence Feed",
+        "strip_aria": "14 day activity",
+        "h2_closed": "Graduated &amp; Merged History",
+        "th": ("ID", "Skill", "Level", "Closure"),
+        "footer": "Generated strictly from single-source vault files by StudyStack build_board.py · Offline single-file HTML.",
+    },
+    "zh": {
+        "html_lang": "zh-CN",
+        "weekdays": WEEKDAY_ZH,
+        "day_chars": WEEKDAY_ZH_CHAR,
+        "rest_sep": "、",
+        "rest_none": "无",
+        "day_title": "{day} · {cnt} 条记录",
+        "empty_focus": "当前没有排入主攻池的弱项 — 可以先跑一次 3 分钟微探针或核对最近作答。",
+        "due_overdue": "逾期 {days} 天",
+        "due_today": "今天到期",
+        "due_in": "剩 {days} 天",
+        "no_log": "暂无日志",
+        "zero_bottlenecks": "0 项活跃弱项",
+        "clean_slate": "当前清空 — 可安排下一次微探针。",
+        "last_log": "最近日志：",
+        "no_events": "暂无学习日志记录。",
+        "no_closed": "暂无已销号或已并号记录。",
+        "mode_companion": "伴学模式",
+        "mode_self": "自学模式",
+        "default_learner": "学习者",
+        "title": "StudyStack 看板 · {name}",
+        "eyebrow": "StudyStack · {mode} · 截至 {as_of}",
+        "theme_btn": "切换浅色 / 深色",
+        "kpi_aria": "学习库总览",
+        "kpi_focus_t": "当前主攻池 (WIP)",
+        "kpi_focus_s": "上限生效中",
+        "kpi_active_t": "活跃弱项",
+        "kpi_active_s": "覆盖 {n} 个学科",
+        "kpi_grad_t": "已销号 (4/5+)",
+        "kpi_grad_s": "无提示实证通过",
+        "kpi_health_t": "清单健康度",
+        "kpi_health_s": "{chars:,} / {cap:,} 字",
+        "kpi_rhythm_t": "学习节奏",
+        "kpi_rhythm_num": "{mins}分钟",
+        "kpi_rhythm_s": "最迟 {stop} · 休息：{rest}",
+        "h2_focus": "当前主攻池",
+        "h2_subjects": "各科状态",
+        "h2_feed": "近 14 天动态与证据流",
+        "strip_aria": "近 14 天活跃度",
+        "h2_closed": "已销号与并号记录",
+        "th": ("编号", "动作", "等级", "销号 / 并号"),
+        "footer": "由 StudyStack build_board.py 从单真源学习库文件直接生成 · 离线单文件 HTML。",
+    },
+}
 
 
 @dataclass(frozen=True)
@@ -81,26 +172,29 @@ def parse_vault_data(root: Path, as_of: date) -> dict:
     ledger_text = ledger_path.read_text(encoding="utf-8") if ledger_path.exists() else ""
     secs = check_vault.parse_sections(ledger_text)
 
-    # Parse Active Focus Pool
+    # Parse Active Focus Pool (EN / ZH)
     focus_cards: list[FocusCard] = []
-    for row in check_vault.parse_table_dicts(check_vault.find_exact_section(secs, "Active Focus Pool")):
-        skill_cell = row.get("Skill", "")
+    focus_body = check_vault.find_exact_section_any(secs, check_vault.FOCUS_SECTION_TITLES)
+    for row in check_vault.parse_canonical_table(
+        focus_body, check_vault.VALID_FOCUS_TABLE_HEADERS, check_vault.FOCUS_CANONICAL_KEYS
+    ):
+        skill_cell = row.get("skill", "")
         m = re.search(r"\[#(\d+)\s+([^\]]+)\]", skill_cell)
         wid = int(m.group(1)) if m else 0
         title = m.group(2).strip() if m else _strip_md(skill_cell)
-        due_str = row.get("Target Date", "").strip("* `")
+        due_str = row.get("target_date", "").strip("* `")
         days_left = None
         try:
             days_left = (datetime.strptime(due_str, "%Y-%m-%d").date() - as_of).days
         except ValueError:
             pass
         focus_cards.append(FocusCard(
-            slot=row.get("Slot", ""),
-            subject=row.get("Subject", ""),
+            slot=row.get("slot", ""),
+            subject=row.get("subject", ""),
             wid=wid,
             title=title,
-            level=row.get("Level", "").strip("* `"),
-            next_action=_strip_md(row.get("Next Action & Channel", "")),
+            level=row.get("level", "").strip("* `"),
+            next_action=_strip_md(row.get("next_action", "")),
             target_date=due_str,
             days_left=days_left,
         ))
@@ -109,40 +203,46 @@ def parse_vault_data(root: Path, as_of: date) -> dict:
     active_items: list[ActiveItem] = []
     for sub in config.get("subjects", []):
         body = check_vault.find_exact_section(secs, sub["name"])
-        for row in check_vault.parse_table_dicts(body):
-            id_str = row.get("ID", "")
+        for row in check_vault.parse_canonical_table(
+            body, check_vault.VALID_SUBJECT_TABLE_HEADERS, check_vault.SUBJECT_CANONICAL_KEYS
+        ):
+            id_str = row.get("id", "")
             if not id_str.isdecimal():
                 continue
             active_items.append(ActiveItem(
                 wid=int(id_str),
                 subject=sub["name"],
-                title=_strip_md(row.get("Target Skill", "")),
-                level=row.get("Level", "").strip("* `"),
-                next_check=_strip_md(row.get("Next Verification", "")),
+                title=_strip_md(row.get("skill", "")),
+                level=row.get("level", "").strip("* `"),
+                next_check=_strip_md(row.get("next_check", "")),
             ))
 
     # Parse Closed / Merged (+ Archive)
     closed_items: list[ClosedItem] = []
+    archive_path = root / "weakness-archive.md"
+    archive_body = (
+        check_vault.find_exact_section_any(
+            check_vault.parse_sections(archive_path.read_text(encoding="utf-8")),
+            check_vault.ARCHIVE_SECTION_TITLES,
+        )
+        if archive_path.exists()
+        else None
+    )
     for body in (
-        check_vault.find_exact_section(secs, "Closed or Merged"),
-        (
-            check_vault.find_exact_section(
-                check_vault.parse_sections((root / "weakness-archive.md").read_text(encoding="utf-8")),
-                "Archived Closed or Merged",
-            )
-            if (root / "weakness-archive.md").exists()
-            else None
-        ),
+        check_vault.find_exact_section_any(secs, check_vault.CLOSED_SECTION_TITLES),
+        archive_body,
     ):
-        for row in check_vault.parse_table_dicts(body):
-            id_str = row.get("ID", "")
+        for row in check_vault.parse_canonical_table(
+            body, check_vault.VALID_CLOSED_TABLE_HEADERS, check_vault.CLOSED_CANONICAL_KEYS
+        ):
+            id_str = row.get("id", "")
             if not id_str.isdecimal():
                 continue
             closed_items.append(ClosedItem(
                 wid=int(id_str),
-                title=_strip_md(row.get("Target Skill", "")),
-                level=row.get("Level at Close", "").strip("* `"),
-                closure=row.get("Graduated Date or Merged Into", "").strip("* `"),
+                title=_strip_md(row.get("skill", "")),
+                level=row.get("level", "").strip("* `"),
+                closure=row.get("closure", "").strip("* `"),
             ))
 
     # Parse Subject Logs
@@ -192,11 +292,17 @@ def render_board_html(data: dict) -> str:
     events: list[LogEvent] = data["events"]
     last_active: dict[str, date | None] = data["subject_last_active"]
 
+    ui = _BOARD_UI["zh" if check_vault.is_zh_language(cfg.get("language")) else "en"]
     focus_cap = int(limits.get("focus_pool_max", 5))
     weakness_cap = int(limits.get("weakness_max_chars", 15000))
     ledger_pct = min(100, round((data["ledger_chars"] / max(1, weakness_cap)) * 100))
-    graduated_count = sum(1 for c in closed_items if c.level in ("4/5", "5/5") and "merged" not in c.closure.lower())
-    rest_labels = ", ".join(WEEKDAY_SHORT[d] for d in rhythm.get("rest_weekdays", []) if 0 <= d <= 6) or "None"
+    graduated_count = sum(
+        1 for c in closed_items if c.level in ("4/5", "5/5") and not check_vault.MERGE_RE.fullmatch(c.closure)
+    )
+    rest_labels = (
+        ui["rest_sep"].join(ui["weekdays"][d] for d in rhythm.get("rest_weekdays", []) if 0 <= d <= 6)
+        or ui["rest_none"]
+    )
 
     # 14-day activity strip
     day_counts = Counter(e.day for e in events)
@@ -206,24 +312,29 @@ def render_board_html(data: dict) -> str:
         cnt = day_counts.get(d, 0)
         tone = "lvl-0" if cnt == 0 else ("lvl-1" if cnt == 1 else "lvl-2")
         rest_cls = " rest" if d.weekday() in rhythm.get("rest_weekdays", []) else ""
+        day_lbl = ui["day_chars"][d.weekday()]
+        day_title = ui["day_title"].format(day=d.isoformat(), cnt=cnt)
         strip_cells.append(
-            f'<div class="day-cell {tone}{rest_cls}" title="{d.isoformat()} · {cnt} logged event(s)">'
-            f'<span>{d.strftime("%d")}</span><small>{WEEKDAY_SHORT[d.weekday()][0]}</small></div>'
+            f'<div class="day-cell {tone}{rest_cls}" title="{day_title}">'
+            f'<span>{d.strftime("%d")}</span><small>{day_lbl}</small></div>'
         )
 
     # Focus pool cards HTML
     focus_html_parts = []
     if not focus_cards:
-        focus_html_parts.append('<p class="empty">No active focus slots right now — run a micro-probe or review recent work.</p>')
+        focus_html_parts.append(f'<p class="empty">{ui["empty_focus"]}</p>')
     for fc in focus_cards:
         if fc.days_left is None:
             due_chip = f'<span class="chip">{html.escape(fc.target_date)}</span>'
         elif fc.days_left < 0:
-            due_chip = f'<span class="chip err">Overdue {abs(fc.days_left)}d · {html.escape(fc.target_date)}</span>'
+            due_text = ui["due_overdue"].format(days=abs(fc.days_left))
+            due_chip = f'<span class="chip err">{due_text} · {html.escape(fc.target_date)}</span>'
         elif fc.days_left <= 2:
-            due_chip = f'<span class="chip warn">In {fc.days_left}d · {html.escape(fc.target_date)}</span>'
+            due_text = ui["due_today"] if fc.days_left == 0 else ui["due_in"].format(days=fc.days_left)
+            due_chip = f'<span class="chip warn">{due_text} · {html.escape(fc.target_date)}</span>'
         else:
-            due_chip = f'<span class="chip ok">In {fc.days_left}d · {html.escape(fc.target_date)}</span>'
+            due_text = ui["due_in"].format(days=fc.days_left)
+            due_chip = f'<span class="chip ok">{due_text} · {html.escape(fc.target_date)}</span>'
         focus_html_parts.append(
             f'<article class="focus-card">'
             f'<div class="fc-top"><span class="slot">{html.escape(fc.slot)} · {html.escape(fc.subject)}</span>'
@@ -242,21 +353,21 @@ def render_board_html(data: dict) -> str:
         items = [it for it in active_items if it.subject == name]
         lvl_counts = Counter(it.level for it in items)
         la = last_active.get(name)
-        la_text = la.isoformat() if la else "No log yet"
+        la_text = la.isoformat() if la else ui["no_log"]
         stale = la is not None and (as_of - la).days > 14
         pills = "".join(
             f'<span class="mini-pill">{html.escape(lv)}: <b>{lvl_counts[lv]}</b></span>'
-            for lv in ("unlocated", "0/5", "1/5", "2/5", "3/5")
+            for lv in ("unlocated", "待定位", "0/5", "1/5", "2/5", "3/5")
             if lvl_counts[lv] > 0
-        ) or '<span class="mini-pill ok">0 active bottlenecks</span>'
+        ) or f'<span class="mini-pill ok">{ui["zero_bottlenecks"]}</span>'
         item_list = "".join(
             f'<li><code>#{it.wid}</code> <span class="lv-tag">{html.escape(it.level)}</span> {html.escape(it.title)}</li>'
             for it in items[:5]
-        ) or '<li class="muted">Clean slate — ready for next micro-probe.</li>'
+        ) or f'<li class="muted">{ui["clean_slate"]}</li>'
         subject_cards_html.append(
             f'<article class="sub-card" style="--accent:{accent}">'
             f'<div class="sub-head"><h3>{html.escape(name)}</h3>'
-            f'<span class="chip {"warn" if stale else ""}">Last log: {html.escape(la_text)}</span></div>'
+            f'<span class="chip {"warn" if stale else ""}">{ui["last_log"]}{html.escape(la_text)}</span></div>'
             f'<div class="pill-row">{pills}</div>'
             f'<ul class="sub-list">{item_list}</ul>'
             f'</article>'
@@ -268,25 +379,44 @@ def render_board_html(data: dict) -> str:
         f'<span class="ev-sub">{html.escape(ev.subject)}</span>'
         f'<span class="ev-txt">{html.escape(ev.summary)}</span></li>'
         for ev in events[:10]
-    ) or '<li class="muted">No logged sessions yet.</li>'
+    ) or f'<li class="muted">{ui["no_events"]}</li>'
 
     # Closed rows
     closed_rows = "".join(
         f'<tr><td>#{c.wid}</td><td>{html.escape(c.title)}</td><td><code>{html.escape(c.level)}</code></td><td>{html.escape(c.closure)}</td></tr>'
         for c in closed_items[:12]
-    ) or '<tr><td colspan="4" class="muted">No graduated or merged items yet.</td></tr>'
+    ) or f'<tr><td colspan="4" class="muted">{ui["no_closed"]}</td></tr>'
 
-    mode_label = "Companion Mode" if cfg.get("mode") == "companion" else "Self-Learner Mode"
-    learner_name = html.escape(str(learner.get("name", "Learner")))
+    mode_label = ui["mode_companion"] if cfg.get("mode") == "companion" else ui["mode_self"]
+    learner_name = html.escape(str(learner.get("name", ui["default_learner"])))
     learner_goal = html.escape(str(learner.get("goal", "")))
+    html_lang = ui["html_lang"]
+    title_text = ui["title"].format(name=learner_name)
+    eyebrow_text = ui["eyebrow"].format(mode=mode_label, as_of=as_of.isoformat())
+    theme_btn_text = ui["theme_btn"]
+    kpi_aria = ui["kpi_aria"]
+    kpi_focus_t, kpi_focus_s = ui["kpi_focus_t"], ui["kpi_focus_s"]
+    kpi_active_t, kpi_active_s = ui["kpi_active_t"], ui["kpi_active_s"].format(n=len(subjects))
+    kpi_grad_t, kpi_grad_s = ui["kpi_grad_t"], ui["kpi_grad_s"]
+    kpi_health_t = ui["kpi_health_t"]
+    kpi_health_s = ui["kpi_health_s"].format(chars=data["ledger_chars"], cap=weakness_cap)
+    kpi_rhythm_t = ui["kpi_rhythm_t"]
+    kpi_rhythm_num = ui["kpi_rhythm_num"].format(mins=rhythm.get("daily_budget_minutes", 75))
+    kpi_rhythm_s = ui["kpi_rhythm_s"].format(
+        stop=html.escape(str(rhythm.get("stop_time", "22:00"))), rest=rest_labels
+    )
+    h2_focus, h2_subjects, h2_feed = ui["h2_focus"], ui["h2_subjects"], ui["h2_feed"]
+    strip_aria, h2_closed = ui["strip_aria"], ui["h2_closed"]
+    th_id, th_skill, th_level, th_closure = ui["th"]
+    footer_text = ui["footer"]
 
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{html_lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>StudyStack Board · {learner_name}</title>
+  <title>{title_text}</title>
   <style>
     :root {{
       color-scheme: light dark;
@@ -391,42 +521,42 @@ def render_board_html(data: dict) -> str:
 <main>
   <header>
     <div>
-      <div class="eyebrow">StudyStack · {mode_label} · As of {as_of.isoformat()}</div>
+      <div class="eyebrow">{eyebrow_text}</div>
       <h1>{learner_name}</h1>
       <p class="goal">{learner_goal}</p>
     </div>
-    <button type="button" class="theme-btn" id="theme-toggle">Toggle Light / Dark</button>
+    <button type="button" class="theme-btn" id="theme-toggle">{theme_btn_text}</button>
   </header>
 
-  <section class="kpis" aria-label="Vault overview">
-    <div class="kpi"><b>Focus Pool (WIP)</b><div class="num">{len(focus_cards)} / {focus_cap}</div><div class="sub">Hard cap active</div></div>
-    <div class="kpi"><b>Active Bottlenecks</b><div class="num">{len(active_items)}</div><div class="sub">Across {len(subjects)} subject(s)</div></div>
-    <div class="kpi"><b>Graduated (4/5+)</b><div class="num">{graduated_count}</div><div class="sub">Verified unhinted</div></div>
-    <div class="kpi"><b>Ledger Health</b><div class="num">{ledger_pct}%</div><div class="sub">{data['ledger_chars']:,} / {weakness_cap:,} chars</div></div>
-    <div class="kpi"><b>Human Rhythm</b><div class="num">{rhythm.get('daily_budget_minutes', 75)}m</div><div class="sub">Stop {html.escape(str(rhythm.get('stop_time', '22:00')))} · Rest: {rest_labels}</div></div>
+  <section class="kpis" aria-label="{kpi_aria}">
+    <div class="kpi"><b>{kpi_focus_t}</b><div class="num">{len(focus_cards)} / {focus_cap}</div><div class="sub">{kpi_focus_s}</div></div>
+    <div class="kpi"><b>{kpi_active_t}</b><div class="num">{len(active_items)}</div><div class="sub">{kpi_active_s}</div></div>
+    <div class="kpi"><b>{kpi_grad_t}</b><div class="num">{graduated_count}</div><div class="sub">{kpi_grad_s}</div></div>
+    <div class="kpi"><b>{kpi_health_t}</b><div class="num">{ledger_pct}%</div><div class="sub">{kpi_health_s}</div></div>
+    <div class="kpi"><b>{kpi_rhythm_t}</b><div class="num">{kpi_rhythm_num}</div><div class="sub">{kpi_rhythm_s}</div></div>
   </section>
 
-  <h2>Active Focus Pool</h2>
+  <h2>{h2_focus}</h2>
   <section class="focus-grid">{''.join(focus_html_parts)}</section>
 
-  <h2>Subjects</h2>
+  <h2>{h2_subjects}</h2>
   <section class="sub-grid">{''.join(subject_cards_html)}</section>
 
-  <h2>Last 14 Days &amp; Evidence Feed</h2>
+  <h2>{h2_feed}</h2>
   <section class="panel">
-    <div class="strip" aria-label="14 day activity">{''.join(strip_cells)}</div>
+    <div class="strip" aria-label="{strip_aria}">{''.join(strip_cells)}</div>
     <ul class="feed">{recent_rows}</ul>
   </section>
 
-  <h2>Graduated &amp; Merged History</h2>
+  <h2>{h2_closed}</h2>
   <section class="panel">
     <table>
-      <thead><tr><th>ID</th><th>Skill</th><th>Level</th><th>Closure</th></tr></thead>
+      <thead><tr><th>{th_id}</th><th>{th_skill}</th><th>{th_level}</th><th>{th_closure}</th></tr></thead>
       <tbody>{closed_rows}</tbody>
     </table>
   </section>
 
-  <footer>Generated strictly from single-source vault files by StudyStack build_board.py · Offline single-file HTML.</footer>
+  <footer>{footer_text}</footer>
 </main>
 <script>
 (() => {{

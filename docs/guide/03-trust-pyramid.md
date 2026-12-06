@@ -47,10 +47,10 @@ Under `--dialect xiyu`, `check_cards.py` enforces Xiyu formatting rules:
 
 ## 3. Practical FAQ
 
-### Q1: Can study notes, lessons, and flashcards be written in Chinese?
-Yes. Prompts, interactive HTML lessons (`lang="zh-CN"` switches UI buttons to Chinese), flashcards, and all descriptions or logs inside Markdown tables work natively in Chinese.
+### Q1: Can study notes, lessons, ledger table headers, and the dashboard be in Chinese?
+Yes. Prompts, interactive HTML lessons (`lang="zh-CN"` switches UI buttons to Chinese), offline `board.html` dashboards, flashcards, and Markdown headings/table headers inside `weakness-ledger.md` and `profile.md` work natively in Chinese.
 
-In `v0.2.2`, `init_vault.py` uses fixed English filenames and section headings (`weakness-ledger.md`, `## Active Focus Pool`, `profile.md`) so `check_vault.py` and `build_board.py` parse tables deterministically. Keep those generated filenames and headings intact and write table cell contents in Chinese or any language. Configurable localized filenames and headings are planned for `v0.3.x`.
+Pass `--language zh-CN` to `init_vault.py` (or set `"language": "zh-CN"` in `study.config.json`) to scaffold Chinese section headings and table headers (`## 当前主攻池`, `| 顺位 | 科目 | 弱项 | 当前等级 | 下一步与嵌入渠道 | 目标日期 |`, `| 编号 | 要会的动作 | 当前等级 | 最新证据与真源 | 下次怎么验 |`, `待定位`, `主攻1`, `并入 #NN`). Both `check_vault.py` and `build_board.py` parse English and Chinese headers natively while keeping standard filenames (`weakness-ledger.md`, `profile.md`).
 
 ### Q2: How do I permanently stop a recurring AI mistake?
 Run the `study-correct` loop:

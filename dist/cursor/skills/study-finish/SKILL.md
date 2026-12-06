@@ -10,7 +10,7 @@ Close every study session on verified evidence, clean single-source records, and
 
 ## 1. Frictionless 0–5 Mastery Rubric
 
-Use only these 7 exact states in `weakness-ledger.md` (no fuzzy qualifiers like "around 2/5" or "pending review"):
+Use only these 7 exact states in `weakness-ledger.md` (no fuzzy qualifiers like "around 2/5" or "pending review"; Chinese vaults may use `待定位` for `unlocated`, `主攻1..N` for `Focus 1..N`, and `并入 #NN` for `merged -> #NN`):
 
 | Level | Evidence Standard |
 |---|---|

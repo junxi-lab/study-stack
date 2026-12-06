@@ -1,4 +1,4 @@
-# StudyStack `v0.2.2`
+# StudyStack `v0.2.3`
 
 **Open-source agent skills to help students and self-learners study effectively with LLMs (for Claude Code, Cursor, Codex, and Antigravity).**
 
@@ -185,7 +185,7 @@ See **[Chapter 3 — The Trust Pyramid & Local Script Reference](docs/guide/03-t
 
 ## Language Support, Privacy & Testing
 
-- **Bilingual study content**: Chat prompts, interactive HTML lessons (`lang="en"` or `lang="zh-CN"`), flashcards (Anki TSV, CSV, Markdown, and Chinese Xiyu `::` / `:::`), and all notes inside tables work in both English and Chinese. In `v0.2.2`, initialized vaults keep fixed English filenames and Markdown section headings (`weakness-ledger.md`, `## Active Focus Pool`) for deterministic script parsing; configurable localized headings are planned for `v0.3.x`.
+- **Bilingual study content & table headers**: Chat prompts, interactive HTML lessons (`lang="en"` or `lang="zh-CN"`), offline `board.html` dashboards, flashcards (Anki TSV, CSV, Markdown, and Chinese Xiyu `::` / `:::`), and vault Markdown headings/table headers work natively in both English and Chinese. Pass `--language zh-CN` to `init_vault.py` (or set `"language": "zh-CN"` in `study.config.json`) to scaffold Chinese section headings and table headers (`## 当前主攻池`, `| 编号 | 要会的动作 | 当前等级 | 最新证据与真源 | 下次怎么验 |`, `待定位`, `主攻1`, `并入 #NN`). Both `check_vault.py` and `build_board.py` accept English and Chinese headers seamlessly while keeping standard filenames (`weakness-ledger.md`, `profile.md`).
 - **Strict privacy boundary**: Keep your personal exam scans, grades, and daily logs in a separate private folder or private repository outside `study-stack`.
-- **Run all checks locally**: `npm test` runs all 36 Python unit tests, sample vault checks, and 138-file multi-harness link verification.
+- **Run all checks locally**: `npm test` runs all 46 Python unit tests, sample vault checks, and 138-file multi-harness link verification.
 - **Acknowledgments & License**: Architecture inspired by Lauren Tan's ([`@poteto`](https://github.com/poteto)) `pstack` and `brainmaxxing`. Released under the [MIT License](LICENSE).

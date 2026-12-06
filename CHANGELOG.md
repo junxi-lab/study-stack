@@ -7,6 +7,15 @@ This project follows [Semantic Versioning](https://semver.org/):
 - **`0.3.x`** — Expanded human guide chapters, GitHub Actions CI, and skill evaluation suite.
 - **`1.0.0`** — First stable release after sustained multi-subject verification.
 
+## [0.2.3] - 2026-12-06
+
+### Added
+- **Native Chinese table headers, section headings & bilingual dashboard (`zh-CN`)**:
+  - `tools/check_vault.py` now natively validates both English and Chinese canonical table headers (subject tables `编号 | 要会的动作 | 当前等级 | 最新证据与真源 | 下次怎么验`, focus pool `顺位 | 科目 | 弱项 | 当前等级 | 下一步与嵌入渠道 | 目标日期`, closed/archive tables `编号 | 动作 | 当时等级 | 销号日期或并入的编号 | 验收或并号依据` / `本科验收或并号依据`), bilingual section headings (`当前主攻池` / `已销号或已并号` / `已销号或已并号归档`, Chinese `profile.md` headings), Chinese log headers, snapshot pointers (`日志` / `台账 #N` / `挂帐 #N` / `弱项 #N`), and rubric tokens (`待定位`, `主攻1..N`, `并入 #NN`, `目标 5/5`), while still rejecting mixed EN/ZH table headers.
+  - `tools/init_vault.py` adds `--language` / `--lang` (e.g., `--language zh-CN`) and scaffolds Chinese headings, Chinese table headers, Chinese rubric, and Chinese per-subject templates when `language` starts with `zh`, passing `check_vault.py` out of the box.
+  - `tools/build_board.py` parses both English and Chinese tables via shared canonical column specs, strips both ASCII `:` and Chinese fullwidth `：` in `log.md` entries, excludes `并入 #NN` merged rows from graduated counts, and renders a localized Chinese `board.html` UI when `language` starts with `zh`.
+  - Added 10 new Python unit tests across `test_check_vault.py`, `test_init_vault.py`, `test_build_board.py`, and `test_read_vault.py` (46 total tests) and updated bilingual README, quickstart, Trust Pyramid FAQ, and `setup-study` / `study-finish` skills.
+
 ## [0.2.2] - 2026-12-06
 
 ### Fixed
