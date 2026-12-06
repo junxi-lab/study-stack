@@ -1,11 +1,20 @@
 # StudyStack 中文使用指南
 
-如果只有 AI 读技能文档、人不知道怎么用，再好的系统也很难发挥威力。这份 3 章短指南用大白话讲清楚：**无论是独立自学者，还是陪孩子学习的家长/老师，怎样 5 分钟把这套“反假懂学习闭环”真正跑起来。**
+这套指南配合主说明页，把 **StudyStack** 从安装建库、10 个技能与 12 条原则的日常配合，到本地 Python 检查脚本的用法讲清楚。无论你是像我一样自己用大模型学多门课，还是有家长或老师配合拍卷、打印做伴学，按这三章走就能顺畅跑起来。
 
-[English Guide Index (README.md)](README.md)
+[English Guide Index (README.md)](README.md) · [返回中文主说明 (../../README.zh-CN.md)](../../README.zh-CN.md)
 
 ## 目录
 
-1. **[01 — 5 分钟快速上手](01-quickstart.zh-CN.md)**：区分公开技能与私有学习库，选好 `self`（自学）或 `companion`（亲子伴学）模式，一条命令建库并接入 AI 工具。
-2. **[02 — 反假懂四引擎与 0–5 级实证量表](02-anti-fluency-loop.zh-CN.md)**：为什么“听懂了”经常骗人，以及我们怎么用微探针、首断步分流、交互微课和双轨销号拿到真掌握。
-3. **[03 — 信任金字塔：为什么机检比长规则更管用](03-trust-pyramid.zh-CN.md)**：怎样用 `check_vault.py`、`build_lecture.py` 和 `read_vault.py` 把 AI 容易犯的错永久锁死。
+1. **[第 1 章：5 分钟安装与私有学习库结构](01-quickstart.zh-CN.md)**
+   - 公开技能仓与个人学习文件夹如何分开放置；
+   - `init_vault.py` 生成的每个文件（`study.config.json`、`weakness-ledger.md`、`profile.md`、`ledger.md`、`log.md`、`lessons/`）各管什么；
+   - Claude Code、Cursor、Codex、Antigravity 的具体加载命令与第一次对话示例。
+2. **[第 2 章：从一晚真实学习看 Skills 如何配合（附 0–5 分量表与 12 条原则）](02-anti-fluency-loop.zh-CN.md)**
+   - 按“开新章探底 → 拍作业找第一处错步 → 单页互动微课 → 90 秒闪测破冰与跨日完整题销号”串联全流程；
+   - `0/5` 到 `5/5` 各档分数的判定依据与真实案例；
+   - 12 条教学与证据原则（`principle-*`）速查表。
+3. **[第 3 章：信任金字塔与本地检查脚本速查](03-trust-pyramid.zh-CN.md)**
+   - 为什么我们在踩过“100KB 提示词照样忘规矩”的坑后，把约束写进零依赖 Python 检查脚本；
+   - `tools/` 下 9 个脚本的用途与常用命令（含多格式记忆卡导出、一键展开打印 A4 PDF）；
+   - 中文学习记录与溪语记忆卡使用问答。

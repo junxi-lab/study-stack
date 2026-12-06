@@ -1,26 +1,61 @@
-# 03 — 信任金字塔：为什么机检比长规则更管用
+# 第 3 章：信任金字塔与本地检查脚本速查
 
-借鉴 `@poteto`（Lauren Tan）在 `pstack` 中总结的工程铁律：**AI 反复犯同一个错，不要往提示词里再贴十行加粗警告，而要把约束压进结构与确定性脚本里。**
+在我同时推进多门课的过程中，项目里的规则文档一度写到了上百 KB——但只要对话变长，AI 还是会偶尔把截止日期排到周五休息日、在练习输入框里留下 `placeholder` 提示，或者忘了把已达 `4/5` 的条目移出活跃表。
 
-## 四层防护（越往下越硬、越靠得住）
+借鉴 Lauren Tan（[`@poteto`](https://github.com/poteto)）在 `pstack` 中总结的“信任金字塔”（*Encode lessons in structure*），我不再靠把提示词写得更厚来管模型，而是把硬规矩下沉进零依赖的本地 Python 检查脚本。AI 一旦违规，脚本会直接返回非零状态码并打印第几行该怎么改，修好后才能完成收尾。
 
-1. **第一层：单一真源结构（`study.config.json`、`weakness-ledger.md`）**
-   - 科目、时间预算、休息日、主攻池上限全放在一份配置文件里，改一处全盘生效。
-   - 详细流水只追加进 `<subject>/log.md`，弱项总表严格控字数、控行长。
-2. **第二层：报错自带改法的确定性检查（`tools/check_vault.py`、`tools/build_lecture.py`）**
-   - AI 把主攻截止日排到了你设定的休息日？`check_vault.py` 直接报错退回并提示怎么改。
-   - AI 忘了把 `4/5` 已销号弱项移出活跃表，或者主攻池超了上限？立刻拦截。
-   - AI 做讲义时不小心在练习输入框里写了 `placeholder="提示：用勾股定理"`，或者把第 0 步猜选项误放进了独立自测区？`build_lecture.py` 直接拒绝构建。
-3. **第三层：自动化单元测试（`tests/`）**
-   - 以后每次在真实学习里抓到 AI 新坑，先补 1 个失败单测，再加进校验脚本，保证永远不再复发。
-4. **第四层：精简技能文本（`skills/` —— 排在最后）**
-   - 平时只有总路由 `/study-mode` 常驻上下文，叶子技能和原则全部按需加载，既省 token 又提高遵循度。
+---
 
-## 上下文瘦身小技巧
+## 1. `tools/` 下 9 个脚本速查
 
-查看长台账或 HTML 讲义正文时，用 `tools/read_vault.py` 精准切片，不把整本历史灌进上下文：
+所有脚本仅依赖 Python 标准库。日常跑 `/study-mode` 时由 AI 自动调用；建库、导出卡片或打印纸质讲义时，你也可以直接运行：
+
+| 脚本名 | 调用时机 | 用途与常用命令 |
+|---|---|---|
+| `init_vault.py` | 建库时运行 1 次 | 创建私有学习文件夹（`study.config.json`、`weakness-ledger.md`、各科 `profile.md / ledger.md / log.md / lessons/`），默认不覆盖已有文件。 |
+| `check_vault.py` | AI 每次改台账后自动运行 | 校验全库：主攻池是否超 5 项（单科 ≤2 项）、目标日是否踩中休息日、`4/5` 已销号项是否仍留在活跃表、`profile.md` 快照是否超 14 天未更新。<br>`python3 tools/check_vault.py --root ../my-study-vault` |
+| `build_board.py` | AI 收尾时自动运行 | 读取 `study.config.json`、`weakness-ledger.md` 和各科 `log.md`，生成单文件离线进度看板 `board.html`。<br>`python3 tools/build_board.py --root ../my-study-vault` |
+| `read_vault.py` | AI 查阅记录时自动运行 | 按弱项编号（`--item 2`）、章节标题（`--section`）或讲义纯文本（`--text`）精准读取片段，防止几万字历史撑爆上下文。 |
+| `build_lecture.py` | AI 制作讲义时自动运行 | 将 `.src.html` 组装成单文件离线 `.html`，并拦截练习框 `placeholder` 剧透、独立自测区混入预测按钮、漏写 `.lab-print-pair` 打印双态图等问题。<br>`python3 tools/build_lecture.py --check lesson.html` |
+| `print_lecture.py` | 需要纸质讲义时运行 | 调用本机 Chrome/Chromium 将互动讲义展开排成干净的 A4 PDF，并把所有 `<details class="ans">` 折叠答案移到末页答案页。<br>`python3 tools/print_lecture.py lesson.html` |
+| `figlib.py` & `_svg_geom.py` | AI 画几何图时调用 | 用精确几何坐标生成带分步显隐属性（`data-steps`）的 SVG 图，并自动计算文字标签避让位置。 |
+| `check_svg.py` | AI 生成含 SVG 页面后自动运行 | 分步检查 SVG 中是否存在文字重叠、压线、超出 `viewBox` 裁切或禁用的 `transform` 属性。<br>`python3 tools/check_svg.py lesson.html` |
+| `check_cards.py` | AI 生成记忆卡后自动运行 / 手动导出 | 检查记忆卡是否漏写反面、公式 `$` 是否闭合、题面是否含有“见上图”等依赖上下文的废话，并支持多格式导出。 |
+
+---
+
+## 2. 记忆卡检查与多格式导出（Anki / CSV / Markdown / 溪语）
 
 ```bash
-python3 tools/read_vault.py examples/self-learner-vault/weakness-ledger.md --item 2
-python3 tools/read_vault.py examples/demo-lecture-right-triangle-circles.html --text
+# 1. 检查记忆卡文件（默认自动识别标准格式与溪语格式）
+python3 tools/check_cards.py check ../my-study-vault/calculus/cards.md
+
+# 2. 按严格溪语（Xiyu）规则检查中文记忆卡
+python3 tools/check_cards.py check --dialect xiyu ../my-study-vault/maths/cards.md
+
+# 3. 导出为 Anki TSV（也可改为 csv / markdown / xiyu）
+python3 tools/check_cards.py export ../my-study-vault/calculus/cards.md \
+  --format anki-tsv -o ../my-study-vault/calculus/cards.tsv
 ```
+
+开启 `--dialect xiyu` 时，脚本会针对溪语记忆卡常见格式坑做专门拦截：
+- 单行双面卡必须带列表前缀（如 `- 正面问题 :: 背面答案`）；
+- 多行 `:::` 卡通过第一个空行分隔正反面，内部不单独写 `::` 行；
+- 拦截无空格的 `#标签` 行，以及紧贴 `:::` 缺少空行的 `# 标题` 行。
+
+---
+
+## 3. 常见问题
+
+### Q1：学习笔记、讲义和错题记录全用中文可以吗？
+可以。日常对话、互动 HTML 讲义（`lang="zh-CN"` 时界面按钮自动显示中文）、记忆卡以及表格单元格内的弱项描述和 `log.md` 日志都原生支持中文。
+
+当前 `v0.2.1` 版本中，`init_vault.py` 生成的文件名与二级表头固定为英文（如 `weakness-ledger.md`、`## Active Focus Pool`、`profile.md`），以便 `check_vault.py` 和 `build_board.py` 稳定解析表格；保留这些英文文件名与表头，直接在表格内容里写中文即可。可配置的中文台账文件名与表头映射计划在 `v0.3.x` 提供。
+
+### Q2：如果发现 AI 在某个新地方反复出错，怎么永久防住？
+直接调用 `study-correct` 闭环：
+> `/study-mode` 做一次每周维护（`weekly-hygiene`）：AI 最近反复出现【某个问题】，请按 `study-correct` 先写回归单测，再把它加进对应的 Python 检查脚本里。
+
+---
+
+返回：[中文使用指南目录](README.zh-CN.md) · [中文主说明首页](../../README.zh-CN.md)

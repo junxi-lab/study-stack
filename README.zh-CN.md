@@ -1,80 +1,191 @@
-# StudyStack `v0.2.1`（反假懂 AI 学习操作系统）
+# StudyStack `v0.2.1`
 
-**一套让 AI 从“陪你聊到以为自己懂了”变成“靠真实证据帮你真学会”的开源学习技能套件。**
+**帮助学生和自学者高效利用大模型学习的开源技能套件（适用于 Claude Code、Cursor、Codex、Antigravity）。**
 
-> **核心理念**：AI 让“生成讲解”不再是瓶颈，真正的瓶颈是**验证真掌握**。
-
-[English README](README.md) · [中文使用指南](docs/guide/README.zh-CN.md) · [English Guide](docs/guide/README.md) · [交互精讲 v4 演示页](examples/demo-lecture-right-triangle-circles.html) · [版本记录 (CHANGELOG)](CHANGELOG.md)
+[English README](README.md) · [中文使用指南（3 章）](docs/guide/README.zh-CN.md) · [English Guide](docs/guide/README.md) · [点开试玩：互动讲义样板](examples/demo-lecture-right-triangle-circles.html) · [点开试玩：学习看板样板](examples/self-learner-vault/board.html) · [版本记录](CHANGELOG.md)
 
 ---
 
-## 为什么做 StudyStack？
+## 为什么做这个项目？
 
-市面上大多数 AI 学习提示词容易踩进两个坑：
+你好，我叫**峻溪（Junxi）**，今年 14 岁，是一名中学生，平时同时学多门校内课和国际课程。
 
-1. **讲得越丝滑，越容易制造“听懂错觉”**：看懂一段流畅推导让人感觉学会了，一旦合上 AI 隔天独立做题就卡壳（Deslauriers et al., 2019; Bastani et al., 2024）。
-2. **连环苏格拉底追问其实在变相“喂路”**：一句接一句的小提示替学习者把辅助线和思路全指了出来，顺着提示做对并不代表自己会选路。
+过去几个月，我每天都在用大模型辅助学习。刚开始我以为有了推理能力这么强的 AI，哪题不会直接问它，效率肯定马上起飞。但真用起来以后，我接连踩到了好几个大坑：
 
-**StudyStack** 吸收了 Lauren Tan (`@poteto`) `pstack` 的单入口技能架构，把多学科真实学习中验证有效的闭环沉淀为一套通用开源工具：
+1. **一听就懂，一做就废（流利度错觉）**：大模型的解析写得太顺了，我看着屏幕连连点头觉得全懂了，结果合上电脑隔天做新题还是下不去笔。后来查论文才知道，认知科学早就测过这个坑：流畅的讲解会抬高主观“听懂感”，撤掉工具后的独立成绩反而掉下来（Deslauriers et al., 2019, *PNAS*；Bastani et al., 2024 在近千名高中生中的对照实验发现，平时直接看 GPT 完整解答的学生，正式考试撤掉 AI 后成绩反而比不用 AI 的对照组低 17%）。
+2. **“苏格拉底式连环提问”其实在变相喂答案**：为了不直接看答案，我装过启发式追问的提示词，但很快发现必须删掉——遇到不会的几何题，AI 一句接一句问我“试试把圆心 O 和切点 D 连起来是什么角？”，表面上没给答案，其实把整道题最难的“第一步怎么选路”替我走完了。顺着提示做出来，上了考场面对空白图照样蒙。
+3. **拍照批改爱脑补，错题越攒越多根本学不过来**：把作业照片直接丢进聊天框，AI 常看错正负号，甚至为了凑上卷头总分自己编扣分项；一道大题第 2 步算错连累后面 5 步，它把每一步都当成新毛病长篇大论。没几天弱项就攒了三四十条，看着就喘不过气。
+4. **已经会的内容反复讲，画图翻车、练习框泄底**：开新课一上来就是二三十分钟铺垫，里面一半是我早就会的基础，白白挤占晚上的时间；AI 手写的几何 SVG 图经常文字压线、出界；生成的自测题输入框里还带着 `placeholder` 提示。
+5. **当晚改对了就以为真会了**：刚看完讲解马上做一道差不多的题，靠短时记忆做对就放过去了，过了两周月考原样再错。
+6. **提示词写到 100 多 KB，聊长了 AI 照样忘规矩**：每次踩坑我就往规则文档里补几条警告，越写越厚，结果对话一长，AI 还是会漏做记忆卡、把任务排到周五休息日，或者忘了把已经学会的弱项移走。
 
-- **单入口路由（`/study-mode`）+ 零上下文膨胀**：叶子技能和 12 条原子教学原则全部设置 `disable-model-invocation: true`，平时不占系统提示词，触发对应场景才按需加载。
-- **剧本逐字抄入待办清单**：进入任务后把剧本步骤原字写入待办，任何跳过必须明写 `skip: <理由>`，杜绝 AI 偷工减料漏掉诊断、制卡或验收。
-- **反假懂四引擎**：
-  1. **新章 3 分钟微探针（`micro-probe`）**：开新章先拆 3–5 个核心积木，每题 ≤45 秒只问第一步选路 + 1 句反例前提；秒过就跳过基础长讲，卡点精准立账。
-  2. **首断步三路分流（`diagnose-work`）**：照片看原始高清裁图、红笔独立加总不凑分；找因果链第一处断点，分流为「必背立即制卡 / 偶发滑脱仅观察 / 系统断点合并或立号」，主攻池硬限流（默认全局 ≤5、单科 ≤2）。
-  3. **交互单点微课引擎 v4（`micro-lesson`）**：生成零依赖离线单文件 HTML，内置**第 0 步先猜门禁**、**视觉拆条先于代数**、**边界破坏交互滑块实验**（含打印双态静态图）、**易混左右对比**、**半步渐隐过渡**与**零剧透点阵答题区**，支持中英文界面自动切换。
-  4. **双轨 0–5 级实证销号（`study-finish`）**：90 秒首断步闪测最多破冰到 `3/5`；升 `4/5` 销号必须跨日无提示独立通过 ≥2 次，且至少 1 次为完整任务或高阶正向连带（FIRe）。
-- **信任金字塔机检工具链（`tools/`）**：纯 Python 标准库零依赖脚本（`init_vault.py`、`check_vault.py`、`read_vault.py`、`build_lecture.py`、`print_lecture.py`、`figlib.py`、`check_svg.py`、`check_cards.py`、`build_board.py`），涵盖建库、台账体检、讲义打包防剧透、一键展开 A4 打印 PDF、矢量图自动避让与体检、多格式记忆卡导出（Anki / CSV / Markdown / 溪语）及离线可视化看板（[示例看板](examples/self-learner-vault/board.html)）。
-- **通用双模式开箱即用**：同时支持 **独立自学者（`mode: "self"`）** 与 **K-12 亲子伴学/导师（`mode: "companion"`）**。公开技能与个人学习库彻底分离，零隐私外泄风险。
+为了把这些问题彻底解决，我一边结合最新的学习科学实证研究（Koedinger et al., 2023 *PNAS* 关于每个微技能约需 7 次有效提取；Kestin et al., 2025 *Nature Scientific Reports* 哈佛物理课微步 AI 导师实验；样例教学、动态几何边界实验、误区先验预测与隐式间隔复习 FIRe），一边借鉴 Lauren Tan（[`@poteto`](https://github.com/poteto)）在 `pstack` 与 `brainmaxxing` 里的 Agent 工程思路，在自己每天晚上的学习里一轮轮改流程：
+
+- 开新章先做 **3 分钟看图选路探底**，已经会的基础直接跳过不讲；
+- 批改只抓推理链上**第一处出错的步骤**，同时主攻的弱项**硬锁在 5 个以内（单科最多 2 个）**，攻破一个再补下一个；
+- 遇到卡壳的题不搞连环暗示，直接生成**一页离线互动讲义**（先在干净原图上猜一步 → 用比例色条看懂关系再写方程 → 亲手拖滑块看条件破坏后公式怎么失效 → 在空白点阵区独立做变式题）；
+- **90 秒闪测**只用来隔天快速破冰，真正销号必须**跨不同日期、无提示完整做对**；
+- 把 AI 容易忘的规矩写进**零依赖的本地 Python 检查脚本**，违规直接报错打回。
+
+用了这套流程以后，我花在重复听讲和无效刷题上的时间少了很多，学习效率一直在往上走。**StudyStack** 就是从我每天在用的这个项目里提炼出来的通用开源版本——不管你是像我一样自己用大模型学功课、啃硬课的学生和自学者（`self` 模式），还是帮家里孩子拍卷子、打练习单的家长或老师（`companion` 模式），都可以直接装进自己的 AI 工具里用。
 
 ---
 
-## 5 分钟快速体验
+## 免安装体验：先点开看两件核心产出
 
-### 1. 直接打开交互精讲 Demo
-用任意浏览器直接打开 [`examples/demo-lecture-right-triangle-circles.html`](examples/demo-lecture-right-triangle-circles.html)（完全离线，无需服务器）：
-- 第 0 步故意选错一个直觉选项，体验针对性误区纠偏与解锁推导；
-- 一步步点开视觉拆条，看 `a + b − c = 2r` 如何在写方程之前先“看穿”；
-- 拖动 **∠C 角度滑块**偏离 `90°`，亲眼看清角上正方形变形成风筝、公式瞬间失效的边界。
+克隆或下载仓库后，直接用浏览器双击打开下面两个本地文件（单文件离线运行，不用联网或起服务器）：
 
-### 2. 初始化你自己的私有学习库
-```bash
-# 独立自学者（例如：微积分 + Python 系统，周日休息）
-python3 tools/init_vault.py --root ../my-study-vault --mode self \
-  --subjects "calculus:Calculus,python-systems:Python Systems" --rest-weekdays 6
+1. **[单点互动讲义样板：`examples/demo-lecture-right-triangle-circles.html`](examples/demo-lecture-right-triangle-circles.html)**
+   - 在第 0 步故意选一个错的直觉选项，看看它怎么点破误区再解锁第 1 步推导；
+   - 点开步骤条，看切线等长关系怎么排成对齐色条，先看懂图形再列代数式；
+   - 拖动 **∠C 角度滑块**偏离 `90°`，亲眼看直角处的正方形变形成风筝形、公式 `(a + b − c) / 2` 当场失效。
+2. **[离线学习看板样板：`examples/self-learner-vault/board.html`](examples/self-learner-vault/board.html)**
+   - 一页看清当前主攻池（上限 5 项）、目标日倒计时、各科 `0–5` 掌握度分布和近期学习记录。
 
-# K-12 亲子伴学（例如：数学 + 物理，周五休息）
-python3 tools/init_vault.py --root ../family-study-vault --mode companion \
-  --subjects "maths:Mathematics,physics:Physics" --rest-weekdays 4
+---
 
-# 跑确定性体检脚本
-python3 tools/check_vault.py --root ../my-study-vault
-```
+## 5 分钟快速上手
 
-### 3. 安装到你的 AI Agent 工具
+> 环境要求：电脑装有 `python3`（3.10+）和 `node`（18+），不需要装任何第三方依赖包。
+
+### 1. 下载并生成多端适配包
+
 ```bash
 git clone https://github.com/junxi-lab/study-stack.git
 cd study-stack
 npm run build:harnesses
 ```
-构建后在 `dist/` 下自动生成三端**完整自包含**适配包（均打包 `skills/`、`agents/`、`tools/`、`templates/`）：
-- `dist/universal/`：适用于 Codex、Antigravity、OpenCode（也可通过 `npx skills add junxi-lab/study-stack` 仅装技能，并配合本地克隆运行 `tools/`）。
-- `dist/claude-code/`：适用于 Claude Code 插件（`.claude-plugin/plugin.json`，自动命名空间 `/study-stack:study-mode`）。
-- `dist/cursor/`：适用于 Cursor 插件（`.cursor-plugin/plugin.json`）。
 
----
+### 2. 在仓库外建一个你自己的私有学习文件夹
 
-## 本地运行全部测试
+把个人学习库建在 `study-stack` 目录外面，既不会泄露自己的成绩和笔记，以后 `git pull` 更新技能也不会碰乱你的记录：
 
 ```bash
-npm test
+# 模式 A：自己学（比如微积分 + Python 系统，每周日休息：6 = 周日）
+python3 tools/init_vault.py \
+  --root ../my-study-vault \
+  --mode self \
+  --subjects "calculus:微积分,python-systems:Python系统" \
+  --rest-weekdays 6
+
+# 模式 B：家长伴学 / 老师辅导（比如数学 + 物理，每周五休息：4 = 周五）
+python3 tools/init_vault.py \
+  --root ../family-study-vault \
+  --mode companion \
+  --subjects "maths:数学,physics:物理" \
+  --rest-weekdays 4
 ```
 
-一次性验证 Python 单元测试（`tests/`）、示例学习库体检（`examples/self-learner-vault/`）以及多端产物零漂移检查（`dist/`）。
+### 3. 加载到你的 AI 工具并启动
+
+- **Claude Code**：进入学习文件夹运行 `claude --plugin-dir ../study-stack/dist/claude-code`，聊天输入 **`/study-stack:study-mode`**。
+- **Cursor**：加载本地插件 `study-stack/dist/cursor`，打开学习文件夹，聊天输入 **`/study-mode`**。
+- **Codex / Antigravity / OpenCode**：执行 `mkdir -p ../my-study-vault/.agents && ln -s "$(pwd)/dist/universal/skills" ../my-study-vault/.agents/skills`，打开学习文件夹，聊天输入 **`/study-mode`**。
+
+详细目录结构说明见 **[第 1 章：5 分钟安装与私有学习库结构](docs/guide/01-quickstart.zh-CN.md)**。
 
 ---
 
-## 隐私与开源协议
+## 全套 Skills 详解：每个技能管什么、具体怎么用？
 
-- **严格双仓隔离**：个人试卷照片、成绩单、姓名和学习日志务必保存在你自己的私有学习库目录，切勿提交到公开技能仓。
-- **许可证**：[MIT](LICENSE)。
+借鉴 `@poteto` 的 `pstack` 架构，StudyStack 平时只让总入口 **`/study-mode`** 常驻上下文（省流量、不把提示词塞爆），其余 9 个专项技能默认静默（`disable-model-invocation: true`），命中任务时才按需加载。
+
+平时你只要在学习文件夹里对 AI 说 **`/study-mode + 你想做的事`**（Claude Code 里写 `/study-stack:study-mode`）：
+
+### 1. 总调度与建库
+
+#### `study-mode` — 总入口与剧本路由
+- **功能**：识别你当前要做的事，从 8 套标准剧本（Playbooks）里选定唯一路径，把剧本步骤原字抄进 AI 的待办列表（跳过任何一步都必须注明 `skip: 原因`，防止偷工减料），并在收尾时强制跑通本地检查脚本。如果只是随口查个词或问个小概念，它会自动让路直接回答。
+- **怎么用**：所有学习任务都用 `/study-mode` 开头，后面直接说人话就行。
+
+#### `setup-study` — 学习库配置向导
+- **功能**：第一次使用或想改科目、改休息日时，问不超过 5 个问题生成 `study.config.json`，调用 `init_vault.py` 建好 `weakness-ledger.md`（弱项总表）、`weakness-archive.md`（历史归档）以及每门课的 `profile.md`、`ledger.md`、`log.md`、`lessons/`，并跑通 `check_vault.py`。
+- **怎么用**：
+  > `/study-mode` 帮我初始化学习库：自学模式，科目是数学、物理、英语，每天预算 75 分钟，22:00 收工，周五休息，记忆卡用溪语格式。
+
+---
+
+### 2. 日常学习四步核心技能
+
+#### `micro-probe` — 新章 3 分钟看图选路探底
+- **功能**：开新课前不做半小时摸底卷，也不从零听长课。把新章拆成 3–5 个核心积木，每题给干净原图、限时 ≤45 秒，只问**第一步选什么关系 + 改哪个条件公式会失效**（如果涉及全英文学科如 IGCSE/AP，先出术语卡过完词义再测；双轨重叠科目按 `A 已覆盖 / B 补差集 / C 全新` 分级）。探底秒过的部分直接跳过基础课，只给卡住的地方排微课。
+- **怎么用**：
+  > `/study-mode` 下周学校要讲《圆与切线长定理》，先给我出 3 分钟探底题，看看哪些基础我已经会了。
+
+#### `diagnose-work` — 高清读图核验与“首断步”三路分流
+- **功能**：批改做完的练习或手写试卷照片。对照片强制核对原始高清裁图、逐题抄录可见笔迹、红笔扣分独立加总（不凑卷头分，看不清的字标 `待核` 不瞎判错）。顺着推理链找**第一处出错步骤（First Break）**（后面受前步错数牵连的步骤标“受阻未测”不重复记账），分三路处理：
+  1. 漏记定义、公式适用条件或生词 → 当场调用 `memory-cards` 做卡；
+  2. 平时稳对、只在题末偶发抄丢负号 → 记进 `log.md` 留观，不开弱项号；
+  3. 概念混淆或不会选路 → 合并或新增到 `weakness-ledger.md`，把当前主攻池锁在上限内（默认全局 ≤5、单科 ≤2）。同时扫描同卷独立做对的综合大题，给高阶连带通过记次（FIRe）。
+- **怎么用**：
+  > `/study-mode` 批改这张物理周测照片 `physics/2026-12-06-quiz.jpg`，找第一处错步并更新弱项表和记忆卡。
+
+#### `micro-lesson` — 5–10 分钟单点离线互动讲义（`lecture-v4`）
+- **功能**：遇到不会做的题或诊断出卡点时，不用连环追问套话，直接生成单文件离线 HTML 讲义（双击即用，支持浅/深色和中英文界面）：
+  1. **第 0 步先猜门禁**：干净原图配 2–3 个直觉选项，选完看误区纠偏才解锁第 1 步；
+  2. **视觉拆条先于代数**：用按比例对齐的色条先把数量关系看明白，再写方程；
+  3. **边界破坏滑块实验**：亲手拖动条件滑块观察结论何时失效（内置打印用双态静态图）；
+  4. **半步填空 + 1–2 道零剧透变式题**：空白点阵作答区、折叠答案，经 `build_lecture.py` 自动防剧透检查。
+- **怎么用**：
+  > `/study-mode` 我总是分不清直角三角形外接圆半径和内切圆半径怎么求，给我做一页互动讲义。
+
+#### `drill-and-verify` — 90 秒破冰闪测、15 分钟口袋纸与完整终审卷
+- **功能**：把“快速破冰”和“完整终审”分开出题：① **90 秒首断步闪测**（3 题共 5 分钟，只画辅助线、写核心关系式，省掉末步算术，帮选路类弱项从 `1/5` 破冰到 `3/5`）；② **15 分钟半页口袋纸**（适合白天在校碎片时间做，带“未翻书/未问人/未打断”自报框，没做完顺延不追债）；③ **完整终审卷**（用于冲 `4/5` 销号，以及计算化简、有效数字、证明顺序等禁入闪测的弱项）。支持调用 `print_lecture.py` 转成题答分离的 A4 PDF。
+- **怎么用**：
+  > `/study-mode` 从我当前主攻池里挑适合破冰的几何弱项，出一份明天用的 5 分钟（3 道 90 秒）首步闪测单。
+
+---
+
+### 3. 记忆巩固与独立审稿
+
+#### `memory-cards` — 原子记忆卡生成与多格式转换
+- **功能**：坚持“先学懂再背卡、一卡一考点、题面脱离上下文也能看懂、公式必带适用条件”，写完自动跑 `check_cards.py` 检查未闭合 `:::`、未配对 `$`、过长答案或“见上图”这类废话，支持导出为 **Anki TSV**、**CSV**、**Markdown** 或 **溪语记忆卡（`xiyu`）**。
+- **怎么用**：
+  > `/study-mode` 把今天学的电磁感应方向判别条件做成记忆卡，检查后导出成 Anki TSV。
+
+#### `review-material` — 机检 + 真实渲染截图 + 独立只读审稿
+- **功能**：不让 AI 自己写完自己夸。先跑通 `build_lecture.py --check`、`check_svg.py`、`check_cards.py`，再截取桌面浅/深色（`1280px`）与手机端（`390px`）真实渲染画面（PDF 则逐页转图核对），最后派独立只读代理 `agents/study-reviewer.md` 检查可读性、学科准确度、有无泄底和图文是否一致，给出 `SHIP / REVISE / REWRITE`。
+- **怎么用**：制作讲义和练习卷的剧本会自动调用；也可以单独跑：
+  > `/study-mode` 按 `review-material` 对 `maths/lessons/tangent-radius.html` 做完整截图和独立审稿。
+
+---
+
+### 4. 收尾销号与系统进化
+
+#### `study-finish` — 0–5 级实证销号与离线看板刷新
+- **功能**：每次学完收尾时，严格按无提示实测结果更新 `weakness-ledger.md` 的 `0–5` 等级（听完课当天做对封顶 `2/5`；隔天闪测做对记 `3/5`；跨 2 个不同日期无提示过 ≥2 次且至少 1 次是完整题才升 `4/5` 并移进已销号表；14 天后回抽稳对升 `5/5`）。接着自动跑 `check_vault.py` 体检、用 `build_board.py` 刷新离线 `board.html` 看板，给出清楚的四段式收尾回执。
+- **怎么用**：
+  > `/study-mode` 今天学完了：数学 #2 完整变式题我独立全做对了，物理 #5 还差边界条件没答上来。帮我收尾记账并刷新看板。
+
+#### `study-correct` — 信任金字塔自纠与台账定期清理
+- **功能**：参考 `@poteto` 的 `/correct` 和 `brainmaxxing` 的 `/ruminate` + `/meditate`。每次发现 AI 又犯老毛病（比如排期踩休息日、卡片格式写错），按“数据结构 → Python 检查脚本 → 回归单测 → 网页模板 → 最后才是文字规则”的顺序把漏洞堵死；每周/每月定期扫描 `log.md` 里卡在 `1/5` 超过两周的隐性盲区、归档旧销号项、清理过期快照。
+- **怎么用**：
+  > `/study-mode` 做一次每周维护：归档已销号条目、清理过期快照，再查查最近两周日志里有没有反复卡住的地方。
+
+---
+
+## 8 套自动剧本（Playbooks）与 9 个本地工具（Tools）
+
+输入 `/study-mode` 后，总入口会自动匹配下面 8 套剧本之一，并调用 `tools/` 里的零依赖 Python 脚本把关：
+
+| 你的场景 | 自动匹配的剧本 (`skills/study-mode/playbooks/`) | 串联的核心技能与检查脚本 |
+|---|---|---|
+| 开新章节或新模块 | `new-topic.md` | `micro-probe` → `memory-cards` → `micro-lesson` → `build_lecture.py` |
+| 批改作业、试卷照片或错题 | `diagnose-work.md` | `diagnose-work` → `memory-cards` → `micro-lesson` → `study-finish` |
+| 某道题卡住或概念混淆 | `explain-concept.md` | `micro-lesson` → `review-material`（`check_svg.py` + 独立审稿） |
+| 出 90 秒闪测或周日批量口袋纸 | `flash-and-pocket.md` | `drill-and-verify` → `review-material` → `print_lecture.py` |
+| 对 `3/5` 临门项做 `4/5` 终审 | `mastery-graduation.md` | `drill-and-verify` → `diagnose-work` → `study-finish` |
+| 结束当天学习、更新台账与看板 | `finish-session.md` | `study-finish` → `check_vault.py` → `build_board.py` |
+| 每周复盘、归档与加固脚本规则 | `weekly-hygiene.md` | `study-finish` → `study-correct` → `npm test` |
+| 为新学科编写图元与适配包 | `author-subject-pack.md` | `micro-lesson`（`figlib.py`）→ `memory-cards` → `review-material` |
+
+脚本命令速查与常见问题见 **[第 3 章：信任金字塔与本地检查脚本速查](docs/guide/03-trust-pyramid.zh-CN.md)**。
+
+---
+
+## 语言支持、隐私边界与自检
+
+- **中英双语支持**：日常对话、互动 HTML 讲义（`lang="zh-CN"` / `lang="en"` 自动切换按钮语言）、记忆卡（Anki TSV / CSV / Markdown / 溪语 `::` 与 `:::`）及表格内的文字记录都支持中文与英文。当前 `v0.2.1` 中，新建学习库的台账文件名与二级表头（如 `weakness-ledger.md`、`## Active Focus Pool`）固定为英文以便脚本解析，可配置的中文表头映射计划在 `v0.3.x` 支持。
+- **个人数据隔离**：请把自己的试卷照片、分数和日常记录放在 `study-stack` 之外的私有学习文件夹或私有仓库中，不要提交到公开仓库。
+- **本地运行全套测试**：执行 `npm test`（含 36 项 Python 单元测试、样板库校验与 138 个多端打包文件链接检查）。
+- **致谢与开源协议**：技能路由与脚本校验架构深受 Lauren Tan（[`@poteto`](https://github.com/poteto)）的 `pstack` 与 `brainmaxxing` 启发。采用 [MIT](LICENSE) 协议开源。

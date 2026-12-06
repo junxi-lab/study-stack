@@ -1,56 +1,129 @@
-# 01 — 5 分钟快速上手
+# 第 1 章：5 分钟安装与私有学习库结构
 
-StudyStack 采用**双仓隔离**：公开仓放通用技能与工具，你的个人学习库放在独立私有文件夹或私有 Git 仓里。这样既能随时升级技能，又绝对不会把个人错题、成绩或日志传到公网。
+StudyStack 的工具仓库与个人学习文件夹需要分开放置，建议在工作目录下并排建立两个文件夹：
 
-## 第一步：选模式并初始化私有学习库
+```text
+工作目录/
+├── study-stack/          # 公开工具仓（技能、网页模板和 Python 脚本，可随时 git pull 更新）
+└── my-study-vault/       # 私有学习文件夹（个人配置、弱项表、讲义和作业照片）
+```
 
-- **`self`（独立自学者模式）**：适合大学生、职场人、备考党——自己跑探针、自己先写后核对、自己维护弱项表。
-- **`companion`（K-12 亲子伴学 / 导师模式）**：适合家长或老师——自动区分给大人看的诊断分析和给孩子看的零剧透讲义，并对拍照作业强制执行高清裁图核验。
+分开放置既能避免把个人成绩或作业照片误提交到公开仓库，更新 `study-stack` 时也不会改动个人学习记录。
 
-一条命令建出干净、过机检的学习库：
+---
+
+## 第 1 步：下载并生成各端适配包
+
+确认本机已安装 `python3`（3.10+）和 `node`（18+），在终端执行：
 
 ```bash
-# 自学示例（周日休息 = 6）
+git clone https://github.com/junxi-lab/study-stack.git
+cd study-stack
+npm run build:harnesses
+```
+
+终端输出 `OK  generated StudyStack ...` 后，`dist/` 下的三个自包含适配目录即构建完成。
+
+---
+
+## 第 2 步：创建私有学习文件夹
+
+初始化前先选择模式：
+- **`--mode self`（自学）**：像我平时自己学功课，或者大学生、工程师备考进修，选这个模式；AI 直接与学习者本人对话和出题。
+- **`--mode companion`（伴学 / 辅导）**：如果有家长帮忙拍卷子、打印练习单，或者老师辅导学生，选这个模式；AI 会把给大人看的错因台账与给学生做的无剧透讲义/练习卷分开，批改作业照片时核对原图细节并独立加总红笔分数。
+
+在 `study-stack` 目录下执行建库命令（也可以进去后让 `setup-study` 技能引导创建）：
+
+```bash
+# 例 1：自学微积分和 Python，每周日休息（6 = 周日）
 python3 tools/init_vault.py \
   --root ../my-study-vault \
   --mode self \
-  --subjects "calculus:Calculus,python-systems:Python Systems" \
+  --subjects "calculus:微积分,python-systems:Python系统" \
   --rest-weekdays 6
 
-# 亲子伴学示例（周五休息 = 4）
+# 例 2：家长伴学数学和物理，每周五晚上休息（4 = 周五）
 python3 tools/init_vault.py \
   --root ../family-study-vault \
   --mode companion \
-  --subjects "maths:Mathematics,physics:Physics" \
+  --subjects "maths:数学,physics:物理" \
   --rest-weekdays 4
 ```
 
-*（星期编码：`0`=周一，`1`=周二，`2`=周三，`3`=周四，`4`=周五，`5`=周六，`6`=周日。）*
+*（星期编码：`0`=周一，`1`=周二，`2`=周三，`3`=周四，`4`=周五，`5`=周六，`6`=周日。多个休息日用逗号分隔，例如 `--rest-weekdays "5,6"`。）*
 
-立刻跑一遍体检脚本，看到全 `OK` 即建库成功：
+生成的私有学习文件夹结构如下：
+
+```text
+my-study-vault/
+├── study.config.json       # 学习配置（模式、每日时长、最晚收工时间、休息日、科目列表、主攻池上限）
+├── weakness-ledger.md      # 全科弱项总表（当前主攻池 + 各科活跃弱项 + 已销号或已并号表）
+├── weakness-archive.md     # 历史归档表（弱项总表接近字数上限时，将旧的已销号项移入此处）
+├── calculus/
+│   ├── profile.md          # 单科画像（目标、近期学情快照、当前待办）
+│   ├── ledger.md           # 单科工作台账（本章探底记录、待排复测队列）
+│   ├── log.md              # 单科原始日志（只追加不改写，按日期记录每次作答与批改证据）
+│   └── lessons/            # 存放生成的单文件离线互动讲义 (.html)
+└── python-systems/
+    ├── profile.md
+    ├── ledger.md
+    ├── log.md
+    └── lessons/
+```
+
+运行校验脚本确认新建目录合规（输出 `OK` 即可）：
 
 ```bash
 python3 tools/check_vault.py --root ../my-study-vault
 ```
 
-## 第二步：接入你正在用的 AI Agent
+---
 
-运行多端构建脚本：
+## 第 3 步：加载到 AI 工具
+
+按你使用的工具选择对应加载方式：
+
+### 方式 A：Claude Code
+进入私有学习文件夹，启动时通过 `--plugin-dir` 指定 `dist/claude-code`：
 
 ```bash
-npm run build:harnesses
+cd ../my-study-vault
+claude --plugin-dir ../study-stack/dist/claude-code
 ```
 
-按你的工具选用 `dist/` 下的对应**完整自包含**目录（均打包 `skills/`、`agents/`、`tools/`、`templates/`）：
-- **Claude Code**：安装 `dist/claude-code/` 插件（`.claude-plugin/plugin.json`），输入 `/study-stack:study-mode` 启动。
-- **Cursor**：加载 `dist/cursor/` 插件（`.cursor-plugin/plugin.json`），输入 `/study-mode` 启动。
-- **Codex / Antigravity / OpenCode**：加载 `dist/universal/`（也可通过 `npx skills add junxi-lab/study-stack` 仅装技能，并配合本地克隆运行 `tools/`）。
+Claude Code 会自动为插件加上命名空间，在聊天框输入 **`/study-stack:study-mode`** 调用。
 
-## 第三步：开始你的第一轮闭环
+### 方式 B：Cursor
+将 `study-stack/dist/cursor` 作为本地插件加载（内含 `.cursor-plugin/plugin.json`、技能、脚本和模板），在 `my-study-vault` 工作区打开聊天框，输入 **`/study-mode`** 调用。
 
-在你的学习库目录下，直接像正常说话一样下指令：
-1. **开新章**：“启动 `/study-mode`：准备学微积分的中值定理，先出 3 分钟微探针，看看我哪些已经会了。”
-2. **卡壳了**：“用 `/study-mode`：我老把外接圆半径和内切圆半径搞混，给我做一页带先猜门禁和边界滑块的单点微课。”
-3. **学完收尾**：“用 `/study-mode` 收尾：按我今天的真实作答更新 `weakness-ledger.md` 并跑通 `check_vault.py`。”
+### 方式 C：Codex / Antigravity / OpenCode
+将 `dist/universal/skills/` 软链接到学习文件夹下的 `.agents/skills/`（或你的全局技能目录）：
 
-下一章：[02 — 反假懂四引擎与 0–5 级实证量表](02-anti-fluency-loop.zh-CN.md)
+```bash
+mkdir -p ../my-study-vault/.agents
+ln -s "$(pwd)/dist/universal/skills" ../my-study-vault/.agents/skills
+```
+
+用 Codex 或 Antigravity 打开 `my-study-vault`，聊天开头输入 **`/study-mode`** 即可。
+
+日常只有总入口 `study-mode` 会出现在斜杠菜单中；其余 9 个子技能与 12 条原则仅在命中对应任务分支时按需读取，减少上下文占用。需要运行检查脚本时，AI 会从 `dist/<对应端>/tools/` 或本地 `study-stack/tools/` 调用。
+
+---
+
+## 第 4 步：跑通第一次真实对话
+
+在 `my-study-vault` 目录中发任意一条任务试试：
+
+1. **开新课探底（触发 `new-topic` 剧本 → `micro-probe`）**
+   > `/study-mode` 我今天准备开始学拉格朗日中值定理，先出 3 分钟探底题，看看哪些基础不用重讲。
+2. **卡点精讲（触发 `explain-concept` 剧本 → `micro-lesson` + `review-material`）**
+   > `/study-mode` 我分不清直角三角形的外接圆半径和内切圆半径，做一页带第 0 步预测和角度滑块的互动讲义。
+3. **收尾记账（触发 `finish-session` 剧本 → `study-finish`）**
+   > `/study-mode` 按我今天无提示独立做对的结果更新 `weakness-ledger.md`，运行检查脚本并生成 `board.html` 看板。
+
+发出消息后，AI 会按以下顺序执行：
+1. 将匹配剧本的编号步骤逐字抄入任务清单；若某一步不适用，必须标明 `skip: 原因`，不能悄无声息漏掉步骤。
+2. 生成 `.html` 互动讲义或 `.md` 记忆卡，调用 `build_lecture.py`、`check_svg.py`、`check_cards.py` 检查并做独立审稿。
+3. 收尾时更新弱项表，运行 `check_vault.py` 和 `build_board.py`，最后分别列出：等级变动、已交付材料、待隔天验证项和下次头号任务。
+
+下一章：[第 2 章：从一晚真实学习看 Skills 如何配合](02-anti-fluency-loop.zh-CN.md)

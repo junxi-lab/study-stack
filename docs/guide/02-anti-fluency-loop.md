@@ -1,36 +1,81 @@
-# 02 — The Anti-Fluency Loop & 0–5 Mastery Rubric
+# Chapter 2 — How Skills Work Together in a Real Study Week (`0–5` Rubric & 12 Principles)
 
-Cognitive science puts an honest ceiling on learning speed: no prompt makes you absorb a complex skill in 10 seconds (Koedinger et al., 2023). What *does* yield a 2×–3× efficiency gain is cutting wasted time on basics you already know, fixing the *first* break instead of re-reading whole chapters, and refusing to mistake smooth reading for durable mastery.
+Across 27 datasets and 1.3 million learning observations, Koedinger et al. (2023, *PNAS*) showed that learners need roughly 7 unhinted practice opportunities per micro-skill—flashier explanations cannot skip retrieval practice. Real 2×–3× study efficiency gains (Kestin et al., 2025, *Nature Scientific Reports*) come from three habits: **skipping basics you already know, fixing the first invalid step in your work, and requiring delayed unhinted passes before crossing a skill off.**
 
-## The Four Engines
+Here is how StudyStack's skills connect across the four moments of a typical study week.
 
-1. **Engine 1 — 3-Minute Visual Micro-Probe (`micro-probe`)**
-   Before lecturing an unfamiliar topic, test 3–5 atomic building blocks (<=45 seconds each, first move only + one boundary counterexample). Anything you pass with valid rationale skips the conceptual lecture—saving hours every month.
-2. **Engine 2 — First-Break 3-Way Triage (`diagnose-work`)**
-   When reviewing completed work, trace the causal chain to the **first invalid step**:
-   - Missing fact/definition/command word → **flashcard immediately**.
-   - Isolated slip on an already-proven skill → **log only, no weakness ID**.
-   - Systemic conceptual or route break → **merge into parent ID or open 1 coarse ID**.
-   Keep the **Active Focus Pool** strictly capped (default: `<=5` total, `<=2` per subject).
-3. **Engine 3 — Interactive Single-Point Micro-Lesson (`micro-lesson`)**
-   Instead of leading Socratic chains that give away the route, deliver one crisp 5–10 minute standalone HTML page:
-   - **Step-0 Predict-Before-Reveal Gate** on a clean diagram.
-   - **Visual Strip** exposing the invariant before equations.
-   - **Boundary-Breaking Slider Lab** so you literally drag the premise until the rule breaks.
-   - **Faded Half-Step** + **1–2 unhinted fresh transfer items** with blank dot-grid pads.
-4. **Engine 4 — Dual-Track Graduation (`study-finish`)**
-   Short 90-second first-break drills are fantastic for breaking the ice (`1/5 -> 3/5`), but **never** enough to graduate alone.
+---
 
-## The Frictionless 0–5 Rubric
+## 1. Before a New Chapter Starts — 3-Minute Visual Probe (`micro-probe`)
 
-| Level | Meaning | Can It Graduate? |
-|---|---|---|
-| `unlocated` | Blank or process-less miss; break point unknown | No |
-| `0/5` | Core concept/symbol not recognized | No |
-| `1/5` | Unhinted first attempt fails, or fixed only verbatim | No |
-| `2/5` | Right with guidance, hints, or same-day after a lesson | No |
-| `3/5` | **1 unhinted independent pass** (fresh variant, 90s flash drill, or FIRe) | Almost — needs 1 full controlled pass |
-| `4/5` | **Graduated**: >=2 unhinted passes on distinct days (>=2 days post-lesson, >=1 full task or verified FIRe transfer) | **Yes — moves to Closed table** |
-| `5/5` | Retained cleanly on delayed spiral check >=14 days after `4/5` | **Yes — durable mastery** |
+Instead of waiting for a bad quiz score or running a slow 30-minute placement test:
 
-Next: [03 — The Trust Pyramid](03-trust-pyramid.md)
+1. `micro-probe` splits the upcoming topic into 3–5 foundational building blocks (clearing unfamiliar second-language vocabulary via `memory-cards` first so language gaps are never misread as math/science gaps).
+2. Each item shows a clean figure and takes under 45 seconds without end-of-problem arithmetic, asking two things:
+   - What is your first move or core equation?
+   - Change one condition so this rule stops holding—what breaks?
+3. **Routing**: Blocks answered cleanly with valid reasoning are logged in `<subject>/ledger.md` and skip the introductory lecture; missed or guessed blocks open an item in `weakness-ledger.md` and queue a focused lesson.
+
+---
+
+## 2. When Homework or Quiz Photos Come Back — First-Break Triage (`diagnose-work`)
+
+On handwritten homework or quiz photos, `diagnose-work` inspects original high-resolution crops, transcribes visible writing verbatim, and tallies visible red-ink deductions independently (never fudging numbers to match header totals, and marking unclear ink as `UNREADABLE`). It then walks down the reasoning chain to the **first invalid step** (marking downstream ripple steps as `blocked / untested`):
+
+1. **Missing fact or condition** (formula premise, lab phrasing, command word) → `memory-cards` creates flashcards immediately;
+2. **Isolated slip** (a proven skill with a one-off copy error on the final line) → logged in `log.md` only, no weakness ID;
+3. **Concept or method gap** → merged into an existing parent item in `weakness-ledger.md` or opened as one coarse-grained item.
+
+The **Active Focus Pool** at the top of `weakness-ledger.md` holds at most **5 items total (2 per subject)** (`unlocated` and `0/5–2/5` only), keeping evening effort locked onto the single highest-urgency bottleneck. Meanwhile, unhinted correct multi-step problems are scanned for implicit review credit (FIRe) when the step is written explicitly, hits the boundary case, and occurs on a separate date.
+
+---
+
+## 3. When Stuck on a Concept — Single-Page Interactive Lesson (`micro-lesson` + `review-material`)
+
+I learned the hard way why Socratic hint chains backfire: twenty mini-questions quietly pick the auxiliary line for me. Instead, `micro-lesson` builds one 5–10 minute standalone offline HTML file (`lecture-v4`):
+
+1. **Step-0 Predict Gate (`.predict-gate`)**: Clean diagram + 2–3 intuition choices that address misconceptions before unlocking Step 1;
+2. **Visual Strip (`.visual-strip`)**: Aligned proportional color bars exposing the structural relationship before algebra;
+3. **Boundary-Breaking Lab (`.boundary-lab`)**: Live slider/toggle flipping between `Valid ✓` and `Breaks ✗` (paired with static `.lab-print-pair` figures for paper printing);
+4. **Faded Step (`.faded-card`) + 1–2 Fresh Transfer Items (`.q-card`)**: Blank dot-grid pads and folded `<details>` solutions.
+
+Before handoff, `review-material` runs the deterministic linters, captures desktop light/dark and mobile screenshots, and dispatches the read-only `agents/study-reviewer.md` subagent.
+
+---
+
+## 4. Breaking the Ice & Graduating (`drill-and-verify` + `study-finish`)
+
+Every weakness item is scored strictly from unhinted attempts:
+
+| Score | Evidence Standard | Real-World Example | Status |
+|---|---|---|---|
+| `unlocated` | Blank response, process-less choice, or unreadable ink | Missed multiple-choice item with blank scratch space | Locate break first |
+| `0/5` | Core concept, symbol, or object not recognized | Cannot identify which segment is inradius $r$ | Active focus |
+| `1/5` | Unhinted first attempt fails, or fixed only by copying example | Corrected homework from key, stalled on a fresh variant | Active focus |
+| `2/5` | Solved with hints, or solved **the same day** right after a lesson | Got transfer item #1 right five minutes after reading the lesson | Needs delayed check |
+| `3/5` | **1 unhinted pass on a later day** (90s flash drill or full task) | Two days later, drew auxiliary radii and core equation in 90s unhinted | Leaves focus pool; 1 full check left |
+| `4/5` | **>=2 unhinted passes across distinct days** (2nd >=2 days post-lesson), with **>=1 full task or verified FIRe transfer** | Passed Tuesday's 90s drill (`3/5`), solved Thursday's full problem cleanly → moves to `Closed or Merged` | **Graduated** |
+| `5/5` | Clean unhinted pass **>=14 days after reaching `4/5`**, including boundary cases | Solved a twisted exam variant three weeks later on the first try | **Durable mastery** |
+
+> **Dual-track guardrail**: 90-second first-step flash drills and 15-minute screen-free pocket sheets (`drill-and-verify`) cap strictly at `3/5`—**two 90-second drills never equal `4/5`**. Multi-step algebra, significant figures, enumeration tables, proof ordering, and free-writing grammar are banned from flash drills and always require complete written tasks.
+
+---
+
+## Appendix: The 12 Pedagogical Principles (`skills/principles/`)
+
+Closing receipts cite these principle IDs so key tutoring choices remain auditable:
+
+1. `principle-evidence-over-exposure` — Watching, nodding, or copying corrections is not mastery; only delayed unhinted transfer counts.
+2. `principle-diagnose-first-break` — Locate the first invalid step on the causal chain; separate downstream blocked steps and isolated slips.
+3. `principle-no-spoiler-before-attempt` — Predict before revealing in lessons; keep practice inputs blank or dot-grid with zero hints.
+4. `principle-visual-before-algebra` — Expose structural or proportional relationships visually before formal algebra.
+5. `principle-anti-socratic-spoonfeeding` — Deliver one clear single-point lesson on trigger cues instead of leading mini-question chains.
+6. `principle-wip-cap` — Enforce Active Focus Pool caps (`<=5` total, `<=2` per subject); attack one bottleneck at a time.
+7. `principle-dual-track-graduation` — 90s drills ice-break to `3/5`; `4/5` requires at least one full unhinted task or verified FIRe transfer.
+8. `principle-probe-before-lecture` — Run a 3-minute route-selection probe before lecturing unfamiliar chapters.
+9. `principle-human-rhythm-first` — Respect sleep cutoffs, rest days, and daily budgets; unfinished work rolls forward without debt stacking.
+10. `principle-verify-raw-evidence` — Inspect original high-res photo crops and tally visible marks independently without guessing.
+11. `principle-independent-review` — Separate authoring from read-only review and verify real rendered screenshots before delivery.
+12. `principle-encode-in-validators` — Encode recurring AI mistakes into schema, templates, and Python linters before adding prose rules.
+
+Next: [Chapter 3 — The Trust Pyramid & Local Script Reference](03-trust-pyramid.md)

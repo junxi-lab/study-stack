@@ -1,28 +1,61 @@
-# 03 — The Trust Pyramid: Why Validators Beat Giant Prompts
+# Chapter 3 — The Trust Pyramid & Local Script Reference
 
-Borrowing directly from Lauren Tan's (`@poteto`) engineering principle (*"Encode lessons in structure"*), StudyStack treats repeated AI tutoring mistakes as **system bugs**, not reasons to paste ten more warning paragraphs into `AGENTS.md`.
+While running my multi-subject study setup, my prompt rules eventually grew past 100 KB—yet in long sessions, the model still occasionally scheduled target dates on my Friday rest night, left `placeholder` hints inside practice inputs, or forgot to move `4/5` graduated items out of active tables.
 
-## Four Layers (Strongest at the Bottom)
+Borrowing Lauren Tan's ([`@poteto`](https://github.com/poteto)) **Trust Pyramid** from `pstack` (*"encode lessons in structure, not longer prose"*), StudyStack pushes hard invariants down into zero-dependency Python validators. Whenever an edit breaks a rule, the script exits with a non-zero status naming the file, line, and fix before session wrap-up can complete.
 
-1. **Schema & Single Source of Truth (`study.config.json`, `weakness-ledger.md`)**
-   - Limits, subjects, and rest days live in one JSON config—never duplicated across 8 markdown files.
-   - Raw history stays in append-only `<subject>/log.md`; active bottlenecks stay capped in `weakness-ledger.md`.
-2. **Deterministic Linters Whose Errors Name the Fix (`tools/check_vault.py`, `tools/build_lecture.py`)**
-   - AI scheduled a due date on your configured rest day? `check_vault.py` exits `1` and prints the exact line and fix.
-   - AI left a `4/5` graduated skill sitting in an active table, or exceeded your WIP cap? Blocked immediately.
-   - AI accidentally put a `placeholder="Hint: use Pythagoras"` inside a practice input, or dropped a `.predict-gate` into an independent quiz? `build_lecture.py` refuses to assemble the HTML.
-3. **Automated Tests (`tests/`)**
-   - Every time you catch a real recurring tutoring bug, write a failing unit test first, add the validator check, and prove it catches the mistake.
-4. **Prose Rules (`skills/` — Written Last)**
-   - Keep natural-language instructions short, sharp, and behind a single hub router (`/study-mode`) so leaf skills never bloat your context window.
+---
 
-## Context Hygiene Tip
+## 1. `tools/` Reference (All 9 Scripts)
 
-Always inspect large logs or ledgers through `tools/read_vault.py`:
+Every script uses only the Python standard library. During `/study-mode` sessions, the AI runs them automatically; you can also invoke them directly to initialize a vault, export flashcards, or print an A4 lesson PDF:
+
+| Script | When It Runs | Purpose & Command |
+|---|---|---|
+| `init_vault.py` | Manually once at setup | Scaffolds a private study vault (`study.config.json`, `weakness-ledger.md`, and per-subject `profile.md`, `ledger.md`, `log.md`, `lessons/`) without overwriting existing files. |
+| `check_vault.py` | Automatically after ledger edits | Validates focus-pool caps (`<=5` total, `<=2` per subject), blocks target dates on rest days, flags `4/5` items left in active tables, and warns on `profile.md` snapshots older than 14 days.<br>`python3 tools/check_vault.py --root ../my-study-vault` |
+| `build_board.py` | Automatically at wrap-up | Reads `study.config.json`, `weakness-ledger.md`, and `<subject>/log.md` to build an offline progress dashboard (`board.html`).<br>`python3 tools/build_board.py --root ../my-study-vault` |
+| `read_vault.py` | Automatically during lookups | Extracts a single weakness ID (`--item 2`), Markdown section (`--section`), or stripped HTML text (`--text`) so long histories never flood context. |
+| `build_lecture.py` | Automatically when building HTML lessons | Assembles `.src.html` into a standalone offline `.html` file and blocks `placeholder` hints, prediction buttons inside quizzes, or missing `.lab-print-pair` figures.<br>`python3 tools/build_lecture.py --check lesson.html` |
+| `print_lecture.py` | On demand for paper handouts | Uses local Chrome/Chromium to expand an interactive HTML lesson into a clean A4 PDF and moves all `<details class="ans">` solutions to a separate Answer Key page.<br>`python3 tools/print_lecture.py lesson.html` |
+| `figlib.py` & `_svg_geom.py` | Called when drawing geometry | Builds coordinate-exact SVGs with step visibility attributes (`data-steps`) and automatic label collision avoidance. |
+| `check_svg.py` | Automatically on SVG pages | Audits each step state for overlapping labels, line collisions, `viewBox` clipping, and disallowed SVG `transform` attributes.<br>`python3 tools/check_svg.py lesson.html` |
+| `check_cards.py` | Automatically after card creation / Manually for export | Validates Markdown flashcards for missing backs, unbalanced `$` math delimiters, and context-dependent prompts ("as shown above"), and exports to other formats. |
+
+---
+
+## 2. Flashcard Validation & Export (Anki / CSV / Markdown / Xiyu)
 
 ```bash
-python3 tools/read_vault.py examples/self-learner-vault/weakness-ledger.md --item 2
-python3 tools/read_vault.py examples/demo-lecture-right-triangle-circles.html --text
+# 1. Validate flashcards (auto-detects standard and Xiyu syntax)
+python3 tools/check_cards.py check ../my-study-vault/calculus/cards.md
+
+# 2. Validate with strict Xiyu Memory Card rules
+python3 tools/check_cards.py check --dialect xiyu ../my-study-vault/maths/cards.md
+
+# 3. Export to Anki TSV (or --format csv / markdown / xiyu)
+python3 tools/check_cards.py export ../my-study-vault/calculus/cards.md \
+  --format anki-tsv -o ../my-study-vault/calculus/cards.tsv
 ```
 
-This pulls only the exact rows or clean text needed—keeping your agent fast, sharp, and cheap to run.
+Under `--dialect xiyu`, `check_cards.py` enforces Xiyu formatting rules:
+- Single-line cards require a list marker (`- Front :: Back`);
+- Multi-line `:::` cards split front and back on the first blank line without a standalone `::` line;
+- Bare `#tag` lines without spaces are rejected, and headings touching `:::` require a blank line in between.
+
+---
+
+## 3. Practical FAQ
+
+### Q1: Can study notes, lessons, and flashcards be written in Chinese?
+Yes. Prompts, interactive HTML lessons (`lang="zh-CN"` switches UI buttons to Chinese), flashcards, and all descriptions or logs inside Markdown tables work natively in Chinese.
+
+In `v0.2.1`, `init_vault.py` uses fixed English filenames and section headings (`weakness-ledger.md`, `## Active Focus Pool`, `profile.md`) so `check_vault.py` and `build_board.py` parse tables deterministically. Keep those generated filenames and headings intact and write table cell contents in Chinese or any language. Configurable localized filenames and headings are planned for `v0.3.x`.
+
+### Q2: How do I permanently stop a recurring AI mistake?
+Run the `study-correct` loop:
+> `/study-mode` Run weekly maintenance (`weekly-hygiene`): the AI keeps doing [issue]. Use `study-correct` to add a failing unit test first and enforce it in the Python validator script.
+
+---
+
+Back to: [Human Guide Index](README.md) · [Main README](../../README.md)
