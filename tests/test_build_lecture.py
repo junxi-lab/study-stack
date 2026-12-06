@@ -40,6 +40,30 @@ class BuildLectureTests(unittest.TestCase):
         errors = build_lecture.lint_html(bad)
         self.assertEqual(len(errors), 2)
 
+    def test_rejects_unresolved_lesson_meta_placeholders(self):
+        bad = (
+            '<head><meta name="lesson-date" content="YYYY-MM-DD">'
+            '<meta name="source-problem" content="[Exact Source Problem]"></head>'
+        )
+        errors = build_lecture.lint_html(bad)
+        self.assertEqual(len(errors), 2, errors)
+
+    def test_rejects_stale_lesson_when_source_date_is_newer(self):
+        old_lesson = (
+            '<head><meta name="lesson-date" content="2026-11-22">'
+            '<meta name="source-problem" content="Skier v-t graph at t=8s"></head>'
+        )
+        errors = build_lecture.lint_html(old_lesson, expected_source_date="2026-12-06")
+        self.assertTrue(any("STALE_LESSON_LINK" in e for e in errors), errors)
+
+    def test_accepts_fresh_lesson_matching_source_date(self):
+        fresh = (
+            '<head><meta name="lesson-date" content="2026-12-06">'
+            '<meta name="source-problem" content="Cart v-t graph at t=2.0s and t=10.0s"></head>'
+        )
+        errors = build_lecture.lint_html(fresh, expected_source_date="2026-12-06")
+        self.assertEqual(errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,9 +5,9 @@ Use when a learner says "I don't know how to start" or misses a previously expla
 Copy these steps verbatim into your active task list:
 
 1. Review the inline Pedagogical Principles Index in `study-mode/SKILL.md` (especially `anti-socratic-spoonfeeding`, `visual-before-algebra`, `no-spoiler-before-attempt`, `independent-review`).
-2. Read `study.config.json` and check whether an existing verified lesson or weakness item already covers this exact bottleneck (`tools/read_vault.py`).
+2. Read `study.config.json` and inspect the relevant weakness item and any prior lessons (`tools/read_vault.py`) so you know what was already taught and what still failed.
 3. If the learner's attempt is completely blank and the break point is genuinely unknown, ask at most 1–2 neutral, non-leading diagnostic questions on a clean figure/prompt to locate the break; otherwise move immediately to step 4.
-4. Execute `skills/micro-lesson/SKILL.md` to build one focused 5–10 minute single-point interactive HTML lesson (or reuse an existing verified section and add 1–2 fresh transfer items):
+4. Execute `skills/micro-lesson/SKILL.md` to build one focused 5–10 minute single-point interactive HTML lesson around the **selected focus problem's actual diagram/prompt and every sub-break exposed on that problem** (only reuse an existing verified section directly when there is **no new missed submission**, the old section covers **every** current sub-break, and the learner has **not** already received/seen it—treat any previously delivered lesson without an explicit unread record as already seen, and never hand back an earlier example as the primary entry for a repeat error or a new missed paper):
    - Clean Step-0 visual with **Predict-Before-Reveal Gate** (2–3 symmetric intuition options + misconception feedback).
    - **Visual Strip** or structural diagram exposing the invariant before formal algebra.
    - **Boundary-Breaking Micro-Lab** (or side-by-side `.compare` contrast) showing exactly when the rule works vs. breaks.

@@ -16,8 +16,10 @@ Pure Python standard library. Exit code 0 = clean; 1 = blocking lint errors with
 from __future__ import annotations
 
 import argparse
+from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 import sys
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -39,6 +41,7 @@ class LectureLinter(HTMLParser):
         self.boundary_labs: list[dict] = []
         self.details_stack: list[dict] = []
         self.capturing_summary = False
+        self.meta: dict[str, str] = {}
 
     def _in_practice(self) -> bool:
         for _, cls in self.stack:
@@ -50,6 +53,11 @@ class LectureLinter(HTMLParser):
         attr_map = {k.lower(): (v or "") for k, v in attrs}
         classes = set(attr_map.get("class", "").split())
         in_practice = self._in_practice()
+
+        if tag == "meta":
+            meta_name = attr_map.get("name", "").strip().lower()
+            if meta_name in {"lesson-date", "source-problem"}:
+                self.meta[meta_name] = attr_map.get("content", "").strip()
 
         if tag == "svg":
             self.in_svg += 1
@@ -131,7 +139,19 @@ class LectureLinter(HTMLParser):
                 break
 
 
-def lint_html(html_text: str) -> list[str]:
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def parse_iso_date(val: str) -> date | None:
+    if not ISO_DATE_RE.match(val):
+        return None
+    try:
+        return date.fromisoformat(val)
+    except ValueError:
+        return None
+
+
+def inspect_html(html_text: str, *, expected_source_date: str | None = None) -> tuple[list[str], dict[str, str]]:
     errors: list[str] = []
     if "%%LECTURE_CSS%%" in html_text:
         errors.append("Unresolved %%LECTURE_CSS%% token. Fix: assemble via build_lecture.py before delivery.")
@@ -141,6 +161,55 @@ def lint_html(html_text: str) -> list[str]:
     parser.feed(html_text)
     parser.close()
     errors.extend(parser.errors)
+
+    meta = parser.meta
+    lesson_date_raw = meta.get("lesson-date")
+    source_problem_raw = meta.get("source-problem")
+
+    parsed_lesson_date: date | None = None
+    if lesson_date_raw is not None:
+        parsed_lesson_date = parse_iso_date(lesson_date_raw)
+        if parsed_lesson_date is None:
+            errors.append(
+                f"Invalid <meta name='lesson-date' content={lesson_date_raw!r}>. "
+                "Fix: set an actual ISO date YYYY-MM-DD (do not leave template placeholder)."
+            )
+
+    if source_problem_raw is not None:
+        if not source_problem_raw or (source_problem_raw.startswith("[") and source_problem_raw.endswith("]")):
+            errors.append(
+                f"Unfilled <meta name='source-problem' content={source_problem_raw!r}>. "
+                "Fix: name the exact source problem/diagram anchored by this lesson."
+            )
+
+    if expected_source_date is not None:
+        parsed_expected = parse_iso_date(expected_source_date)
+        if parsed_expected is None:
+            errors.append(
+                f"Invalid --source-date {expected_source_date!r}. Fix: pass YYYY-MM-DD."
+            )
+        else:
+            if lesson_date_raw is None:
+                errors.append(
+                    "Missing <meta name='lesson-date' content='YYYY-MM-DD'> while --source-date was provided. "
+                    "Fix: add lesson-date and source-problem metadata in <head>."
+                )
+            elif parsed_lesson_date is not None and parsed_lesson_date < parsed_expected:
+                errors.append(
+                    f"STALE_LESSON_LINK: lesson-date ({lesson_date_raw}) is older than --source-date ({expected_source_date}). "
+                    "Fix: author a fresh single-point lesson anchored on the current missed problem instead of substituting an older example."
+                )
+            if not source_problem_raw:
+                errors.append(
+                    "Missing <meta name='source-problem' content='...'> while --source-date was provided. "
+                    "Fix: declare the exact current source problem/diagram anchored by this lesson."
+                )
+
+    return errors, meta
+
+
+def lint_html(html_text: str, *, expected_source_date: str | None = None) -> list[str]:
+    errors, _ = inspect_html(html_text, expected_source_date=expected_source_date)
     return errors
 
 
@@ -158,6 +227,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("source", help="Input HTML or .src.html file.")
     ap.add_argument("-o", "--out", default=None, help="Output standalone HTML path (required unless --check).")
     ap.add_argument("--check", action="store_true", help="Lint an existing HTML file without writing output.")
+    ap.add_argument("--source-date", default=None, help="Optional YYYY-MM-DD submission date; blocks lessons older than this date.")
     ap.add_argument("--css", default=str(DEFAULT_CSS), help="Override lecture.css path.")
     ap.add_argument("--js", default=str(DEFAULT_JS), help="Override lecture.js path.")
     args = ap.parse_args(argv)
@@ -169,17 +239,21 @@ def main(argv: list[str] | None = None) -> int:
 
     raw = src_path.read_text(encoding="utf-8")
     if args.check:
-        errors = lint_html(raw)
+        errors, meta = inspect_html(raw, expected_source_date=args.source_date)
         if errors:
             print(f"BAD {src_path}")
             for err in errors:
                 print(f"   - {err}")
             return 1
-        print(f"OK  {src_path} (0 lint errors)")
+        meta_note = ""
+        if meta:
+            parts = [f"{k}={v}" for k, v in meta.items()]
+            meta_note = f" | meta: {', '.join(parts)}"
+        print(f"OK  {src_path} (0 lint errors{meta_note})")
         return 0
 
     assembled = assemble_html(raw, Path(args.css), Path(args.js))
-    errors = lint_html(assembled)
+    errors, _ = inspect_html(assembled, expected_source_date=args.source_date)
     if errors:
         print(f"BAD {src_path} (build blocked by pedagogical/visual lint errors)")
         for err in errors:

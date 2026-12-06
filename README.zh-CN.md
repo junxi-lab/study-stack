@@ -1,4 +1,4 @@
-# StudyStack `v0.2.1`
+# StudyStack `v0.2.2`
 
 **帮助学生和自学者高效利用大模型学习的开源技能套件（适用于 Claude Code、Cursor、Codex、Antigravity）。**
 
@@ -185,7 +185,7 @@ python3 tools/init_vault.py \
 
 ## 语言支持、隐私边界与自检
 
-- **中英双语支持**：日常对话、互动 HTML 讲义（`lang="zh-CN"` / `lang="en"` 自动切换按钮语言）、记忆卡（Anki TSV / CSV / Markdown / 溪语 `::` 与 `:::`）及表格内的文字记录都支持中文与英文。当前 `v0.2.1` 中，新建学习库的台账文件名与二级表头（如 `weakness-ledger.md`、`## Active Focus Pool`）固定为英文以便脚本解析，可配置的中文表头映射计划在 `v0.3.x` 支持。
+- **中英双语支持**：日常对话、互动 HTML 讲义（`lang="zh-CN"` / `lang="en"` 自动切换按钮语言）、记忆卡（Anki TSV / CSV / Markdown / 溪语 `::` 与 `:::`）及表格内的文字记录都支持中文与英文。当前 `v0.2.2` 中，新建学习库的台账文件名与二级表头（如 `weakness-ledger.md`、`## Active Focus Pool`）固定为英文以便脚本解析，可配置的中文表头映射计划在 `v0.3.x` 支持。
 - **个人数据隔离**：请把自己的试卷照片、分数和日常记录放在 `study-stack` 之外的私有学习文件夹或私有仓库中，不要提交到公开仓库。
 - **本地运行全套测试**：执行 `npm test`（含 36 项 Python 单元测试、样板库校验与 138 个多端打包文件链接检查）。
 - **致谢与开源协议**：技能路由与脚本校验架构深受 Lauren Tan（[`@poteto`](https://github.com/poteto)）的 `pstack` 与 `brainmaxxing` 启发。采用 [MIT](LICENSE) 协议开源。

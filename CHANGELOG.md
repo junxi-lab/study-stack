@@ -7,6 +7,16 @@ This project follows [Semantic Versioning](https://semver.org/):
 - **`0.3.x`** — Expanded human guide chapters, GitHub Actions CI, and skill evaluation suite.
 - **`1.0.0`** — First stable release after sustained multi-subject verification.
 
+## [0.2.2] - 2026-12-06
+
+### Fixed
+- **Strict lesson-reuse boundary (prevent substituting old examples for new misses/repeat errors)**: Tightened `playbooks/diagnose-work.md`, `playbooks/explain-concept.md`, and `skills/micro-lesson/SKILL.md` so newly submitted missed problems and repeat errors must anchor on the selected focus problem's actual diagram/prompt and every sub-break exposed on that problem—never substituting an older example under the same weakness ID as the primary entry. Standalone reuse is restricted to concept prep with no new missed submission, full sub-break coverage, and verified unread status (previously delivered lessons without an explicit unread record count as seen).
+- **Independent reviewer source-problem alignment gate**: Added a blocking **Source-Problem & Sub-Break Alignment** check in `agents/study-reviewer.md` (Layer 1) and updated `skills/review-material/SKILL.md` so missed-work/repeat-error reviews cannot skip task-completeness checks by claiming lesson reuse and must supply the current source problem and sub-break list.
+- **Session receipt provenance**: Updated `skills/study-finish/SKILL.md` so closing receipts record each primary lesson's anchored source problem and covered sub-breaks (or explicit 3-condition verification for standalone reuse).
+
+### Added
+- **Deterministic stale-lesson linter (`--source-date`)**: Added `<meta name="lesson-date">` and `<meta name="source-problem">` to `templates/lecture-v4/skeleton.html` and `--source-date YYYY-MM-DD` validation (`STALE_LESSON_LINK`) with unit tests to `tools/build_lecture.py`.
+
 ## [0.2.1] - 2026-12-06
 
 ### Fixed

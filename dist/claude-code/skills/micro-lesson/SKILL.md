@@ -11,7 +11,9 @@ Fight the **fluency illusion**: one focused bottleneck per lesson, visual intuit
 ## 1. Scope & Anti-Slop Discipline
 
 - **One bottleneck only** (5–10 minutes reading + practice; fits inside the learner's daily time budget).
-- Check existing lessons first: if an already-verified lesson covers this exact break, link the learner to that specific section and attach 1–2 fresh transfer variants instead of rewriting from scratch.
+- **Strict lesson-reuse boundary (never substitute an old problem for a new miss or repeat error)**:
+  - When reviewing a **newly submitted missed problem/worksheet**, or when the learner **repeats an error after already seeing an earlier lesson**, and a lesson entry is needed (still respecting flashcard-only memorization gaps, verified slips, blank-attempt micro-probes, and syllabus-overlap exemptions), author the new micro-lesson around **the selected focus problem's actual diagram/prompt and every sub-break exposed on that problem**. Do not point the learner to an older problem's lesson under the same weakness ID as the primary entry (at most link the old page as secondary background, explicitly labeled as an earlier example).
+  - Directly reusing an existing verified lesson section (+ 1–2 fresh transfer variants) is permitted **only** for standalone concept prep (no new missed submission) when that section covers **every** exposed sub-break and the learner has **verified unread status** (any previously delivered lesson without an explicit unread record counts as already seen).
 - Write in clear, target-level exam/working language—zero unexplained jargon, zero internal ledger IDs or tags leaked into student copy.
 - Never replace this lesson with a chain of leading Socratic hints that spoon-feed the construction.
 

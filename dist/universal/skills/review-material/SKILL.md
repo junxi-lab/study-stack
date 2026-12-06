@@ -6,12 +6,12 @@ disable-model-invocation: true
 
 # Independent Material & Visual Review
 
-Never ship newly authored lessons, diagrams, flashcards, or worksheets on self-inspection alone.
+Never ship newly authored lessons, diagrams, flashcards, or worksheets on self-inspection alone—and never skip task-completeness review on a newly missed submission or repeat-error review by claiming to "reuse an existing lesson".
 
 ## 1. Run Deterministic Checks First (Zero Human/Reviewer Waste)
 
 Before calling a reviewer, make every applicable validator pass with exit code `0`:
-- Interactive HTML lesson: `python3 <study-stack>/tools/build_lecture.py --check <lesson.html>`
+- Interactive HTML lesson: `python3 <study-stack>/tools/build_lecture.py --check [--source-date YYYY-MM-DD] <lesson.html>` (pass `--source-date` for missed-work lessons to block stale lesson reuse)
 - Inline or standalone SVGs: `python3 <study-stack>/tools/check_svg.py <lesson.html>`
 - Flashcards: `python3 <study-stack>/tools/check_cards.py check <cards.md>`
 - Vault records: `python3 <study-stack>/tools/check_vault.py --root <vault-root>`
@@ -25,8 +25,9 @@ Before calling a reviewer, make every applicable validator pass with exit code `
 
 Invoke a separate read-only subagent using `agents/study-reviewer.md` and pass:
 1. Original request + learner profile summary from `study.config.json`.
-2. Exact artifact paths and rendered screenshot paths (or raw image crops for grading review).
-3. Expected deliverable checklist so the reviewer scores **Artifact Verdict** (`SHIP` / `REVISE` / `REWRITE`) and **Task Completeness** (`COMPLETE` / `INCOMPLETE`) separately.
+2. **Source problem & sub-break list** (for missed-work or repeat-error lessons: the exact current problem/diagram crop and every sub-break exposed on the selected focus problem).
+3. Exact artifact paths and rendered screenshot paths (or raw image crops for grading review).
+4. Expected deliverable checklist so the reviewer scores **Artifact Verdict** (`SHIP` / `REVISE` / `REWRITE`) and **Task Completeness** (`COMPLETE` / `INCOMPLETE`) separately.
 
 ## 4. Handle Findings Honestly
 

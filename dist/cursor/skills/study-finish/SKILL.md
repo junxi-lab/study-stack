@@ -48,6 +48,6 @@ Resolve every violation until exit code is `0`. Never claim completion while `ch
 
 Report four items separately without conflating them:
 1. **Verified Mastery Changes** (ID, old -> new level, exact evidence).
-2. **Delivered Materials** (paths and review status).
+2. **Delivered Materials** (paths, review status, and for every primary lesson: **exact source problem/diagram anchored + sub-breaks covered**; if an existing section was reused under the standalone concept-prep exception, explicitly state the 3-condition check: `no new missed submission / full sub-break coverage / verified unread`).
 3. **Pending / Unverified Items** (what still awaits learner attempts or delayed transfer).
 4. **Next Session's #1 Action** + governing pedagogical principles cited.

@@ -1,4 +1,4 @@
-# StudyStack `v0.2.1`
+# StudyStack `v0.2.2`
 
 **Open-source agent skills to help students and self-learners study effectively with LLMs (for Claude Code, Cursor, Codex, and Antigravity).**
 
@@ -185,7 +185,7 @@ See **[Chapter 3 — The Trust Pyramid & Local Script Reference](docs/guide/03-t
 
 ## Language Support, Privacy & Testing
 
-- **Bilingual study content**: Chat prompts, interactive HTML lessons (`lang="en"` or `lang="zh-CN"`), flashcards (Anki TSV, CSV, Markdown, and Chinese Xiyu `::` / `:::`), and all notes inside tables work in both English and Chinese. In `v0.2.1`, initialized vaults keep fixed English filenames and Markdown section headings (`weakness-ledger.md`, `## Active Focus Pool`) for deterministic script parsing; configurable localized headings are planned for `v0.3.x`.
+- **Bilingual study content**: Chat prompts, interactive HTML lessons (`lang="en"` or `lang="zh-CN"`), flashcards (Anki TSV, CSV, Markdown, and Chinese Xiyu `::` / `:::`), and all notes inside tables work in both English and Chinese. In `v0.2.2`, initialized vaults keep fixed English filenames and Markdown section headings (`weakness-ledger.md`, `## Active Focus Pool`) for deterministic script parsing; configurable localized headings are planned for `v0.3.x`.
 - **Strict privacy boundary**: Keep your personal exam scans, grades, and daily logs in a separate private folder or private repository outside `study-stack`.
 - **Run all checks locally**: `npm test` runs all 36 Python unit tests, sample vault checks, and 138-file multi-harness link verification.
 - **Acknowledgments & License**: Architecture inspired by Lauren Tan's ([`@poteto`](https://github.com/poteto)) `pstack` and `brainmaxxing`. Released under the [MIT License](LICENSE).
