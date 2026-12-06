@@ -2,12 +2,12 @@
 """check_cards.py — Universal StudyStack flashcard linter and multi-format exporter.
 
 Validates atomic Markdown flashcards before they enter any spaced-repetition queue
-(FSRS / Anki / CSV / Xiyu Memory Cards):
+(FSRS / Anki / CSV / InkBrook):
 
-  Supported card syntax (`--dialect auto` accepts both canonical and Xiyu):
+  Supported card syntax (`--dialect auto` accepts both canonical and InkBrook):
     - Single-line pair:
         Canonical:  Front question :: Concise answer
-        Xiyu:       - Front question :: Concise answer
+        InkBrook:   - Front question :: Concise answer
     - Multi-line fence (`:::`):
         Canonical:
             :::
@@ -15,13 +15,13 @@ Validates atomic Markdown flashcards before they enter any spaced-repetition que
             ::
             Back answer
             :::
-        Xiyu (first blank line outside code blocks splits front & back):
+        InkBrook (first blank line outside code blocks splits front & back):
             :::
             Front question (optional ```geometry block directly attached)
 
             Back answer (bulleted lists / code / math allowed)
             :::
-    - Optional deck tags line (canonical Markdown / Anki / CSV only; disallowed in Xiyu):
+    - Optional deck tags line (canonical Markdown / Anki / CSV only; disallowed in InkBrook):
         #tag1 #tag2
 
   Blocking lint checks (Trust Pyramid):
@@ -32,15 +32,15 @@ Validates atomic Markdown flashcards before they enter any spaced-repetition que
     5. Pipe `|` used as card separator instead of `::`
     6. Bloated single-line backs (>360 chars) violating 1-fact-per-card atomicity
     7. Bare bullet list items outside ::: fences (would split into broken single-sided lines)
-    8. Heading line touching `:::` without a blank line (swallows the fence in Xiyu)
-    9. Xiyu-strict traps (`--dialect xiyu`): bare `#tag` without space, non-list single-line cards,
-       or literal `::` separator lines inside `:::` fences.
+    8. Heading line touching `:::` without a blank line (swallows the fence in InkBrook)
+    9. InkBrook-strict traps (`--dialect inkbrook`, alias `xiyu`): bare `#tag` without space,
+       non-list single-line cards, or literal `::` separator lines inside `:::` fences.
 
   Pluggable export formats (`export` subcommand):
     - anki-tsv : UTF-8 tab-separated Front\\tBack\\tTags ready for Anki import
     - csv      : RFC-4180 CSV (front,back,tags) for general SRS/spreadsheet tools
     - markdown : Clean normalized StudyStack Markdown
-    - xiyu     : True Xiyu Memory Card Markdown (`- Front :: Back` and blank-line `:::` fences, no `#tag`)
+    - inkbrook : InkBrook Markdown (`- Front :: Back` and blank-line `:::` fences, no `#tag`; alias `xiyu`)
 
 Pure Python standard library.
 """
@@ -121,16 +121,16 @@ def _split_fenced_card(buf: list[str], start_line: int, dialect: str) -> tuple[s
             "Fix: add closing '```' fence."
         )
 
-    if dialect == "xiyu":
+    if dialect in ("inkbrook", "xiyu"):
         if colon_indices:
             return None, None, (
-                f"Line {start_line}: literal '::' line inside ':::' fence is invalid in Xiyu format "
-                "(Xiyu splits fenced cards on the first blank line, so '::' becomes literal text). "
+                f"Line {start_line}: literal '::' line inside ':::' fence is invalid in InkBrook format "
+                "(InkBrook splits fenced cards on the first blank line, so '::' becomes literal text). "
                 "Fix: replace the '::' line with a blank line."
             )
         if not blank_indices:
             return None, None, (
-                f"Line {start_line}: Xiyu ':::' card has no blank line separating front and back. "
+                f"Line {start_line}: InkBrook ':::' card has no blank line separating front and back. "
                 "Fix: insert one blank line between Front and Back."
             )
         sep = blank_indices[0]
@@ -145,21 +145,21 @@ def _split_fenced_card(buf: list[str], start_line: int, dialect: str) -> tuple[s
         sep = colon_indices[0]
         return "\n".join(buf[:sep]).strip(), "\n".join(buf[sep + 1:]).strip(), None
 
-    # dialect == "auto": prefer explicit '::' separator line; otherwise Xiyu first blank line
+    # dialect == "auto": prefer explicit '::' separator line; otherwise InkBrook first blank line
     if len(colon_indices) == 1:
         sep = colon_indices[0]
         return "\n".join(buf[:sep]).strip(), "\n".join(buf[sep + 1:]).strip(), None
     if len(colon_indices) > 1:
         return None, None, (
             f"Line {start_line}: fenced card contains {len(colon_indices)} '::' lines. "
-            "Fix: use one '::' line (canonical) or one blank line (Xiyu)."
+            "Fix: use one '::' line (canonical) or one blank line (InkBrook)."
         )
     if blank_indices:
         sep = blank_indices[0]
         return "\n".join(buf[:sep]).strip(), "\n".join(buf[sep + 1:]).strip(), None
     return None, None, (
         f"Line {start_line}: fenced card has neither a '::' line nor a blank line separating front and back. "
-        "Fix: separate Front and Back with a single '::' line (canonical) or a blank line (Xiyu)."
+        "Fix: separate Front and Back with a single '::' line (canonical) or a blank line (InkBrook)."
     )
 
 
@@ -170,9 +170,11 @@ def parse_and_check(text: str, dialect: str = "auto") -> tuple[list[Card], list[
     warnings: list[str] = []
     current_tags: tuple[str, ...] = ()
 
+    strict_inkbrook = dialect in ("inkbrook", "xiyu")
+
     if "\r\n" in text or "\r" in text:
-        msg = "CRLF line endings detected (breaks blank-line parsing in Xiyu). Fix: convert file to LF."
-        if dialect == "xiyu":
+        msg = "CRLF line endings detected (breaks blank-line parsing in InkBrook). Fix: convert file to LF."
+        if strict_inkbrook:
             errors.append(msg)
         else:
             warnings.append(msg)
@@ -194,10 +196,10 @@ def parse_and_check(text: str, dialect: str = "auto") -> tuple[list[Card], list[
         if stripped.startswith("#") and not HEADING_RE.match(stripped) and "::" not in stripped:
             tag_tokens = [tok.lstrip("#") for tok in stripped.split() if tok.startswith("#") and len(tok) > 1]
             if tag_tokens and all(tok.startswith("#") for tok in stripped.split()):
-                if dialect == "xiyu":
+                if strict_inkbrook:
                     errors.append(
-                        f"Line {lineno}: bare '#tag' line ({stripped[:45]!r}) becomes a broken single-sided card in Xiyu. "
-                        "Fix: remove '#tag' lines for Xiyu export or use headings with a space ('# Title')."
+                        f"Line {lineno}: bare '#tag' line ({stripped[:45]!r}) becomes a broken single-sided card in InkBrook. "
+                        "Fix: remove '#tag' lines for InkBrook export or use headings with a space ('# Title')."
                     )
                 else:
                     current_tags = tuple(tag_tokens)
@@ -217,7 +219,7 @@ def parse_and_check(text: str, dialect: str = "auto") -> tuple[list[Card], list[
             if prev_was_heading:
                 errors.append(
                     f"Line {start_line}: ':::' touches the preceding heading with no blank line "
-                    "(Xiyu swallows ':::' into heading body). Fix: insert a blank line before ':::' or move the title inside."
+                    "(InkBrook swallows ':::' into heading body). Fix: insert a blank line before ':::' or move the title inside."
                 )
             prev_was_heading = False
             i += 1
@@ -251,13 +253,13 @@ def parse_and_check(text: str, dialect: str = "auto") -> tuple[list[Card], list[
             i += 1
             continue
 
-        # Single-line card (canonical `Front :: Back` or Xiyu `- Front :: Back`)
+        # Single-line card (canonical `Front :: Back` or InkBrook `- Front :: Back`)
         if "::" in stripped:
             has_list_prefix = bool(LIST_PREFIX_RE.match(stripped))
-            if dialect == "xiyu" and not has_list_prefix:
+            if strict_inkbrook and not has_list_prefix:
                 errors.append(
-                    f"Line {lineno}: Xiyu single-line card must start with '- ' ({stripped[:45]!r}). "
-                    "Fix: prefix with '- ' so Xiyu parses '::' as a two-sided card."
+                    f"Line {lineno}: InkBrook single-line card must start with '- ' ({stripped[:45]!r}). "
+                    "Fix: prefix with '- ' so InkBrook parses '::' as a two-sided card."
                 )
             body = LIST_PREFIX_RE.sub("", stripped, count=1) if has_list_prefix else stripped
             parts = body.split("::", 1)
@@ -346,8 +348,8 @@ def export_cards(cards: list[Card], fmt: str) -> str:
                 blocks.append(f"{c.front} :: {c.back}")
         return "\n\n".join(blocks) + "\n"
 
-    if fmt == "xiyu":
-        # True Xiyu Memory Card import format:
+    if fmt in ("inkbrook", "xiyu"):
+        # InkBrook (溪语记忆卡) import format:
         # - Never emit bare `#tag` lines (parsed as broken single-sided cards)
         # - Single-line cards MUST start with `- `
         # - Multi-line `:::` fenced cards split on the first blank line (never literal `::`)
@@ -372,20 +374,20 @@ def main(argv: list[str] | None = None) -> int:
     p_check.add_argument("path", help="Path to flashcard .md file.")
     p_check.add_argument(
         "--dialect",
-        choices=("auto", "standard", "xiyu"),
+        choices=("auto", "standard", "inkbrook", "xiyu"),
         default="auto",
-        help="Card syntax dialect (default: auto accepts both canonical and Xiyu).",
+        help="Card syntax dialect (default: auto accepts both canonical and InkBrook).",
     )
 
-    p_exp = sub.add_parser("export", help="Validate and export flashcards to anki-tsv, csv, markdown, or xiyu.")
+    p_exp = sub.add_parser("export", help="Validate and export flashcards to anki-tsv, csv, markdown, or inkbrook.")
     p_exp.add_argument("path", help="Input flashcard .md file.")
     p_exp.add_argument(
         "--dialect",
-        choices=("auto", "standard", "xiyu"),
+        choices=("auto", "standard", "inkbrook", "xiyu"),
         default="auto",
         help="Input syntax dialect (default: auto).",
     )
-    p_exp.add_argument("--format", choices=("anki-tsv", "csv", "markdown", "xiyu"), default="anki-tsv")
+    p_exp.add_argument("--format", choices=("anki-tsv", "csv", "markdown", "inkbrook", "xiyu"), default="anki-tsv")
     p_exp.add_argument("-o", "--out", required=True, help="Output file path.")
 
     args = ap.parse_args(argv)

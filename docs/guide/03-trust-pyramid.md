@@ -24,21 +24,21 @@ Every script uses only the Python standard library. During `/study-mode` session
 
 ---
 
-## 2. Flashcard Validation & Export (Anki / CSV / Markdown / Xiyu)
+## 2. Flashcard Validation & Export (Anki / CSV / Markdown / InkBrook)
 
 ```bash
-# 1. Validate flashcards (auto-detects standard and Xiyu syntax)
+# 1. Validate flashcards (auto-detects standard and InkBrook syntax)
 python3 tools/check_cards.py check ../my-study-vault/calculus/cards.md
 
-# 2. Validate with strict Xiyu Memory Card rules
-python3 tools/check_cards.py check --dialect xiyu ../my-study-vault/maths/cards.md
+# 2. Validate with strict InkBrook rules
+python3 tools/check_cards.py check --dialect inkbrook ../my-study-vault/maths/cards.md
 
-# 3. Export to Anki TSV (or --format csv / markdown / xiyu)
+# 3. Export to Anki TSV (or --format csv / markdown / inkbrook)
 python3 tools/check_cards.py export ../my-study-vault/calculus/cards.md \
   --format anki-tsv -o ../my-study-vault/calculus/cards.tsv
 ```
 
-Under `--dialect xiyu`, `check_cards.py` enforces Xiyu formatting rules:
+Under `--dialect inkbrook` (alias `--dialect xiyu`), `check_cards.py` enforces InkBrook formatting rules:
 - Single-line cards require a list marker (`- Front :: Back`);
 - Multi-line `:::` cards split front and back on the first blank line without a standalone `::` line;
 - Bare `#tag` lines without spaces are rejected, and headings touching `:::` require a blank line in between.

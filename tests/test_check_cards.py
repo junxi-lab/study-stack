@@ -26,15 +26,18 @@ class CheckCardsTests(unittest.TestCase):
         self.assertEqual(rows[0], ["front", "back", "tags"])
         self.assertEqual(len(rows), 4)
 
-        xiyu = check_cards.export_cards(cards, "xiyu")
-        self.assertNotIn("#calculus", xiyu)
-        self.assertIn("- ", xiyu)
-        self.assertIn(":::", xiyu)
-        self.assertNotIn("\n::\n", xiyu)
-        # Round-trip exported Xiyu cards strictly under --dialect xiyu
-        rt_cards, rt_errors, _ = check_cards.parse_and_check(xiyu, dialect="xiyu")
+        inkbrook = check_cards.export_cards(cards, "inkbrook")
+        self.assertNotIn("#calculus", inkbrook)
+        self.assertIn("- ", inkbrook)
+        self.assertIn(":::", inkbrook)
+        self.assertNotIn("\n::\n", inkbrook)
+        # Round-trip exported InkBrook cards strictly under --dialect inkbrook (and legacy xiyu alias)
+        rt_cards, rt_errors, _ = check_cards.parse_and_check(inkbrook, dialect="inkbrook")
         self.assertEqual(rt_errors, [])
         self.assertEqual(len(rt_cards), 3)
+        self.assertEqual(check_cards.export_cards(cards, "xiyu"), inkbrook)
+        _, alias_errors, _ = check_cards.parse_and_check(inkbrook, dialect="xiyu")
+        self.assertEqual(alias_errors, [])
 
     def test_parses_real_xiyu_blank_line_fence_with_geometry_block(self):
         sample = (

@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Principle: Evidence Over Exposure
 
-Smooth explanations raise a learner's *feeling* of understanding while hiding real gaps (Deslauriers et al., 2019; Bastani et al., 2024).
+Smooth explanations raise a learner's *feeling* of understanding while hiding real gaps (Deslauriers et al., 2019; Bastani et al., 2025).
 
 ## Rules
 

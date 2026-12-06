@@ -24,21 +24,21 @@
 
 ---
 
-## 2. 记忆卡检查与多格式导出（Anki / CSV / Markdown / 溪语）
+## 2. 记忆卡检查与多格式导出（Anki / CSV / Markdown / 溪语记忆卡）
 
 ```bash
-# 1. 检查记忆卡文件（默认自动识别标准格式与溪语格式）
+# 1. 检查记忆卡文件（默认自动识别标准格式与溪语记忆卡格式）
 python3 tools/check_cards.py check ../my-study-vault/calculus/cards.md
 
-# 2. 按严格溪语（Xiyu）规则检查中文记忆卡
-python3 tools/check_cards.py check --dialect xiyu ../my-study-vault/maths/cards.md
+# 2. 按溪语记忆卡严格规则检查记忆卡（兼容 --dialect xiyu）
+python3 tools/check_cards.py check --dialect inkbrook ../my-study-vault/maths/cards.md
 
-# 3. 导出为 Anki TSV（也可改为 csv / markdown / xiyu）
+# 3. 导出为 Anki TSV（也可改为 csv / markdown / inkbrook）
 python3 tools/check_cards.py export ../my-study-vault/calculus/cards.md \
   --format anki-tsv -o ../my-study-vault/calculus/cards.tsv
 ```
 
-开启 `--dialect xiyu` 时，脚本会针对溪语记忆卡常见格式坑做专门拦截：
+开启 `--dialect inkbrook`（或兼容别名 `xiyu`）时，脚本会针对溪语记忆卡常见格式坑做专门拦截：
 - 单行双面卡必须带列表前缀（如 `- 正面问题 :: 背面答案`）；
 - 多行 `:::` 卡通过第一个空行分隔正反面，内部不单独写 `::` 行；
 - 拦截无空格的 `#标签` 行，以及紧贴 `:::` 缺少空行的 `# 标题` 行。
