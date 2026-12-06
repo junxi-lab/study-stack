@@ -11,6 +11,8 @@ This project follows [Semantic Versioning](https://semver.org/):
 
 ### Fixed
 - **Automatic offline dashboard refresh across session-closing skills and playbooks**: Added `python3 <study-stack>/tools/build_board.py --root <vault-root>` alongside `check_vault.py` in `skills/study-finish/SKILL.md`, `skills/study-mode/playbooks/finish-session.md`, `skills/study-mode/playbooks/weekly-hygiene.md`, and `skills/study-mode/playbooks/diagnose-work.md` (and rebuilt all `dist/{universal,claude-code,cursor}/` harness trees) so `board.html` stays automatically synced after every session close, diagnostic triage, and weekly hygiene pass.
+- **InkBrook (溪语记忆卡) flashcard dialect name**: `tools/check_cards.py` now uses `inkbrook` as the canonical `--dialect` and `--format` for 溪语记忆卡 rules (`- Front :: Back`, blank-line `:::` fences, no bare `#tag`). `xiyu` remains a backward-compatible alias for both check and export. READMEs, the Trust Pyramid guide, `memory-cards`, `setup-study`, unit tests, and the rebuilt `dist/{universal,claude-code,cursor}/` trees use the same names.
+- **Bastani et al. citation year**: READMEs and `principle-evidence-over-exposure` now cite Bastani et al., 2025, *PNAS* (unconstrained GPT-4) instead of Bastani et al., 2024. Harness copies of the principle skill were rebuilt to match.
 
 ## [0.2.3] - 2026-12-06
 
