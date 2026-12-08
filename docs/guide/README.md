@@ -9,7 +9,7 @@ This three-chapter guide walks through setting up **StudyStack**, running all 10
 1. **[Chapter 1 — 5-Minute Setup & Vault Structure](01-quickstart.md)**
    - Keeping the public `study-stack` repo separate from your private study vault;
    - What every generated file (`study.config.json`, `weakness-ledger.md`, `profile.md`, `ledger.md`, `log.md`, `lessons/`) stores;
-   - Copy-paste setup commands for Claude Code, Cursor, Codex, and Antigravity, plus your first prompt.
+   - Copy-paste setup commands for Claude Code, Cursor, Codex, Antigravity, and Tencent WorkBuddy, plus your first prompt.
 2. **[Chapter 2 — How Skills Work Together in a Real Study Week (`0–5` Rubric & 12 Principles)](02-anti-fluency-loop.md)**
    - Walking through new-chapter 3-minute probes, homework-photo first-break triage, `lecture-v4` interactive lessons, and dual-track graduation;
    - Concrete examples for every score from `0/5` to `5/5`;

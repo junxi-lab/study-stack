@@ -19,9 +19,9 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import check_vault  # noqa: E402
+from _paths import resolve_templates_dir  # noqa: E402
 
-REPO_ROOT = SCRIPT_DIR.parent
-DEFAULT_TEMPLATE_CONFIG = REPO_ROOT / "templates" / "study.config.json"
+DEFAULT_TEMPLATE_CONFIG = resolve_templates_dir(__file__) / "study.config.json"
 
 
 def _format_header_block(cols: tuple[str, ...]) -> list[str]:
@@ -205,7 +205,7 @@ def build_subject_ledger(sub: dict, config: dict | None = None) -> str:
             "> 记录当前章节进度、微探针先验通过项与待排复测队列。",
             "",
             "## 当前队列",
-            "- *（空 — 运行 `/study-mode` 开启新章节或批改作答后自动写入。）*",
+            "- *（空 — 启动 StudyStack（如 `/study-mode` 或在 WorkBuddy 中调用 `study-stack` 技能）开启新章节或批改作答后自动写入。）*",
             "",
         ])
     return "\n".join([
@@ -214,7 +214,7 @@ def build_subject_ledger(sub: dict, config: dict | None = None) -> str:
         "> Working notes for current topics, prior-route probe passes, and upcoming verification plans.",
         "",
         "## Current Queue",
-        "- *(Empty — run `/study-mode` on a new topic or completed problem set to populate.)*",
+        "- *(Empty — start StudyStack (e.g., `/study-mode` or the `study-stack` skill in WorkBuddy) on a new topic or completed problem set to populate.)*",
         "",
     ])
 

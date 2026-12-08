@@ -15,7 +15,7 @@ When grading photographed or scanned handwritten work:
 1. **Inspect high-resolution original crops** for every digit, sign (`+`/`-`), subscript, diagram mark, and crossed-out line. Never rely on full-page thumbnails or raw OCR alone.
 2. **Transcribe verbatim before judging**: record `Question | Exact Visible Writing | Judgment | Evidence`. Mark illegible ink as `UNREADABLE (ask learner/parent)`—never guess and never count illegible ink as a student error.
 3. **Tally visible teacher marks independently**: sum only clearly visible, non-duplicate deductions and compare against the header total. Report any discrepancy honestly—**never invent missing deductions to force totals to match**.
-4. For high-stakes grading, dispatch an independent read-only visual check (`agents/study-reviewer.md`) with the exact image crops before finalizing permanent mastery changes.
+4. For high-stakes grading, dispatch an independent read-only visual check (`agents/study-reviewer.md`) with the exact image crops before finalizing permanent mastery changes (if the host client cannot spawn a read-only subagent, report the exact review gap explicitly instead of certifying independent review).
 
 ## 2. Locate the First Break (Causal Chain)
 

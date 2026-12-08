@@ -22,7 +22,7 @@ cd study-stack
 npm run build:harnesses
 ```
 
-Once `OK  generated StudyStack ...` prints, the three self-contained bundles inside `dist/` are ready.
+Once `OK  generated StudyStack ...` and `OK  packed ...` print, all four self-contained bundles inside `dist/` (`universal`, `claude-code`, `cursor`, `workbuddy`) plus `dist/study-stack-workbuddy.zip` are ready.
 
 ---
 
@@ -105,13 +105,23 @@ ln -s "$(pwd)/dist/universal/skills" ../my-study-vault/.agents/skills
 
 Open `my-study-vault` in Codex or Antigravity and start prompts with **`/study-mode`**.
 
-Only `study-mode` appears in the slash menu; the 9 leaf skills and 12 principles load on demand when a matching task branch runs. When validator scripts are needed, the AI calls them from `dist/<target>/tools/` or `study-stack/tools/`.
+### Option D: Tencent WorkBuddy / CodeBuddy (Self-Contained Single-Skill Bundle)
+WorkBuddy works best with a single self-contained skill folder (`SKILL.md` + `scripts/` + `references/` + `assets/`) so only one entry skill loads into context and no separate repo clone is needed at runtime.
+
+1. **GUI ZIP upload (easiest to share with non-CLI learners)**:
+   `npm run build:harnesses` already builds `dist/study-stack-workbuddy.zip` (or regenerate it alone via `npm run pack:workbuddy`). Upload that `.zip` in WorkBuddy's Skills / Experts panel (`上传本地技能` / Import Skill)—recipients who receive the built `.zip` directly do not need any CLI steps. If a WorkBuddy version requires `SKILL.md` directly at the ZIP root rather than inside `study-stack/`, pack with `--flat`: `python3 scripts/pack_workbuddy.py --flat`.
+2. **Local skills directory install**:
+   Copy or symlink `dist/workbuddy/study-stack` into your WorkBuddy/CodeBuddy global or project skills folder (for example `~/.workbuddy/skills/study-stack`, `~/.codebuddy/skills/study-stack`, or `<my-study-vault>/.codebuddy/skills/study-stack`).
+
+Open `my-study-vault` in WorkBuddy and invoke the **`study-stack`** skill in plain language (e.g., *"Use study-stack to run a 3-minute micro-probe on the Mean Value Theorem"*). All Python validators (`<skill-dir>/scripts/*.py`) and HTML/config templates (`assets/templates/`) resolve automatically from inside the skill folder.
+
+In multi-skill hosts (Claude Code, Cursor, Codex, Antigravity), only `study-mode` appears in the slash menu while the 9 leaf skills and 12 principles load on demand, calling validators from `dist/<target>/tools/` or `study-stack/tools/`. In WorkBuddy, only the single `study-stack` skill registers, loading everything on demand from its bundled `references/` and `<skill-dir>/scripts/`.
 
 ---
 
 ## Step 4: Run Your First Session
 
-Inside `my-study-vault`, try one of these prompts:
+Inside `my-study-vault`, try one of these prompts *(in WorkBuddy, replace `/study-mode` with plain language such as *"Use the study-stack skill to..."*)*:
 
 1. **New topic probe (`new-topic` playbook → `micro-probe`)**
    > `/study-mode` I'm starting the Mean Value Theorem today. Run a 3-minute check first so we skip the basics I already know.

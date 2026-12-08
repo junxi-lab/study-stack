@@ -44,5 +44,5 @@ Build a clean HTML source using `templates/lecture-v4/skeleton.html` and assembl
    python3 <study-stack>/tools/build_lecture.py <lesson.src.html> -o <lesson.html>
    ```
    Fix all blocking errors (`placeholder` in practice inputs, `.predict-gate` inside `.quiz`, missing `.lab-print-pair`, raw SVG `transform=`) until exit code is `0`.
-2. Render and inspect real screenshots at desktop light (`1280px`), desktop dark (`1280px`), and mobile (`390px`), testing the Step-0 prediction gate, step reveals, boundary lab states, and collapsible answers.
-3. Submit the finished HTML and screenshots to `agents/study-reviewer.md` before student handoff.
+2. Render and inspect real screenshots at desktop light (`1280px`), desktop dark (`1280px`), and mobile (`390px`), testing the Step-0 prediction gate, step reveals, boundary lab states, and collapsible answers. If the host client cannot capture screenshots, never certify visual correctness—explicitly report the gap and instruct the user to verify the HTML in a browser.
+3. Submit the finished HTML and screenshots to `agents/study-reviewer.md` before student handoff (or report the exact review gap honestly if the host client cannot spawn an independent read-only subagent).

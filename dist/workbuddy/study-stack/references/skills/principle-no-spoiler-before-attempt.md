@@ -1,0 +1,9 @@
+# Principle: No Spoiler Before Attempt
+
+A diagram already covered in dashed auxiliary lines—or a practice box pre-filled with a hint—tests reading comprehension instead of independent problem solving.
+
+## Rules
+
+- **In teaching**: start Step 0 on a clean figure and require an explicit prediction (`.predict-gate`) before unlocking Step 1.
+- **In practice**: keep answer boxes blank or dot-grid (`.dot-pad`), with zero `placeholder` text, zero suggested replies, zero model names in headers, and zero pre-drawn auxiliary lines.
+- Enforced mechanically by `<skill-dir>/scripts/build_lecture.py`.

@@ -13,5 +13,5 @@ Copy these steps verbatim into your active task list:
    - **Boundary-Breaking Micro-Lab** (or side-by-side `.compare` contrast) showing exactly when the rule works vs. breaks.
    - Optional 1-card **Faded Half-Step Transition**, followed by **1–2 unhinted fresh transfer items** with blank/dot-grid answer space and collapsible answers.
 5. Assemble and lint the single-file lesson via `python3 <study-stack>/tools/build_lecture.py`.
-6. Render desktop (1280px light & dark) and mobile (390px) screenshots and verify visual fidelity (plus independent read-only review via `agents/study-reviewer.md` before student handoff).
+6. Render desktop (1280px light & dark) and mobile (390px) screenshots and verify visual fidelity (plus independent read-only review via `agents/study-reviewer.md` before student handoff); if the host client lacks browser capture or read-only subagent tools, never claim checks passed—explicitly report the exact inspection gap per `skills/review-material/SKILL.md`.
 7. Schedule a delayed unhinted check (>=2 days later, not on `rest_weekdays`) in the weakness ledger, noting explicitly that same-day lesson completion counts at most as `2/5` (guided performance), never `4/5` mastery.

@@ -22,9 +22,15 @@ from pathlib import Path
 import re
 import sys
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_CSS = REPO_ROOT / "templates" / "lecture-v4" / "lecture.css"
-DEFAULT_JS = REPO_ROOT / "templates" / "lecture-v4" / "lecture.js"
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+from _paths import resolve_templates_dir  # noqa: E402
+
+TEMPLATES_DIR = resolve_templates_dir(__file__)
+DEFAULT_CSS = TEMPLATES_DIR / "lecture-v4" / "lecture.css"
+DEFAULT_JS = TEMPLATES_DIR / "lecture-v4" / "lecture.js"
 
 
 class LectureLinter(HTMLParser):

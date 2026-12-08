@@ -23,12 +23,15 @@ _TOOLS_DIR = str(Path(__file__).resolve().parent)
 if _TOOLS_DIR not in sys.path:
     sys.path.insert(0, _TOOLS_DIR)
 
+from _paths import script_dir_label  # noqa: E402
 from _svg_geom import (  # noqa: E402
     boxes_overlap as _boxes_overlap,
     font_size as _font_size,
     seg_hits_box as _geom_seg_hits_box,
     text_width as _text_width,
 )
+
+_SCRIPT_DIR_LABEL = script_dir_label(__file__)
 
 
 def _parse_steps(val: str | None) -> frozenset[str] | None:
@@ -148,7 +151,7 @@ def check_svg_content(content: str) -> list[str]:
         for tag, tf in svg["transforms"]:
             errors.append(
                 f"SVG #{idx}: <{tag}> uses transform={tf!r}. "
-                "Fix: compute exact coordinates via tools/figlib.py instead of SVG transform=."
+                f"Fix: compute exact coordinates via {_SCRIPT_DIR_LABEL}/figlib.py instead of SVG transform=."
             )
 
         labels = svg["labels"]

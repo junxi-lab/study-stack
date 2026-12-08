@@ -22,7 +22,7 @@ cd study-stack
 npm run build:harnesses
 ```
 
-终端输出 `OK  generated StudyStack ...` 后，`dist/` 下的三个自包含适配目录即构建完成。
+终端输出 `OK  generated StudyStack ...` 和 `OK  packed ...` 后，`dist/` 下的四个自包含适配目录（`universal`、`claude-code`、`cursor`、`workbuddy`）以及 `dist/study-stack-workbuddy.zip` 即同步构建完成。
 
 ---
 
@@ -108,13 +108,23 @@ ln -s "$(pwd)/dist/universal/skills" ../my-study-vault/.agents/skills
 
 用 Codex 或 Antigravity 打开 `my-study-vault`，聊天开头输入 **`/study-mode`** 即可。
 
-日常只有总入口 `study-mode` 会出现在斜杠菜单中；其余 9 个子技能与 12 条原则仅在命中对应任务分支时按需读取，减少上下文占用。需要运行检查脚本时，AI 会从 `dist/<对应端>/tools/` 或本地 `study-stack/tools/` 调用。
+### 方式 D：腾讯 WorkBuddy / CodeBuddy（单包自包含技能）
+WorkBuddy 桌面端最适合导入标准单技能包（`SKILL.md` + `scripts/` + `references/` + `assets/`）：所有剧本、子技能、模板和零依赖 Python 脚本都收在同一个 `study-stack/` 技能文件夹里，平时只占 1 个入口技能的上下文，也不依赖外部仓库路径。
+
+1. **界面一键上传 ZIP（最适合发给不懂命令行的同学或家长直接导入）**：
+   第 1 步执行 `npm run build:harnesses` 时已经同步生成了 `dist/study-stack-workbuddy.zip`（也可以单独运行 `npm run pack:workbuddy` 重新打包）。把这个 `.zip` 直接交给使用方，对方无需碰命令行，在 WorkBuddy 左侧打开“技能 / 专家·技能·连接器”管理页，点“添加技能 / 上传本地技能”选中导入即可。如果某个客户端版本要求 ZIP 根目录直接放 `SKILL.md`（不套外层 `study-stack/` 文件夹），可加 `--flat` 参数打包：`python3 scripts/pack_workbuddy.py --flat`。
+2. **本地技能目录安装**：
+   将 `dist/workbuddy/study-stack/` 直接复制或软链接到 WorkBuddy / CodeBuddy 的全局或项目技能目录（如 `~/.workbuddy/skills/study-stack`、`~/.codebuddy/skills/study-stack` 或 `<my-study-vault>/.codebuddy/skills/study-stack`）。
+
+在 WorkBuddy 中打开你的 `my-study-vault` 文件夹，直接用自然语言调用 **`study-stack`** 技能即可（例如：“用 study-stack 技能帮我批改这张数学作业照片”或“用 study-stack 给圆与切线长出 3 分钟探底题”）。所有校验脚本（`<skill-dir>/scripts/*.py`）与讲义模板（`assets/templates/`）都会自动从技能包内部定位运行。
+
+在多技能客户端（Claude Code、Cursor、Codex、Antigravity）中，日常只有总入口 `study-mode` 会出现在斜杠菜单中，其余 9 个子技能与 12 条原则按需读取，脚本从 `dist/<对应端>/tools/` 或本地 `study-stack/tools/` 调用；在 WorkBuddy 中则只注册 `study-stack` 这 1 个单包技能，按需从包内 `references/` 与 `<skill-dir>/scripts/` 加载。
 
 ---
 
 ## 第 4 步：跑通第一次真实对话
 
-在 `my-study-vault` 目录中发任意一条任务试试：
+在 `my-study-vault` 目录中发任意一条任务试试*（在 WorkBuddy 中，把开头的 `/study-mode` 换成自然语言“用 study-stack 技能……”即可）*：
 
 1. **开新课探底（触发 `new-topic` 剧本 → `micro-probe`）**
    > `/study-mode` 我今天准备开始学拉格朗日中值定理，先出 3 分钟探底题，看看哪些基础不用重讲。

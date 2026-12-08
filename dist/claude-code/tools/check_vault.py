@@ -29,6 +29,14 @@ import re
 import sys
 import urllib.parse
 
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+from _paths import script_dir_label  # noqa: E402
+
+_SCRIPT_DIR_LABEL = script_dir_label(__file__)
+
 ACTIVE_LEVELS = {"unlocated", "待定位", "0/5", "1/5", "2/5", "3/5"}
 FOCUS_ELIGIBLE_LEVELS = {"unlocated", "待定位", "0/5", "1/5", "2/5"}
 GRADUATED_LEVELS = {"4/5", "5/5"}
@@ -303,7 +311,7 @@ def check_subject(root: Path, subject_cfg: dict, limits: dict, as_of: date, lang
 
     profile_path = root / slug / "profile.md"
     if not profile_path.exists():
-        return [f"{slug}: missing {slug}/profile.md. Fix: run tools/init_vault.py or create profile.md."]
+        return [f"{slug}: missing {slug}/profile.md. Fix: run {_SCRIPT_DIR_LABEL}/init_vault.py or create profile.md."]
 
     text = profile_path.read_text(encoding="utf-8")
     if len(text) > max_chars:
@@ -377,7 +385,7 @@ def check_weakness_ledger(root: Path, config: dict, as_of: date) -> list[str]:
 
     ledger_path = root / "weakness-ledger.md"
     if not ledger_path.exists():
-        return ["weakness-ledger: missing weakness-ledger.md. Fix: run tools/init_vault.py."]
+        return [f"weakness-ledger: missing weakness-ledger.md. Fix: run {_SCRIPT_DIR_LABEL}/init_vault.py."]
 
     text = ledger_path.read_text(encoding="utf-8")
     if len(text) > weakness_limit:

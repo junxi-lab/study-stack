@@ -1,6 +1,6 @@
-# StudyStack `v0.2.4`
+# StudyStack `v0.2.5`
 
-**帮助学生和自学者高效利用大模型学习的开源技能套件（适用于 Claude Code、Cursor、Codex、Antigravity）。**
+**帮助学生和自学者高效利用大模型学习的开源技能套件（适用于 Claude Code、Cursor、Codex、Antigravity、腾讯 WorkBuddy）。**
 
 [English README](README.md) · [中文使用指南（3 章）](docs/guide/README.zh-CN.md) · [English Guide](docs/guide/README.md) · [点开试玩：互动讲义样板](examples/demo-lecture-right-triangle-circles.html) · [点开试玩：学习看板样板](examples/self-learner-vault/board.html) · [版本记录](CHANGELOG.md)
 
@@ -81,6 +81,7 @@ python3 tools/init_vault.py \
 - **Claude Code**：进入学习文件夹运行 `claude --plugin-dir ../study-stack/dist/claude-code`，聊天输入 **`/study-stack:study-mode`**。
 - **Cursor**：加载本地插件 `study-stack/dist/cursor`，打开学习文件夹，聊天输入 **`/study-mode`**。
 - **Codex / Antigravity / OpenCode**：执行 `mkdir -p ../my-study-vault/.agents && ln -s "$(pwd)/dist/universal/skills" ../my-study-vault/.agents/skills`，打开学习文件夹，聊天输入 **`/study-mode`**。
+- **腾讯 WorkBuddy / CodeBuddy**：`npm run build:harnesses`（或 `npm run pack:workbuddy`）会自动生成单包技能压缩包 `dist/study-stack-workbuddy.zip`，直接在 WorkBuddy 技能管理页点击“上传本地技能”导入（或将 `dist/workbuddy/study-stack/` 复制/软链接到 `~/.workbuddy/skills/` 或 `~/.codebuddy/skills/`）。打开学习文件夹后直接用自然语言调用 **`study-stack`** 技能即可。
 
 详细目录结构说明见 **[第 1 章：5 分钟安装与私有学习库结构](docs/guide/01-quickstart.zh-CN.md)**。
 
@@ -187,5 +188,5 @@ python3 tools/init_vault.py \
 
 - **中英双语支持**：日常对话、互动 HTML 讲义（`lang="zh-CN"` / `lang="en"` 自动切换按钮语言）、离线看板 `board.html`、记忆卡（Anki TSV / CSV / Markdown / 溪语记忆卡 `::` 与 `:::`）及台账表头均原生支持中英双语。`init_vault.py --language zh-CN`（或在 `study.config.json` 中设 `"language": "zh-CN"`）会直接生成中文二级标题与中文表头（如 `## 当前主攻池`、`| 编号 | 要会的动作 | 当前等级 | 最新证据与真源 | 下次怎么验 |`、`待定位`、`主攻1`、`并入 #NN`）；`check_vault.py` 与 `build_board.py` 同时兼容英文与中文表头。台账文件名保留标准英文（如 `weakness-ledger.md`、`profile.md`）以便跨平台脚本零配置定位。
 - **个人数据隔离**：请把自己的试卷照片、分数和日常记录放在 `study-stack` 之外的私有学习文件夹或私有仓库中，不要提交到公开仓库。
-- **本地运行全套测试**：执行 `npm test`（含 46 项 Python 单元测试、样板库校验与 138 个多端打包文件链接检查）。
+- **本地运行全套测试**：执行 `npm test`（含 49 项 Python 单元测试、样板库校验与覆盖 `universal` / `claude-code` / `cursor` / `workbuddy` 四端共 187 个打包文件的链接检查）。
 - **致谢与开源协议**：技能路由与脚本校验架构深受 Lauren Tan（[`@poteto`](https://github.com/poteto)）的 `pstack` 与 `brainmaxxing` 启发。采用 [MIT](LICENSE) 协议开源。

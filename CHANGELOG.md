@@ -7,6 +7,18 @@ This project follows [Semantic Versioning](https://semver.org/):
 - **`0.3.x`** — Expanded human guide chapters, GitHub Actions CI, and skill evaluation suite.
 - **`1.0.0`** — First stable release after sustained multi-subject verification.
 
+## [0.2.5] - 2026-12-08
+
+### Added
+- **Full Tencent WorkBuddy / CodeBuddy single-skill compatibility (`dist/workbuddy/study-stack/` & `dist/study-stack-workbuddy.zip`)**:
+  - `scripts/generate-harness-trees.mjs` now compiles a 4th self-contained target (`dist/workbuddy/study-stack/`) following the standard single-skill layout (sole top-level `SKILL.md` + `scripts/` + `references/{playbooks,skills,agents}/` + `assets/templates/`), flattening all 21 bundled leaf skills and principles into frontmatter-free `references/skills/<name>.md` files so recursive `**/SKILL.md` scanners never trigger multi-skill rejection or 22-skill context bloat.
+  - Added canonical WorkBuddy bilingual frontmatter description and runtime notes in `skills/study-mode/workbuddy-runtime.md`, with deterministic link, frontmatter, sole-`SKILL.md`, and code-region `<skill-dir>/scripts/` validation in `--check`.
+  - Extracted shared zero-dependency path helpers in `tools/_paths.py` so `build_lecture.py` and `init_vault.py` auto-resolve `assets/templates/` when run standalone from `scripts/`, and `check_vault.py` / `check_svg.py` dynamically emit `scripts/` vs. `tools/` in `Fix:` hints.
+  - Added zero-dependency deterministic ZIP packager `scripts/pack_workbuddy.py` (wired into both `npm run build:harnesses` and `npm run pack:workbuddy` -> `dist/study-stack-workbuddy.zip`, supporting default `study-stack/SKILL.md` and optional `--flat` root layout).
+  - Updated `review-material`, `micro-lesson`, `diagnose-work`, and `explain-concept` / `new-topic` playbooks with explicit no-silent-pass environment fallbacks when a host client lacks headless browser capture or read-only subagents.
+  - Added `tests/test_workbuddy_bundle.py` (49 total Python unit tests) verifying sole `SKILL.md`, ZIP layouts, dynamic `Fix:` hints, and end-to-end standalone execution from an isolated extracted archive.
+  - Updated bilingual README and Chapter 1 Quickstart guides with WorkBuddy GUI ZIP upload and local skills directory installation steps.
+
 ## [0.2.4] - 2026-12-06
 
 ### Fixed

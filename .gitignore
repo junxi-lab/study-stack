@@ -5,3 +5,4 @@ node_modules/
 *.tmp
 .qa/
 /tmp/
+dist/*.zip

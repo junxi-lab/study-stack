@@ -16,10 +16,11 @@ Before calling a reviewer, make every applicable validator pass with exit code `
 - Flashcards: `python3 <study-stack>/tools/check_cards.py check <cards.md>`
 - Vault records: `python3 <study-stack>/tools/check_vault.py --root <vault-root>`
 
-## 2. Capture Real Visual Evidence (Mandatory for Visual / Print Materials)
+## 2. Capture Real Visual Evidence (Required Whenever Browser / Render Tools Exist)
 
 - **Interactive HTML**: capture desktop light (`1280px`), desktop dark (`1280px`), mobile (`390px`), Step-0 locked state, unlocked derivation step, and broken boundary-lab state.
 - **Printable PDFs**: run `tools/print_lecture.py --png <dir>` (or `pdftoppm`) and inspect every output page for clipping, orphan headings, blank pages, and `.lab-print-pair` rendering.
+- **Environment fallback (no silent pass)**: if the host client (e.g., WorkBuddy) has no headless browser/screenshot tool available, never claim visual checks passed—explicitly report `Visual screenshot check: NOT RUN (host lacks browser capture)` in the delivery receipt and ask the user to open the HTML locally to inspect light/dark/mobile layouts.
 
 ## 3. Dispatch Independent Read-Only Reviewer
 
@@ -32,4 +33,4 @@ Invoke a separate read-only subagent using `agents/study-reviewer.md` and pass:
 ## 4. Handle Findings Honestly
 
 - Fix all blocking findings and re-check modified areas.
-- Never silently downgrade review rigor; if independent review could not run due to environment limits, report the exact inspection gap explicitly in the delivery receipt.
+- Never silently downgrade review rigor; if browser screenshot capture or independent read-only subagent review could not run due to host environment limits, report the exact inspection gap explicitly in the delivery receipt and ask the user to inspect locally or run a fresh review session.

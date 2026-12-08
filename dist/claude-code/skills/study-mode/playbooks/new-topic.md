@@ -12,5 +12,5 @@ Copy these steps verbatim into your active task list:
 6. Score the probe by building block:
    - **Passed route + boundary premise cleanly**: log *"Prior route verified (mixed transfer pending)"* in the subject ledger; skip basic conceptual lectures and do not open a weakness item.
    - **Blocked, lucky guess without rationale, or missed boundary**: open a weakness item (`0/5` or `1/5`) and invoke `skills/micro-lesson/SKILL.md` for the highest-leverage blocker only (5–10 min single-point interactive lesson).
-7. Run deterministic checks (`tools/build_lecture.py --check` if HTML created, `tools/check_vault.py` if vault edited) and dispatch independent read-only review (`agents/study-reviewer.md`) for newly authored diagrams or lessons.
+7. Run deterministic checks (`tools/build_lecture.py --check` if HTML created, `tools/check_vault.py` if vault edited) and dispatch independent read-only review (`agents/study-reviewer.md`) for newly authored diagrams or lessons (or explicitly report the exact review gap per `skills/review-material/SKILL.md` if the host client cannot spawn read-only subagents).
 8. Summarize delivered items, skipped basics with rationale, and the next scheduled delayed transfer check (respecting configured `rest_weekdays`).

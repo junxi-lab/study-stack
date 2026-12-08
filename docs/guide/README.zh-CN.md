@@ -9,7 +9,7 @@
 1. **[第 1 章：5 分钟安装与私有学习库结构](01-quickstart.zh-CN.md)**
    - 公开技能仓与个人学习文件夹如何分开放置；
    - `init_vault.py` 生成的每个文件（`study.config.json`、`weakness-ledger.md`、`profile.md`、`ledger.md`、`log.md`、`lessons/`）各管什么；
-   - Claude Code、Cursor、Codex、Antigravity 的具体加载命令与第一次对话示例。
+   - Claude Code、Cursor、Codex、Antigravity 与腾讯 WorkBuddy 的具体加载命令与第一次对话示例。
 2. **[第 2 章：从一晚真实学习看 Skills 如何配合（附 0–5 分量表与 12 条原则）](02-anti-fluency-loop.zh-CN.md)**
    - 按“开新章探底 → 拍作业找第一处错步 → 单页互动微课 → 90 秒闪测破冰与跨日完整题销号”串联全流程；
    - `0/5` 到 `5/5` 各档分数的判定依据与真实案例；
