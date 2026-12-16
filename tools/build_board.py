@@ -28,7 +28,10 @@ import check_vault  # noqa: E402
 WEEKDAY_SHORT = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 WEEKDAY_ZH = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 WEEKDAY_ZH_CHAR = ("一", "二", "三", "四", "五", "六", "日")
-LOG_ENTRY_RE = re.compile(r"^- \**(\d{4}-\d{2}-\d{2})\**[:：]?\s*(.+)$")
+EMPTY_ANCHOR = r"""<a\s+id\s*=\s*(?:"[^"]+"|'[^']+')\s*>\s*</a>"""
+LOG_ENTRY_RE = re.compile(
+    r"^-\s+(?:" + EMPTY_ANCHOR + r"\s*)*\**(\d{4}-\d{2}-\d{2})\**[:：]?\s*(.+)$"
+)
 PALETTE = ("#174EA6", "#B92D28", "#176B45", "#8A5900", "#6B3FA0", "#0E7490")
 
 _BOARD_UI = {
@@ -158,7 +161,7 @@ class LogEvent:
 
 
 def _strip_md(text: str) -> str:
-    text = re.sub(r"<a id=\"[^\"]+\"></a>", "", text)
+    text = re.sub(EMPTY_ANCHOR, "", text)
     text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     return text.replace("**", "").replace("`", "").strip()
 

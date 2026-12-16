@@ -30,6 +30,29 @@ class BuildBoardTests(unittest.TestCase):
         self.assertIn("Rest: Sun", html_text)
         self.assertIn("Toggle Light / Dark", html_text)
 
+    def test_log_anchor_before_date_counts_as_latest_activity(self):
+        vault = self.tmp / "vault"
+        shutil.copytree(REPO_ROOT / "examples" / "self-learner-vault", vault)
+        (vault / "calculus" / "log.md").write_text(
+            '- 2026-12-04: Earlier entry.\n'
+            '- <a id="probe"></a>2026-12-05：复测。\n'
+            "-  <a id='extra'></a> **2026-12-03**: Earlier probe.\n"
+            '- 2026-12-02：<a id="after"></a>首答。\n'
+            '- <a id="2026-12-07"></a> See 2026-12-06.\n'
+            '- <a id="invalid"></a>2026-02-30: Invalid.\n',
+            encoding="utf-8",
+        )
+        data = build_board.parse_vault_data(vault, as_of=date(2026, 12, 5))
+        subject = next(s["name"] for s in data["config"]["subjects"] if s["slug"] == "calculus")
+        self.assertEqual(data["subject_last_active"][subject], date(2026, 12, 5))
+        events = [(e.day, e.summary) for e in data["events"] if e.subject == subject]
+        self.assertEqual(events, [
+            (date(2026, 12, 5), "复测。"),
+            (date(2026, 12, 4), "Earlier entry."),
+            (date(2026, 12, 3), "Earlier probe."),
+            (date(2026, 12, 2), "首答。"),
+        ])
+
     def test_builds_chinese_board_from_chinese_headers_vault(self):
         vault = self.tmp / "zh-vault"
         (vault / "calculus").mkdir(parents=True, exist_ok=True)
