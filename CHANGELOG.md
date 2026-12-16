@@ -7,6 +7,12 @@ This project follows [Semantic Versioning](https://semver.org/):
 - **`0.3.x`** — Expanded human guide chapters, GitHub Actions CI, and skill evaluation suite.
 - **`1.0.0`** — First stable release after sustained multi-subject verification.
 
+## [0.2.6] - 2026-12-16
+
+### Fixed
+- The dashboard now counts log entries such as `- <a id="probe"></a>2026-12-05: Follow-up` when calculating recent activity and the latest log date for each subject. Rebuild `board.html` after upgrading. Existing logs need no changes.
+- Regression tests cover plain and bold dates, anchors before and after dates, English and Chinese punctuation, invalid calendar dates, and dates that appear only in anchor IDs or prose.
+
 ## [0.2.5] - 2026-12-08
 
 ### Added

@@ -1,8 +1,10 @@
-# StudyStack `v0.2.5`
+# StudyStack `v0.2.6`
 
 **Open-source agent skills to help students and self-learners study effectively with LLMs (for Claude Code, Cursor, Codex, Antigravity, and Tencent WorkBuddy).**
 
 [中文说明 (README.zh-CN.md)](README.zh-CN.md) · [Human Guide (3 Chapters)](docs/guide/README.md) · [中文使用指南](docs/guide/README.zh-CN.md) · [Try Interactive Lesson Demo](examples/demo-lecture-right-triangle-circles.html) · [Try Dashboard Demo](examples/self-learner-vault/board.html) · [Changelog](CHANGELOG.md)
+
+**v0.2.6** fixes a dashboard issue that skipped log entries with an HTML anchor before the date. Rebuild `board.html` after upgrading to restore the missing entries without editing your logs.
 
 ---
 
@@ -188,5 +190,5 @@ See **[Chapter 3 — The Trust Pyramid & Local Script Reference](docs/guide/03-t
 
 - **Bilingual study content & table headers**: Chat prompts, interactive HTML lessons (`lang="en"` or `lang="zh-CN"`), offline `board.html` dashboards, flashcards (Anki TSV, CSV, Markdown, and InkBrook `::` / `:::`), and vault Markdown headings/table headers work natively in both English and Chinese. Pass `--language zh-CN` to `init_vault.py` (or set `"language": "zh-CN"` in `study.config.json`) to scaffold Chinese section headings and table headers (`## 当前主攻池`, `| 编号 | 要会的动作 | 当前等级 | 最新证据与真源 | 下次怎么验 |`, `待定位`, `主攻1`, `并入 #NN`). Both `check_vault.py` and `build_board.py` accept English and Chinese headers seamlessly while keeping standard filenames (`weakness-ledger.md`, `profile.md`).
 - **Strict privacy boundary**: Keep your personal exam scans, grades, and daily logs in a separate private folder or private repository outside `study-stack`.
-- **Run all checks locally**: `npm test` runs all 49 Python unit tests, sample vault checks, and 187-file multi-harness link verification across `universal`, `claude-code`, `cursor`, and `workbuddy`.
+- **Run all checks locally**: `npm test` runs all 50 Python unit tests, sample vault checks, and 187-file multi-harness link verification across `universal`, `claude-code`, `cursor`, and `workbuddy`.
 - **Acknowledgments & License**: Architecture inspired by Lauren Tan's ([`@poteto`](https://github.com/poteto)) `pstack` and `brainmaxxing`. Released under the [MIT License](LICENSE).
