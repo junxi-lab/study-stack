@@ -4,8 +4,23 @@ All notable changes to **StudyStack** are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/):
 
 - **`0.2.x`** — Hardening, bug fixes, and real-world multi-subject canary validation.
-- **`0.3.x`** — Expanded human guide chapters, GitHub Actions CI, and skill evaluation suite.
+- **`0.3.x`** — New lessons, cross-session planning and behavioral checks.
 - **`1.0.0`** — First stable release after sustained multi-subject verification.
+
+## [0.3.0] - 2026-12-24
+
+### Added
+- Start or resume a chapter through `/study-mode`. The new `new-lesson` skill moves from a brief probe to a worked example, faded practice, closed-book recall and delayed transfer.
+- `tools/lesson_plan.py` reads per-block `@lesson` entries and the active focus pool. It accounts for rest days, shared daily capacity, duplicate weakness IDs and deadlines. It writes no records and sends no notifications.
+- The [English guide](docs/guide/02-anti-fluency-loop.md) and [Chinese guide](docs/guide/02-anti-fluency-loop.zh-CN.md) include a two-session example. Regression tests exercise lesson decisions, scheduling, student materials and the extracted WorkBuddy bundle.
+
+### Changed
+- Syllabus coverage guides the probe. Only demonstrated knowledge can exempt a block. A pre-instruction miss selects teaching without creating a weakness or changing a grade.
+- The dashboard excludes scheduling metadata from activity and evidence summaries. Keep the normal dated log entry for actual study.
+
+### Upgrade
+- Existing logs need no migration. New structured entries enable automatic resumption. Without them, the tutor consults earlier evidence.
+- Build and print checks now reject embedded independent answer keys. Move those answers to a separate teacher file before rebuilding an older lesson. Only the faded step may include feedback for that step. See the [demo teacher key](examples/demo-lecture-right-triangle-circles-key.md).
 
 ## [0.2.6] - 2026-12-16
 

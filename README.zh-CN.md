@@ -1,10 +1,10 @@
-# StudyStack `v0.2.6`
+# StudyStack `v0.3.0`
 
 **帮助学生和自学者高效利用大模型学习的开源技能套件（适用于 Claude Code、Cursor、Codex、Antigravity、腾讯 WorkBuddy）。**
 
 [English README](README.md) · [中文使用指南（3 章）](docs/guide/README.zh-CN.md) · [English Guide](docs/guide/README.md) · [点开试玩：互动讲义样板](examples/demo-lecture-right-triangle-circles.html) · [点开试玩：学习看板样板](examples/self-learner-vault/board.html) · [版本记录](CHANGELOG.md)
 
-**v0.2.6** 修复了看板漏读日期前带 HTML 锚点的日志的问题。升级后重新生成 `board.html` 即可恢复遗漏的记录，无需修改原日志。
+**v0.3.0** 新增新课教学、跨日续课和每日复测排程。旧日志可以继续用。旧讲义若内嵌独立题答案，请先把答案移到单独的教师文件，再构建或打印。[查看上课与续课示例](docs/guide/02-anti-fluency-loop.zh-CN.md)
 
 ---
 
@@ -91,7 +91,7 @@ python3 tools/init_vault.py \
 
 ## 全套 Skills 详解：每个技能管什么、具体怎么用？
 
-借鉴 `@poteto` 的 `pstack` 架构，StudyStack 平时只让总入口 **`/study-mode`** 常驻上下文（省流量、不把提示词塞爆），其余 9 个专项技能默认静默（`disable-model-invocation: true`），命中任务时才按需加载。
+借鉴 `@poteto` 的 `pstack` 架构，StudyStack 平时只让总入口 **`/study-mode`** 常驻上下文（省流量、不把提示词塞爆），其余 10 个专项技能默认静默（`disable-model-invocation: true`），命中任务时才按需加载。
 
 平时你只要在学习文件夹里对 AI 说 **`/study-mode + 你想做的事`**（Claude Code 里写 `/study-stack:study-mode`）：
 
@@ -108,12 +108,20 @@ python3 tools/init_vault.py \
 
 ---
 
-### 2. 日常学习四步核心技能
+### 2. 日常学习核心技能
 
 #### `micro-probe` — 新章 3 分钟看图选路探底
-- **功能**：开新课前不做半小时摸底卷，也不从零听长课。把新章拆成 3–5 个核心积木，每题给干净原图、限时 ≤45 秒，只问**第一步选什么关系 + 改哪个条件公式会失效**（如果涉及全英文学科如 IGCSE/AP，先出术语卡过完词义再测；双轨重叠科目按 `A 已覆盖 / B 补差集 / C 全新` 分级）。探底秒过的部分直接跳过基础课，只给卡住的地方排微课。
+- **功能**：开新课前不做半小时摸底卷，也不从零听长课。把新章拆成 3–5 个核心积木，每题给干净原图、限时 ≤45 秒，只问**第一步选什么关系 + 改哪个条件公式会失效**（如果涉及全英文学科如 IGCSE/AP，先出术语卡过完词义再测；双轨重叠科目按 `A 已覆盖 / B 补差集 / C 全新` 分级）。探底秒过的部分直接跳过基础课，只给卡住的地方排微课。课程覆盖不能作为免讲依据。
 - **怎么用**：
   > `/study-mode` 下周学校要讲《圆与切线长定理》，先给我出 3 分钟探底题，看看哪些基础我已经会了。
+
+#### `new-lesson` — 从零学新课与跨日续课
+
+先摸底，再按缺口示范、让学生补完例题，最后合书讲清条件。下一次学习时先回忆，再打乱题型独立作答。现场上课会等学生回答。家长备课可以分开拿到学生任务和核对要点。
+
+> `/study-mode` 从零教我力矩。今天有 20 分钟，明天休息。下次从上次停下的地方继续。
+
+> `/study-mode` 今天还有 20 分钟，按到期复测和主攻池安排，先别出题。
 
 #### `diagnose-work` — 高清读图核验与“首断步”三路分流
 - **功能**：批改做完的练习或手写试卷照片。对照片强制核对原始高清裁图、逐题抄录可见笔迹、红笔扣分独立加总（不凑卷头分，看不清的字标 `待核` 不瞎判错）。顺着推理链找**第一处出错步骤（First Break）**（后面受前步错数牵连的步骤标“受阻未测”不重复记账），分三路处理：
@@ -128,7 +136,7 @@ python3 tools/init_vault.py \
   1. **第 0 步先猜门禁**：干净原图配 2–3 个直觉选项，选完看误区纠偏才解锁第 1 步；
   2. **视觉拆条先于代数**：用按比例对齐的色条先把数量关系看明白，再写方程；
   3. **边界破坏滑块实验**：亲手拖动条件滑块观察结论何时失效（内置打印用双态静态图）；
-  4. **半步填空 + 1–2 道零剧透变式题**：空白点阵作答区、折叠答案，经 `build_lecture.py` 自动防剧透检查。
+  4. **半步填空 + 1–2 道零剧透变式题**：空白点阵作答区、独立题另附教师答案，经 `build_lecture.py` 自动防剧透检查。
 - **怎么用**：
   > `/study-mode` 我总是分不清直角三角形外接圆半径和内切圆半径怎么求，给我做一页互动讲义。
 
@@ -167,13 +175,13 @@ python3 tools/init_vault.py \
 
 ---
 
-## 8 套自动剧本（Playbooks）与 9 个本地工具（Tools）
+## 8 套自动剧本（Playbooks）与 10 个本地工具（Tools）
 
 输入 `/study-mode` 后，总入口会自动匹配下面 8 套剧本之一，并调用 `tools/` 里的零依赖 Python 脚本把关：
 
 | 你的场景 | 自动匹配的剧本 (`skills/study-mode/playbooks/`) | 串联的核心技能与检查脚本 |
 |---|---|---|
-| 开新章节或新模块 | `new-topic.md` | `micro-probe` → `memory-cards` → `micro-lesson` → `build_lecture.py` |
+| 开新章节或新模块 | `new-topic.md` | `new-lesson` → `micro-probe` → `micro-lesson` → `drill-and-verify` |
 | 批改作业、试卷照片或错题 | `diagnose-work.md` | `diagnose-work` → `memory-cards` → `micro-lesson` → `study-finish` |
 | 某道题卡住或概念混淆 | `explain-concept.md` | `micro-lesson` → `review-material`（`check_svg.py` + 独立审稿） |
 | 出 90 秒闪测或周日批量口袋纸 | `flash-and-pocket.md` | `drill-and-verify` → `review-material` → `print_lecture.py` |

@@ -9,7 +9,7 @@
    - Zero .predict-gate or .predict-opt leaked inside independent practice (.quiz / .q-card / .faded-card)
    - Every .boundary-lab.has-print-pair must contain .lab-print-pair with >=2 .lab-print-card fallbacks
    - Zero raw transform= attributes inside <svg> elements (coordinates must be computed directly)
-   - Every <details class="ans"> must have a non-empty <summary>
+   - Only faded steps may include answer keys, with a non-empty <summary> for details.ans
 
 Pure Python standard library. Exit code 0 = clean; 1 = blocking lint errors with Fix hints.
 """
@@ -46,6 +46,7 @@ class LectureLinter(HTMLParser):
         self.in_svg = 0
         self.boundary_labs: list[dict] = []
         self.details_stack: list[dict] = []
+        self.summary_parts: list[str] = []
         self.capturing_summary = False
         self.meta: dict[str, str] = {}
 
@@ -80,6 +81,17 @@ class LectureLinter(HTMLParser):
                 "Fix: keep .predict-gate strictly in Section 01 teaching; practice must be unhinted."
             )
 
+        in_question = "q-card" in classes or any("q-card" in cls for _, cls in self.stack)
+        in_faded = any("faded-card" in cls for _, cls in self.stack)
+        if in_question or not in_faded:
+            if (classes & {"ans", "answer", "answer-key", "solution"}
+                    or "data-answer" in attr_map or "data-solution" in attr_map
+                    or ((tag == "details" or "final" in classes) and (in_practice or in_question))):
+                self.errors.append(
+                    f"Unexpected answer key in <{tag}>. Fix: keep transfer solutions outside "
+                    "the student HTML. Only .faded-card may include feedback for its own step."
+                )
+
         if in_practice and tag in {"input", "textarea"}:
             if attr_map.get("placeholder", "").strip():
                 self.errors.append(
@@ -104,7 +116,8 @@ class LectureLinter(HTMLParser):
         if tag == "details" and "ans" in classes:
             self.details_stack.append({"depth": len(self.stack) + 1, "summary_text": ""})
 
-        if tag == "summary" and self.details_stack:
+        if tag == "summary":
+            self.summary_parts.clear()
             self.capturing_summary = True
 
         if tag not in self.VOID_TAGS:
@@ -116,11 +129,19 @@ class LectureLinter(HTMLParser):
             self.in_svg -= 1
 
     def handle_data(self, data: str) -> None:
+        if data.strip() and self._in_practice() and any(tag == "textarea" for tag, _ in self.stack):
+            self.errors.append("Practice textarea has pre-filled text. Fix: leave it blank.")
+        if self.capturing_summary:
+            self.summary_parts.append(data)
         if self.capturing_summary and self.details_stack:
             self.details_stack[-1]["summary_text"] += data
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "summary":
+            if not any("faded-card" in cls for _, cls in self.stack) and re.search(
+                r"answer|solution|\bcheck\b|答案|解析|核对|解答|自测", "".join(self.summary_parts), re.I
+            ):
+                self.errors.append("Unexpected answer key in summary. Fix: use a separate teacher key.")
             self.capturing_summary = False
         if tag == "svg" and self.in_svg > 0:
             self.in_svg -= 1
@@ -139,7 +160,7 @@ class LectureLinter(HTMLParser):
                 if not det["summary_text"].strip():
                     self.errors.append(
                         "<details class='ans'> has an empty or missing <summary>. "
-                        "Fix: add a summary naming the exact question (e.g. 'Check Transfer 1 Answer')."
+                        "Fix: add a summary naming the exact question (e.g. 'Check Faded Step Answer')."
                     )
             if popped_tag == tag:
                 break

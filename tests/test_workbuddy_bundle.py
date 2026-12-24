@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -20,6 +21,24 @@ class WorkBuddyBundleTests(unittest.TestCase):
             text=True,
             check=False,
         )
+
+    def test_new_lesson_reachable_from_packaged_router(self):
+        for target in ("universal", "cursor", "claude-code", "workbuddy"):
+            with self.subTest(target=target):
+                if target == "workbuddy":
+                    root = WORKBUDDY_SKILL_DIR
+                    entry = root / "SKILL.md"
+                    playbook = "references/playbooks/new-topic.md"
+                    leaf = "references/skills/new-lesson.md"
+                else:
+                    root = REPO_ROOT / "dist" / target
+                    entry = root / "skills/study-mode/SKILL.md"
+                    playbook = "playbooks/new-topic.md"
+                    leaf = "skills/new-lesson/SKILL.md"
+                self.assertIn(playbook, entry.read_text(encoding="utf-8"))
+                route = (entry.parent / playbook).read_text(encoding="utf-8")
+                self.assertIn(leaf, route)
+                self.assertTrue((root / leaf).is_file())
 
     def test_single_skill_tree_structure_and_frontmatter(self):
         entry = WORKBUDDY_SKILL_DIR / "SKILL.md"
@@ -127,6 +146,16 @@ class WorkBuddyBundleTests(unittest.TestCase):
             ledger_text = (vault_dir / "maths" / "ledger.md").read_text(encoding="utf-8")
             self.assertIn("study-stack", ledger_text)
 
+            log = vault_dir / "maths" / "log.md"
+            log.write_text(
+                log.read_text(encoding="utf-8") + '\n- 2026-12-24: @lesson {"block":"反比例","event":"recall-pass","evidence":"独立复述","minutes":8}\n',
+                encoding="utf-8",
+            )
+            for day, actions in (("2026-12-25", []), ("2026-12-26", ["recall-then-mix"])):
+                plan = self._run_script(scripts_dir, "lesson_plan.py", "--root", str(vault_dir), "--as-of", day)
+                self.assertEqual(plan.returncode, 0, plan.stderr)
+                self.assertEqual([t["action"] for t in json.loads(plan.stdout)["today"]], actions)
+
             # 2. check_vault.py validates the newly initialized vault
             check_res = self._run_script(scripts_dir, "check_vault.py", "--root", str(vault_dir))
             self.assertEqual(check_res.returncode, 0, check_res.stdout + check_res.stderr)
@@ -155,6 +184,13 @@ class WorkBuddyBundleTests(unittest.TestCase):
                 "<script>%%LECTURE_JS%%</script></body></html>\n",
                 encoding="utf-8",
             )
+            rejected = self._run_script(scripts_dir, "build_lecture.py", str(src_html), "-o", str(out_html))
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("answer key", rejected.stdout + rejected.stderr)
+            self.assertFalse(out_html.exists())
+            src_html.write_text(src_html.read_text(encoding="utf-8").replace(
+                '<details class="ans"><summary>查看答案</summary><p>42</p></details>', ''
+            ), encoding="utf-8")
             build_res = self._run_script(scripts_dir, "build_lecture.py", str(src_html), "-o", str(out_html))
             self.assertEqual(build_res.returncode, 0, build_res.stdout + build_res.stderr)
             built_text = out_html.read_text(encoding="utf-8")

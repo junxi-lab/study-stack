@@ -7,7 +7,7 @@ cleanly on paper:
   - .stepper (figure.stage + .stepnav + [data-panel]) -> side-by-side step-by-step rows
   - .predict-gate -> static numbered choices (zero spoilers)
   - .lab.has-print-pair -> static dual-state valid/broken .lab-print-pair figures
-  - <details class="ans"> -> relocated to a dedicated final Answer Key page
+  - Guided step feedback moves to a separate final page
   - Light theme forced; theme toggle, step pager, sliders, and animations stripped
 
 Pure Python standard library (requires Google Chrome/Chromium; optional pdftoppm for --png).
@@ -21,6 +21,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+from build_lecture import lint_html
 
 CHROME_CANDIDATES = (
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -180,18 +182,13 @@ PRINT_JS = r"""
     else box.appendChild(list);
   });
 
-  // 2. Relocate answer <details> blocks to a dedicated final Answer Key page
-  const ansMatches = Array.from(document.querySelectorAll('details')).filter((d) => {
-    if (d.classList.contains('ans')) return true;
-    const sum = (d.querySelector('summary')?.textContent || '').toLowerCase();
-    return /answer|check|答案|核对|自测/.test(sum);
-  });
+  const ansMatches = Array.from(document.querySelectorAll('.faded-card details.ans'));
 
   if (ansMatches.length) {
     const sheet = document.createElement('section');
     sheet.className = 'print-answer-sheet';
     const heading = document.createElement('h2');
-    heading.textContent = isZh ? '参考答案（先独立作答再核对）' : 'Answer Key (Attempt Independently First)';
+    heading.textContent = isZh ? '带练步骤核对' : 'Guided Step Feedback';
     sheet.appendChild(heading);
 
     ansMatches.forEach((d, i) => {
@@ -244,8 +241,11 @@ def inject_print_harness(html_text: str) -> str:
 
 
 def render_pdf(src_html: Path, out_pdf: Path, chrome_bin: str | None = None, keep_print_html: bool = False, png_dir: Path | None = None) -> Path:
-    chrome = find_chrome(chrome_bin)
     raw = src_html.read_text(encoding="utf-8")
+    errors = lint_html(raw)
+    if errors:
+        raise ValueError("Student HTML failed preflight: " + " ".join(errors))
+    chrome = find_chrome(chrome_bin)
     expanded = inject_print_harness(raw)
 
     out_pdf.parent.mkdir(parents=True, exist_ok=True)

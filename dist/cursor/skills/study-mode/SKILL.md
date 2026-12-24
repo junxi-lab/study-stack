@@ -1,6 +1,6 @@
 ---
 name: study-mode
-description: Use for structured AI-assisted learning workflows: starting a new topic with a 3-minute probe, diagnosing completed work or photos for the first break, generating single-point interactive micro-lessons, closing a study session with 0-5 mastery updates, or running weekly vault hygiene. Steps aside automatically for quick factual questions.
+description: Use for structured AI-assisted learning workflows including daily planning (今天学什么、安排复测), teaching or resuming a new chapter (学新课、从零教、继续新课) or running a 3-minute probe, diagnosing completed work or photos for the first break, generating single-point interactive micro-lessons, closing a study session with 0-5 mastery updates, or running weekly vault hygiene. Steps aside automatically for quick factual questions.
 ---
 
 # Study Mode (Central Learning Router)
@@ -19,8 +19,10 @@ When a real learning task begins:
 
 1. **Locate state without context bloat.** Check whether `study.config.json` exists in the workspace root.
    - Missing? Invoke `skills/setup-study/SKILL.md` first.
-   - Present? Read `study.config.json`, then inspect only the active focus pool and relevant subject using `python3 <study-stack>/tools/read_vault.py` (`--outline`, `--section`, `--item`). Never dump full history logs into context.
-2. **Match exactly one playbook** from the routing table below and read it completely.
+   - Present? Read `study.config.json`. Expand a leading `~` in a configured engine path before joining paths. Inspect only the active focus pool and relevant subject using `python3 <study-stack>/tools/read_vault.py <file>` (no flags for outline, `--section <heading>` or `--item <id>` for details). Never dump full history logs into context.
+   - For daily planning, continuation and due reviews run `python3 <study-stack>/tools/lesson_plan.py --root .` from the vault first. Pass `--minutes N` for the remaining time after other commitments and the sleep cutoff. Use `--as-of YYYY-MM-DD` for a requested planning date. A rest day or exhausted budget means no new work. Do not add deferred items back. Resolve blocked items explicitly. Reconcile identical tasks with existing local schedules once by weakness ID or evidence. Use the latest observation for the lesson date and flag conflicting older commitments. Dates are proposals. Focus-only tasks default to 10 minutes. Check the estimate against the actual task. Do not print private evidence to the learner.
+   - For a plan alone, report today's actions and times, later items and conflicts, then stop without writing or teaching. For a requested session, route the selected action below. Use the source line to resume. Never replace an explicit topic with a different due item.
+2. **Match exactly one playbook** from the routing table below and read it completely. Resolve playbook paths relative to this entry file and leaf paths relative to the engine or bundle root.
 3. **Copy the playbook's numbered steps verbatim into your active task/todo list** before authoring materials or updating records.
    - Step 1 of every run is reviewing the inline **Pedagogical Principles Index** below.
    - Any omitted step must remain visible in the task list as `skip: <specific reason>`—never drop a step silently.
@@ -30,8 +32,8 @@ When a real learning task begins:
 
 | Trigger Branch | Playbook | Core Leaf Skills |
 |---|---|---|
-| Starting a new chapter, topic, or unfamiliar module | `playbooks/new-topic.md` | `micro-probe`, `memory-cards`, `micro-lesson` |
-| Reviewing completed exercises, exam photos, or errors | `playbooks/diagnose-work.md` | `diagnose-work`, `memory-cards`, `micro-lesson`, `study-finish` |
+| Teaching or resuming a new lesson, chapter or course, or giving or scoring a pre-instruction probe | `playbooks/new-topic.md` | `new-lesson`, `micro-probe`, `memory-cards`, `micro-lesson` |
+| Reviewing completed exercises, exam photos, or errors except initial probes | `playbooks/diagnose-work.md` | `diagnose-work`, `memory-cards`, `micro-lesson`, `study-finish` |
 | Learner says "I'm stuck" or repeats a known misconception | `playbooks/explain-concept.md` | `micro-lesson`, `review-material` |
 | Authoring 90s flash drills or weekly half-page pocket sheets | `playbooks/flash-and-pocket.md` | `drill-and-verify`, `review-material` |
 | Verifying `3/5` items for `4/5` full-task mastery graduation | `playbooks/mastery-graduation.md` | `drill-and-verify`, `diagnose-work`, `study-finish` |
@@ -61,6 +63,7 @@ Load the full `skills/<name>/SKILL.md` file whenever a decision hits a hard edge
 
 Because leaf skills set `disable-model-invocation: true` to avoid context bloat, pass explicit relative paths when delegating to subagents:
 - `skills/setup-study/SKILL.md`
+- `skills/new-lesson/SKILL.md`
 - `skills/micro-probe/SKILL.md`
 - `skills/diagnose-work/SKILL.md`
 - `skills/micro-lesson/SKILL.md`

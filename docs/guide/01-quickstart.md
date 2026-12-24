@@ -115,7 +115,7 @@ WorkBuddy works best with a single self-contained skill folder (`SKILL.md` + `sc
 
 Open `my-study-vault` in WorkBuddy and invoke the **`study-stack`** skill in plain language (e.g., *"Use study-stack to run a 3-minute micro-probe on the Mean Value Theorem"*). All Python validators (`<skill-dir>/scripts/*.py`) and HTML/config templates (`assets/templates/`) resolve automatically from inside the skill folder.
 
-In multi-skill hosts (Claude Code, Cursor, Codex, Antigravity), only `study-mode` appears in the slash menu while the 9 leaf skills and 12 principles load on demand, calling validators from `dist/<target>/tools/` or `study-stack/tools/`. In WorkBuddy, only the single `study-stack` skill registers, loading everything on demand from its bundled `references/` and `<skill-dir>/scripts/`.
+In multi-skill hosts (Claude Code, Cursor, Codex, Antigravity), only `study-mode` appears in the slash menu while the 10 leaf skills and 12 principles load on demand, calling validators from `dist/<target>/tools/` or `study-stack/tools/`. In WorkBuddy, only the single `study-stack` skill registers, loading everything on demand from its bundled `references/` and `<skill-dir>/scripts/`.
 
 ---
 

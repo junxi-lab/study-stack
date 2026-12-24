@@ -12,7 +12,7 @@ Fight the **fluency illusion**: one focused bottleneck per lesson, visual intuit
 
 - **One bottleneck only** (5–10 minutes reading + practice; fits inside the learner's daily time budget).
 - **Strict lesson-reuse boundary (never substitute an old problem for a new miss or repeat error)**:
-  - When reviewing a **newly submitted missed problem/worksheet**, or when the learner **repeats an error after already seeing an earlier lesson**, and a lesson entry is needed (still respecting flashcard-only memorization gaps, verified slips, blank-attempt micro-probes, and syllabus-overlap exemptions), author the new micro-lesson around **the selected focus problem's actual diagram/prompt and every sub-break exposed on that problem**. Do not point the learner to an older problem's lesson under the same weakness ID as the primary entry (at most link the old page as secondary background, explicitly labeled as an earlier example).
+  - When reviewing a **newly submitted missed problem/worksheet**, or when the learner **repeats an error after already seeing an earlier lesson**, and a lesson entry is needed (still respecting flashcard-only memorization gaps, verified slips, blank-attempt micro-probes, and independently verified prior knowledge), author the new micro-lesson around **the selected focus problem's actual diagram/prompt and every sub-break exposed on that problem**. Do not point the learner to an older problem's lesson under the same weakness ID as the primary entry (at most link the old page as secondary background, explicitly labeled as an earlier example).
   - Directly reusing an existing verified lesson section (+ 1–2 fresh transfer variants) is permitted **only** for standalone concept prep (no new missed submission) when that section covers **every** exposed sub-break and the learner has **verified unread status** (any previously delivered lesson without an explicit unread record counts as already seen).
 - Write in clear, target-level exam/working language—zero unexplained jargon, zero internal ledger IDs or tags leaked into student copy.
 - Never replace this lesson with a chain of leading Socratic hints that spoon-feed the construction.
@@ -34,7 +34,8 @@ Build a clean HTML source using `templates/lecture-v4/skeleton.html` and assembl
 5. **Section 03 — Faded Half-Step + 1–2 Unhinted Fresh Transfer Items**:
    - Optional 1 `.faded-card` (first half worked, final step left as a blank `.dot-pad`).
    - 1–2 `.q-card` transfer problems with changed numbers, diagram orientation, or context—never verbatim recall of the worked example.
-   - Every student answer area uses pure white space or `.dot-pad` (zero `placeholder`, zero pre-filled text, zero pre-drawn auxiliary lines). Wrap answers in `<details class="ans">`.
+   - Every student answer area uses pure white space or `.dot-pad` (zero `placeholder`, zero pre-filled text, zero pre-drawn auxiliary lines).
+   - Only the faded step may show its own feedback in `<details class="ans">` inside `.faded-card`. Keep transfer solutions in a separate teacher key. Never embed them anywhere in student HTML, including hidden elements, attributes, comments or scripts.
 6. **Takeaway End Card (`.end-card`)**: 2 crisp sentences to carry out the door + clear reminder that delayed unhinted transfer (2–3 days later) proves real mastery.
 
 ## 3. Build, Lint & Visual Verification (Mandatory)
@@ -43,6 +44,6 @@ Build a clean HTML source using `templates/lecture-v4/skeleton.html` and assembl
    ```bash
    python3 <study-stack>/tools/build_lecture.py <lesson.src.html> -o <lesson.html>
    ```
-   Fix all blocking errors (`placeholder` in practice inputs, `.predict-gate` inside `.quiz`, missing `.lab-print-pair`, raw SVG `transform=`) until exit code is `0`.
-2. Render and inspect real screenshots at desktop light (`1280px`), desktop dark (`1280px`), and mobile (`390px`), testing the Step-0 prediction gate, step reveals, boundary lab states, and collapsible answers. If the host client cannot capture screenshots, never certify visual correctness—explicitly report the gap and instruct the user to verify the HTML in a browser.
+   Fix all blocking errors (`placeholder` in practice inputs, `.predict-gate` inside `.quiz`, embedded transfer answers, missing `.lab-print-pair`, raw SVG `transform=`) until exit code is `0`.
+2. Render and inspect real screenshots at desktop light (`1280px`), desktop dark (`1280px`), and mobile (`390px`), testing the Step-0 prediction gate, step reveals, boundary lab states, and faded feedback. Inspect the full source for transfer answers that structural lint cannot recognize. If the host client cannot capture screenshots, never certify visual correctness—explicitly report the gap and instruct the user to verify the HTML in a browser.
 3. Submit the finished HTML and screenshots to `agents/study-reviewer.md` before student handoff (or report the exact review gap honestly if the host client cannot spawn an independent read-only subagent).

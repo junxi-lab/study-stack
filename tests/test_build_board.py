@@ -30,6 +30,17 @@ class BuildBoardTests(unittest.TestCase):
         self.assertIn("Rest: Sun", html_text)
         self.assertIn("Toggle Light / Dark", html_text)
 
+    def test_lesson_metadata_does_not_count_as_another_session_or_publish_evidence(self):
+        vault = self.tmp / "vault"
+        shutil.copytree(REPO_ROOT / "examples" / "self-learner-vault", vault)
+        (vault / "calculus" / "log.md").write_text(
+            '- 2026-12-05: @lesson {"block":"chain rule","event":"untested","minutes":10,"evidence":"private key"}\n'
+            '- 2026-12-04: First attempt.\n', encoding="utf-8")
+        data = build_board.parse_vault_data(vault, date(2026, 12, 5))
+        self.assertNotIn("private key", build_board.render_board_html(data))
+        subject = next(s["name"] for s in data["config"]["subjects"] if s["slug"] == "calculus")
+        self.assertEqual(data["subject_last_active"][subject], date(2026, 12, 4))
+
     def test_log_anchor_before_date_counts_as_latest_activity(self):
         vault = self.tmp / "vault"
         shutil.copytree(REPO_ROOT / "examples" / "self-learner-vault", vault)

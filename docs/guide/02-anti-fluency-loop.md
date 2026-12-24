@@ -14,7 +14,24 @@ Instead of waiting for a bad quiz score or running a slow 30-minute placement te
 2. Each item shows a clean figure and takes under 45 seconds without end-of-problem arithmetic, asking two things:
    - What is your first move or core equation?
    - Change one condition so this rule stops holding—what breaks?
-3. **Routing**: Blocks answered cleanly with valid reasoning are logged in `<subject>/ledger.md` and skip the introductory lecture; missed or guessed blocks open an item in `weakness-ledger.md` and queue a focused lesson.
+3. Stop after the requested probe or its findings. Untaught content or an unanswered probe alone does not establish a weakness.
+4. For instruction, `new-lesson` skips demonstrated knowledge, models one example and fades support on another. Compare closed-book recall against the source. Resume with recall and unhinted transfer after sleep.
+
+### Continue a lesson on another day
+
+Start on Thursday with a short request.
+
+> /study-mode Teach me moments from scratch. I have 20 minutes. Ask one question and wait for me.
+
+Even if the syllabus covers levers, check whether the learner can explain why pushing a door near its handle helps. Teach the missing idea if needed. Preserve the first attempt, assistance and correction in the subject log. When authorized, the tutor adds an `@lesson` line below the log heading. The dashboard counts the study entry only.
+
+On the next study day, ask for a plan.
+
+> /study-mode I have 15 minutes. Check due reviews and resume where we stopped.
+
+If the learner completed closed-book recall on Thursday and rests on Friday, Saturday is the earliest follow-up. Start with unaided recall, then mix problem types. The [planner](03-trust-pyramid.md) combines lessons with the active focus pool. It estimates 10 minutes for focus-only tasks and flags work that cannot fit before a deadline. It runs on request and sends no notifications.
+
+Older logs need no conversion. Without structured entries the tutor checks earlier attempts. A delivered worksheet alone leaves the first attempt pending.
 
 ---
 
@@ -37,7 +54,7 @@ I learned the hard way why Socratic hint chains backfire: twenty mini-questions 
 1. **Step-0 Predict Gate (`.predict-gate`)**: Clean diagram + 2–3 intuition choices that address misconceptions before unlocking Step 1;
 2. **Visual Strip (`.visual-strip`)**: Aligned proportional color bars exposing the structural relationship before algebra;
 3. **Boundary-Breaking Lab (`.boundary-lab`)**: Live slider/toggle flipping between `Valid ✓` and `Breaks ✗` (paired with static `.lab-print-pair` figures for paper printing);
-4. **Faded Step (`.faded-card`) + 1–2 Fresh Transfer Items (`.q-card`)**: Blank dot-grid pads and folded `<details>` solutions.
+4. **Faded Step (`.faded-card`) + 1–2 Fresh Transfer Items (`.q-card`)**: Blank dot-grid pads with a separate transfer key.
 
 Before handoff, `review-material` runs the deterministic linters, captures desktop light/dark and mobile screenshots, and dispatches the read-only `agents/study-reviewer.md` subagent.
 

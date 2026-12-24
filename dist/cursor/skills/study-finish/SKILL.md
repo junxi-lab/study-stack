@@ -29,6 +29,8 @@ Use only these 7 exact states in `weakness-ledger.md` (no fuzzy qualifiers like 
 
 ## 3. Single-Source Record Updates
 
+For a new lesson, resume or delayed check, use the block handoff in skills/new-lesson/SKILL.md in the same subject log. Do not duplicate a recorded event. Probe results and coverage tags never assign grades. Diagnose only confirmed post-instruction independent failures for possible weakness changes. Keep ongoing lesson events distinct from mastery ratings.
+
 1. **Raw Evidence -> `<subject>/log.md`**: prepend dated entries (`- YYYY-MM-DD: ...`); never rewrite historical lines (append explicit correction notes if fixing an earlier misread).
 2. **Current Snapshot -> `<subject>/profile.md`**: keep concise pointers (`<= limits.snapshot_max_chars`, default `180` in `study.config.json`) to `log.md` / `ledger.md`, pruning snapshots older than `snapshot_stale_days`.
 3. **Active State & Focus Pool -> `weakness-ledger.md`**:

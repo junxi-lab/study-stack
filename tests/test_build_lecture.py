@@ -15,6 +15,41 @@ class BuildLectureTests(unittest.TestCase):
         errors = build_lecture.lint_html(demo.read_text(encoding="utf-8"))
         self.assertEqual(errors, [])
 
+    def test_rejects_transfer_keys_even_outside_the_question(self):
+        key = '<details class="ans"><summary>Check</summary>42</details>'
+        card = '<div class="q-card">Question</div>'
+        for html in (
+            f'<div class="q-card">{key}</div>',
+            f'<div class="quiz">{card}{key}</div>',
+            f'<div class="quiz">{card}</div>{key}',
+            f'{card}<details><summary>核对答案</summary>42</details>',
+            '<div class="q-card"><span class="final">42</span></div>',
+            f'<section class="solution" hidden>42</section>{card}',
+            f'<div class="q-card"><div class="faded-card">{key}</div></div>',
+            '<div class="q-card"><details><summary>Check</summary>42</details></div>',
+            '<div class="q-card" data-answer="42"></div>',
+        ):
+            with self.subTest(html=html):
+                errors = build_lecture.lint_html(html)
+                self.assertTrue(any("answer key" in e for e in errors), errors)
+
+    def test_answer_in_textarea_or_detached_print_check(self):
+        for html in (
+            '<div class="q-card"><textarea>42</textarea></div>',
+            '<div class="q-card">6×7?</div><details><summary>Check</summary><p>42</p></details>',
+            '<details><summary>自测</summary>42</details>',
+        ):
+            with self.subTest(html=html):
+                self.assertTrue(build_lecture.lint_html(html))
+
+    def test_allows_faded_feedback_next_to_independent_question(self):
+        html = (
+            '<div class="quiz"><div class="faded-card">'
+            '<details class="ans"><summary>Check step</summary>42</details></div>'
+            '<div class="q-card"><div class="dot-pad"></div></div></div>'
+        )
+        self.assertEqual(build_lecture.lint_html(html), [])
+
     def test_rejects_placeholder_inside_practice_input(self):
         bad = '<div class="quiz"><div class="q-card"><input type="text" placeholder="Hint: use r=(a+b-c)/2"></div></div>'
         errors = build_lecture.lint_html(bad)

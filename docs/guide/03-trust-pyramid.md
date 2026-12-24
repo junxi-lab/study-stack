@@ -6,7 +6,7 @@ Borrowing Lauren Tan's ([`@poteto`](https://github.com/poteto)) **Trust Pyramid*
 
 ---
 
-## 1. `tools/` Reference (All 9 Scripts)
+## 1. `tools/` Reference (All 10 Scripts)
 
 Every script uses only the Python standard library. During `/study-mode` sessions, the AI runs them automatically; you can also invoke them directly to initialize a vault, export flashcards, or print an A4 lesson PDF:
 
@@ -15,9 +15,10 @@ Every script uses only the Python standard library. During `/study-mode` session
 | `init_vault.py` | Manually once at setup | Scaffolds a private study vault (`study.config.json`, `weakness-ledger.md`, and per-subject `profile.md`, `ledger.md`, `log.md`, `lessons/`) without overwriting existing files. |
 | `check_vault.py` | Automatically after ledger edits | Validates focus-pool caps (`<=5` total, `<=2` per subject), blocks target dates on rest days, flags `4/5` items left in active tables, and warns on `profile.md` snapshots older than 14 days.<br>`python3 tools/check_vault.py --root ../my-study-vault` |
 | `build_board.py` | Automatically at wrap-up | Reads `study.config.json`, `weakness-ledger.md`, and `<subject>/log.md` to build an offline progress dashboard (`board.html`).<br>`python3 tools/build_board.py --root ../my-study-vault` |
+| `lesson_plan.py` | Plan or resume | Run `python3 tools/lesson_plan.py --root ../my-study-vault --minutes 20` to merge lesson log entries with active focus, inspect deferrals and detect conflicts. Add `--subject maths` to filter. |
 | `read_vault.py` | Automatically during lookups | Extracts a single weakness ID (`--item 2`), Markdown section (`--section`), or stripped HTML text (`--text`) so long histories never flood context. |
 | `build_lecture.py` | Automatically when building HTML lessons | Assembles `.src.html` into a standalone offline `.html` file and blocks `placeholder` hints, prediction buttons inside quizzes, missing `.lab-print-pair` figures, or stale lessons older than `--source-date` (`STALE_LESSON_LINK`).<br>`python3 tools/build_lecture.py --check [--source-date YYYY-MM-DD] lesson.html` |
-| `print_lecture.py` | On demand for paper handouts | Uses local Chrome/Chromium to expand an interactive HTML lesson into a clean A4 PDF and moves all `<details class="ans">` solutions to a separate Answer Key page.<br>`python3 tools/print_lecture.py lesson.html` |
+| `print_lecture.py` | On demand for paper handouts | Uses local Chrome/Chromium to expand an interactive HTML lesson into a clean A4 PDF and moves only faded-step feedback to the last page. Keep independent answers in a separate file.<br>`python3 tools/print_lecture.py lesson.html` |
 | `figlib.py` & `_svg_geom.py` | Called when drawing geometry | Builds coordinate-exact SVGs with step visibility attributes (`data-steps`) and automatic label collision avoidance. |
 | `check_svg.py` | Automatically on SVG pages | Audits each step state for overlapping labels, line collisions, `viewBox` clipping, and disallowed SVG `transform` attributes.<br>`python3 tools/check_svg.py lesson.html` |
 | `check_cards.py` | Automatically after card creation / Manually for export | Validates Markdown flashcards for missing backs, unbalanced `$` math delimiters, and context-dependent prompts ("as shown above"), and exports to other formats. |

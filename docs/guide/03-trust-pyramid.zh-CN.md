@@ -6,7 +6,7 @@
 
 ---
 
-## 1. `tools/` 下 9 个脚本速查
+## 1. `tools/` 下 10 个脚本速查
 
 所有脚本仅依赖 Python 标准库。日常跑 `/study-mode` 时由 AI 自动调用；建库、导出卡片或打印纸质讲义时，你也可以直接运行：
 
@@ -15,9 +15,10 @@
 | `init_vault.py` | 建库时运行 1 次 | 创建私有学习文件夹（`study.config.json`、`weakness-ledger.md`、各科 `profile.md / ledger.md / log.md / lessons/`），默认不覆盖已有文件。 |
 | `check_vault.py` | AI 每次改台账后自动运行 | 校验全库：主攻池是否超 5 项（单科 ≤2 项）、目标日是否踩中休息日、`4/5` 已销号项是否仍留在活跃表、`profile.md` 快照是否超 14 天未更新。<br>`python3 tools/check_vault.py --root ../my-study-vault` |
 | `build_board.py` | AI 收尾时自动运行 | 读取 `study.config.json`、`weakness-ledger.md` 和各科 `log.md`，生成单文件离线进度看板 `board.html`。<br>`python3 tools/build_board.py --root ../my-study-vault` |
+| `lesson_plan.py` | 安排当天任务或续课 | 只读合并各科日志里的 `@lesson` 和主攻池。运行 `python3 tools/lesson_plan.py --root ../my-study-vault --minutes 20` 查看今天能做的任务、顺延日期和冲突。可加 `--subject maths` 限定学科。 |
 | `read_vault.py` | AI 查阅记录时自动运行 | 按弱项编号（`--item 2`）、章节标题（`--section`）或讲义纯文本（`--text`）精准读取片段，防止几万字历史撑爆上下文。 |
 | `build_lecture.py` | AI 制作讲义时自动运行 | 将 `.src.html` 组装成单文件离线 `.html`，并拦截练习框 `placeholder` 剧透、独立自测区混入预测按钮、漏写 `.lab-print-pair` 打印双态图，以及讲义日期早于新错卷 `--source-date` 的旧页顶替（`STALE_LESSON_LINK`）。<br>`python3 tools/build_lecture.py --check [--source-date YYYY-MM-DD] lesson.html` |
-| `print_lecture.py` | 需要纸质讲义时运行 | 调用本机 Chrome/Chromium 将互动讲义展开排成干净的 A4 PDF，并把所有 `<details class="ans">` 折叠答案移到末页答案页。<br>`python3 tools/print_lecture.py lesson.html` |
+| `print_lecture.py` | 需要纸质讲义时运行 | 调用本机 Chrome/Chromium 将互动讲义展开排成干净的 A4 PDF，并仅将带练步骤的反馈移到末页。独立题答案另存。<br>`python3 tools/print_lecture.py lesson.html` |
 | `figlib.py` & `_svg_geom.py` | AI 画几何图时调用 | 用精确几何坐标生成带分步显隐属性（`data-steps`）的 SVG 图，并自动计算文字标签避让位置。 |
 | `check_svg.py` | AI 生成含 SVG 页面后自动运行 | 分步检查 SVG 中是否存在文字重叠、压线、超出 `viewBox` 裁切或禁用的 `transform` 属性。<br>`python3 tools/check_svg.py lesson.html` |
 | `check_cards.py` | AI 生成记忆卡后自动运行 / 手动导出 | 检查记忆卡是否漏写反面、公式 `$` 是否闭合、题面是否含有“见上图”等依赖上下文的废话，并支持多格式导出。 |

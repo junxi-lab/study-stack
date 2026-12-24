@@ -4,11 +4,8 @@ Never waste 30 minutes on a giant placement test or lecture concepts the learner
 
 ## 1. Prerequisites Check (Zero Blind-Vocabulary Testing)
 
-- If the topic involves a second language, exam command words (e.g., `state` vs. `explain` vs. `show that`), or new symbols, deliver concise definition flashcards *before* running the probe.
-- If the learner runs overlapping tracks (e.g., local curriculum + IGCSE/AP/IB), classify subtopics first:
-  - **A (Covered)**: skip conceptual re-lecture; bridge vocabulary & exam conventions only.
-  - **B (Partial)**: probe and micro-teach only the delta.
-  - **C (Net-new)**: full probe and lesson loop.
+- Clear language barriers with neutral translations. If the definition or symbol meaning is itself being tested, withhold it until the attempt or mark the attempt assisted.
+- A (covered), B (partial) and C (new) describe curricula only. For A, sample familiar content first. For B, include both the prerequisite and the delta. For C, start from an accessible situation. For all three, skip a specific foundation only on an independent route, rationale and boundary in the current probe or matching prior work. Contradictory recent evidence reopens that block.
 
 ## 2. Author the Micro-Probe
 
@@ -21,10 +18,15 @@ Decompose the topic into **3–5 atomic building blocks**. For each block:
 
 ## 3. Score & Route Outcomes
 
-| Probe Outcome | Action |
+Return evidence per block. A probe never creates a weakness, changes a grade or triggers automatic card creation. End a probe-only request here. For instruction pass the following event to references/skills/new-lesson.md.
+
+| Observation | Event and next step |
 |---|---|
-| **Fast Pass** (route + rationale + boundary all right) | Log *"Prior route verified (mixed transfer pending)"* in `<subject>/ledger.md`. **Skip conceptual lecture and do not open a weakness item.** Keep premise flashcards and test later in mixed review. |
-| **Blocked, Lucky Guess without Rationale, or Missed Boundary** | Create flashcards for missing definitions/conditions immediately. Open a weakness item (`0/5` or `1/5`) in `weakness-ledger.md` and queue one 5–10 minute single-point lesson (`references/skills/micro-lesson.md`) for the highest-leverage blocker. |
+| Not administered or no reply | untested or probe-sent. Wait for the original attempt. |
+| Independent route, rationale and boundary all correct | route-pass. Skip only this foundation and verify later in mixed practice. |
+| Blocked, unsure, guessed, prompted or missed the condition | probe-miss. Teach the missing link first, even for A. |
+
+Use the original evidence when a probe is incomplete. Ask only for the missing part. Only a later, fresh, unaided failure after teaching can enter references/skills/diagnose-work.md for weakness review. Reuse an existing item when appropriate.
 
 ## 4. Verification Gate
 

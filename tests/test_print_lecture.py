@@ -22,6 +22,14 @@ class PrintLectureTests(unittest.TestCase):
         self.assertIn("studystack-print-css", injected)
         self.assertIn("studystack-print-js", injected)
 
+    def test_refuses_independent_answer_before_invoking_chrome(self):
+        src = self.tmp / "unsafe.html"
+        src.write_text('<div class="q-card"><details class="ans"><summary>Check</summary>42</details></div>')
+        out = self.tmp / "unsafe.pdf"
+        with self.assertRaisesRegex(ValueError, "Student"):
+            print_lecture.render_pdf(src, out, chrome_bin=str(self.tmp / "absent"))
+        self.assertFalse(out.exists())
+
     def test_renders_flagship_demo_to_valid_pdf(self):
         try:
             print_lecture.find_chrome()

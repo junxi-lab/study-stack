@@ -1,6 +1,6 @@
 # StudyStack Human Guide
 
-This three-chapter guide walks through setting up **StudyStack**, running all 10 skills and 12 principles in daily study sessions (whether studying independently like me or working alongside a parent or tutor), and using the zero-dependency Python check scripts.
+This three-chapter guide walks through setting up **StudyStack**, running all 11 skills and 12 principles in daily study sessions (whether studying independently like me or working alongside a parent or tutor), and using the zero-dependency Python check scripts.
 
 [中文版指南目录 (README.zh-CN.md)](README.zh-CN.md) · [Back to Main README (../../README.md)](../../README.md)
 
@@ -16,5 +16,5 @@ This three-chapter guide walks through setting up **StudyStack**, running all 10
    - Quick reference for all 12 pedagogical principles (`principle-*`).
 3. **[Chapter 3 — The Trust Pyramid & Local Script Reference](03-trust-pyramid.md)**
    - Why we moved from 100KB prompt warnings to zero-dependency Python validators;
-   - CLI cheat sheet for all 9 scripts in `tools/` (including Anki/InkBrook card export and A4 PDF printing);
+   - CLI cheat sheet for all 10 scripts in `tools/` (including Anki/InkBrook card export and A4 PDF printing);
    - Bilingual notes and recurring-mistake self-correction (`/study-correct`).

@@ -1,10 +1,10 @@
-# StudyStack `v0.2.6`
+# StudyStack `v0.3.0`
 
 **Open-source agent skills to help students and self-learners study effectively with LLMs (for Claude Code, Cursor, Codex, Antigravity, and Tencent WorkBuddy).**
 
 [中文说明 (README.zh-CN.md)](README.zh-CN.md) · [Human Guide (3 Chapters)](docs/guide/README.md) · [中文使用指南](docs/guide/README.zh-CN.md) · [Try Interactive Lesson Demo](examples/demo-lecture-right-triangle-circles.html) · [Try Dashboard Demo](examples/self-learner-vault/board.html) · [Changelog](CHANGELOG.md)
 
-**v0.2.6** fixes a dashboard issue that skipped log entries with an HTML anchor before the date. Rebuild `board.html` after upgrading to restore the missing entries without editing your logs.
+**v0.3.0** adds guided lessons, cross-session resumption and daily review planning. Existing logs still work. Before building or printing older lessons, move independent answers to a separate teacher file. [Try the two-session example](docs/guide/02-anti-fluency-loop.md)
 
 ---
 
@@ -91,7 +91,7 @@ Full setup steps and vault file layout are in **[Chapter 1 — 5-Minute Setup & 
 
 ## Every Skill Explained: What It Does & How to Use It
 
-Following `@poteto`'s `pstack` design, **`/study-mode`** is the single always-loaded entry point in your system prompt (zero context bloat). All 9 leaf skills set `disable-model-invocation: true` and stay unloaded until needed.
+Following `@poteto`'s `pstack` design, **`/study-mode`** is the single always-loaded entry point in your system prompt (zero context bloat). All 10 leaf skills set `disable-model-invocation: true` and stay unloaded until needed.
 
 In daily study, start your message with **`/study-mode` + what you want to do** (`/study-stack:study-mode` in Claude Code):
 
@@ -108,12 +108,20 @@ In daily study, start your message with **`/study-mode` + what you want to do** 
 
 ---
 
-### 2. Core Daily Study Loop (The Four Engines)
+### 2. Core Daily Study Loop
 
 #### `micro-probe` — 3-Minute Visual Route-Selection Probe
 - **What it does**: Before lecturing a new chapter, breaks the topic into 3–5 core building blocks. Each item uses a clean diagram and takes `<=45 seconds`, asking only **the first move/equation + one changed condition that makes the rule break** (clearing unfamiliar second-language terms via flashcards first, and tagging overlapping curricula as `A covered / B delta / C net-new`). Passed blocks skip the conceptual lecture completely.
 - **How to use**:
   > `/study-mode` My class starts tangent segments and incircles next week. Run a 3-minute micro-probe first so we skip what I already know.
+
+#### `new-lesson` — Teach or resume a chapter
+
+Probe prior knowledge, model one example, withdraw support and ask for closed-book recall. Resume after sleep with independent mixed practice. Live tutoring waits for answers. Companion preparation separates learner tasks from the teacher key.
+
+> `/study-mode` Teach me moments from scratch. I have 20 minutes today and tomorrow is a rest day.
+
+> `/study-mode` Plan my next 20 minutes from due reviews and active focus. No exercises yet.
 
 #### `diagnose-work` — High-Res Photo Verification & First-Break Triage
 - **What it does**: Grades typed drafts or photographed handwritten work without hallucination—inspecting high-res original crops, transcribing visible writing before judging, tallying visible red-ink marks independently without fudging totals, and marking unclear ink as `UNREADABLE` rather than an error. Traces reasoning to the **first invalid step** (marking downstream ripple steps as `blocked / untested`) and routes it 3 ways:
@@ -128,7 +136,7 @@ In daily study, start your message with **`/study-mode` + what you want to do** 
   1. **Step-0 Predict Gate**: Clean diagram + 2–3 intuition choices with misconception feedback before Step 1 unlocks;
   2. **Visual Strip**: Proportional colored bars exposing the relationship before equations;
   3. **Boundary-Breaking Slider Lab**: Live slider/toggle flipping between `Valid` and `Breaks` (with static dual-state figures built in for printing);
-  4. **Faded Half-Step + 1–2 Blank Dot-Grid Transfer Items**: Folded `<details>` answers, assembled and spoiler-checked via `build_lecture.py`.
+  4. **Faded Half-Step + 1–2 Blank Dot-Grid Transfer Items**: Separate teacher key for transfer, assembled and spoiler-checked via `build_lecture.py`.
 - **How to use**:
   > `/study-mode` I keep confusing how to find the circumradius vs. inradius of a right triangle. Build me a single-point interactive HTML lesson.
 
@@ -173,7 +181,7 @@ When `/study-mode` runs, it selects one of 8 playbooks (`skills/study-mode/playb
 
 | Scenario | Playbook | Core Skills & Validators |
 |---|---|---|
-| Starting a new chapter or module | `new-topic.md` | `micro-probe` → `memory-cards` → `micro-lesson` → `build_lecture.py` |
+| Starting a new chapter or module | `new-topic.md` | `new-lesson` → `micro-probe` → `micro-lesson` → `drill-and-verify` |
 | Grading homework, exam photos, or errors | `diagnose-work.md` | `diagnose-work` → `memory-cards` → `micro-lesson` → `study-finish` |
 | Stuck on a problem or confusing two ideas | `explain-concept.md` | `micro-lesson` → `review-material` (`check_svg.py` + reviewer) |
 | Authoring 90s flash drills or pocket sheets | `flash-and-pocket.md` | `drill-and-verify` → `review-material` → `print_lecture.py` |
@@ -182,7 +190,7 @@ When `/study-mode` runs, it selects one of 8 playbooks (`skills/study-mode/playb
 | Weekly review, archiving & linter hardening | `weekly-hygiene.md` | `study-finish` → `study-correct` → `npm test` |
 | Authoring a new subject pack or diagram helper | `author-subject-pack.md` | `micro-lesson` (`figlib.py`) → `memory-cards` → `review-material` |
 
-See **[Chapter 3 — The Trust Pyramid & Local Script Reference](docs/guide/03-trust-pyramid.md)** for a full CLI reference of all 9 scripts in `tools/`.
+See **[Chapter 3 — The Trust Pyramid & Local Script Reference](docs/guide/03-trust-pyramid.md)** for a full CLI reference of all 10 scripts in `tools/`.
 
 ---
 

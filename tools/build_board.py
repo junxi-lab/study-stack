@@ -257,7 +257,7 @@ def parse_vault_data(root: Path, as_of: date) -> dict:
         if log_path.exists():
             for line in log_path.read_text(encoding="utf-8").splitlines():
                 m = LOG_ENTRY_RE.match(line.strip())
-                if not m:
+                if not m or re.match(r"@lesson\b", m[2]):
                     continue
                 try:
                     d = datetime.strptime(m.group(1), "%Y-%m-%d").date()

@@ -118,7 +118,7 @@ WorkBuddy 桌面端最适合导入标准单技能包（`SKILL.md` + `scripts/` +
 
 在 WorkBuddy 中打开你的 `my-study-vault` 文件夹，直接用自然语言调用 **`study-stack`** 技能即可（例如：“用 study-stack 技能帮我批改这张数学作业照片”或“用 study-stack 给圆与切线长出 3 分钟探底题”）。所有校验脚本（`<skill-dir>/scripts/*.py`）与讲义模板（`assets/templates/`）都会自动从技能包内部定位运行。
 
-在多技能客户端（Claude Code、Cursor、Codex、Antigravity）中，日常只有总入口 `study-mode` 会出现在斜杠菜单中，其余 9 个子技能与 12 条原则按需读取，脚本从 `dist/<对应端>/tools/` 或本地 `study-stack/tools/` 调用；在 WorkBuddy 中则只注册 `study-stack` 这 1 个单包技能，按需从包内 `references/` 与 `<skill-dir>/scripts/` 加载。
+在多技能客户端（Claude Code、Cursor、Codex、Antigravity）中，日常只有总入口 `study-mode` 会出现在斜杠菜单中，其余 10 个子技能与 12 条原则按需读取，脚本从 `dist/<对应端>/tools/` 或本地 `study-stack/tools/` 调用；在 WorkBuddy 中则只注册 `study-stack` 这 1 个单包技能，按需从包内 `references/` 与 `<skill-dir>/scripts/` 加载。
 
 ---
 
