@@ -27,6 +27,7 @@ Build a clean HTML source using `templates/lecture-v4/skeleton.html` and assembl
    - Provide 2–3 symmetric intuition options (`.predict-opt`) with targeted misconception feedback (`data-fb`) plus a `.predict-skip` link for fast review.
    - Unlock Step 1..N step-by-step reveals (`[data-steps]` / `[data-dim]`) only after prediction or explicit skip.
    - **Hard guardrail**: `.predict-gate` belongs strictly in Section 01 teaching; never put prediction buttons or hints inside independent practice.
+   - In every teaching section, after prediction and before using a new result, connect the visible pattern to the general rule. Explain where its terms come from and why each key operation helps. Keep that reasoning on the main learner path, even when an optional proof is collapsed. A formula banner, substitution check or unexplained arrow alone is insufficient.
 3. **Visual Strip Before Algebra (`.visual-strip`)**: align proportional color bars or structural blocks so the invariant pops out visually before introducing equations.
 4. **Section 02 — Boundary-Breaking Lab or Side-by-Side Contrast**:
    - When a rule has a strict applicability premise, embed an interactive `.lab.boundary-lab.has-print-pair` slider/toggle that flips between `Valid` and `Breaks` live—**and include `.lab-print-pair` static dual-state figures for printing**.
