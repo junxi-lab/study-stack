@@ -7,6 +7,12 @@ This project follows [Semantic Versioning](https://semver.org/):
 - **`0.3.x`** — New lessons, cross-session planning and behavioral checks.
 - **`1.0.0`** — First stable release after sustained multi-subject verification.
 
+## Unreleased
+
+- Added optional read-only InkBrook review analysis, due-card time blocks in the daily budget, and compact session receipts. Older servers provide group evidence only.
+
+- Added InkBrook MCP inventory, full-card comparison, explicit import, operation lookup and readback verification through study-mode and the optional Codex CLI adapter.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

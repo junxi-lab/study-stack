@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 
 import build_board
+import card_learning
 from lesson_policy import next_action
 from read_vault import content_lines
 
@@ -154,17 +155,38 @@ def schedule(tasks: list[Task], as_of: date, rhythm: dict, minutes: int | None) 
     }
 
 
+def card_tasks(report, day, options):
+    if report["status"] != "ok" or report["warnings"] or report["detail"] != "card":
+        return []
+    minutes = options.get("minutes_per_subject", 5)
+    if type(minutes) is not int or minutes < 0:
+        raise ValueError("minutes_per_subject must be a nonnegative integer")
+    if not minutes:
+        return []
+    subjects = sorted(report["subjects"].items(), key=lambda pair: (
+        -pair[1]["overdue"], -len(pair[1]["repeatCards"]), -pair[1]["due"]))
+    return [Task(slug, f"InkBrook ({item['due']})", "review-due-cards", day, minutes,
+                 "get_card_learning", kind="flashcards")
+            for slug, item in subjects if item["due"]]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--as-of", type=iso_day, default=date.today())
     parser.add_argument("--subject", help="Configured subject slug")
     parser.add_argument("--minutes", type=int, help="Lower today's configured budget")
+    parser.add_argument("--offline", action="store_true", help="Skip optional MCP reads")
     args = parser.parse_args()
     try:
         data = build_board.parse_vault_data(args.root, args.as_of)
         tasks = collect_tasks(args.root, data, args.subject)
+        report = None if args.offline else card_learning.load(data["config"], args.as_of, args.subject)
+        if report:
+            tasks.extend(card_tasks(report, args.as_of, data["config"]["flashcards"]["learning"]))
         plan = schedule(tasks, args.as_of, data["config"].get("rhythm", {}), args.minutes)
+        if report:
+            plan["card_learning"] = card_learning.finish(report)
     except (ValueError, OSError, OverflowError) as exc:
         parser.error(str(exc))
     print(json.dumps(plan, default=date.isoformat, ensure_ascii=False, indent=2))

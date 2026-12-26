@@ -2,6 +2,8 @@
 
 Close every study session on verified evidence, clean single-source records, and green automated checks.
 
+When `flashcards.learning.enabled` is true, refresh `python3 <skill-dir>/scripts/card_learning.py --root . --finish` at close. Report each relevant subject's today and seven-day review and forgot counts separately, current due load, cross-day signals and sync gaps. Include a fresh independent check only when the topic also warrants one. Never copy card IDs, raw reviews or answers into the ledger. Do not log a second attempt for a review or count it toward graduation. If unavailable, continue the local close and mark cloud evidence unknown.
+
 ## 1. Frictionless 0–5 Mastery Rubric
 
 Use only these 7 exact states in `weakness-ledger.md` (no fuzzy qualifiers like "around 2/5" or "pending review"; Chinese vaults may use `待定位` for `unlocated`, `主攻1..N` for `Focus 1..N`, and `并入 #NN` for `merged -> #NN`):

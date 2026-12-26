@@ -98,7 +98,7 @@ python3 tools/init_vault.py \
 ### 1. 总调度与建库
 
 #### `study-mode` — 总入口与剧本路由
-- **功能**：识别你当前要做的事，从 8 套标准剧本（Playbooks）里选定唯一路径，把剧本步骤原字抄进 AI 的待办列表（跳过任何一步都必须注明 `skip: 原因`，防止偷工减料），并在收尾时强制跑通本地检查脚本。如果只是随口查个词或问个小概念，它会自动让路直接回答。
+- **功能**：识别你当前要做的事，从 9 套标准剧本（Playbooks）里选定唯一路径，把剧本步骤原字抄进 AI 的待办列表（跳过任何一步都必须注明 `skip: 原因`，防止偷工减料），并在收尾时强制跑通本地检查脚本。如果只是随口查个词或问个小概念，它会自动让路直接回答。
 - **怎么用**：所有学习任务都用 `/study-mode` 开头，后面直接说人话就行。
 
 #### `setup-study` — 学习库配置向导
@@ -154,6 +154,12 @@ python3 tools/init_vault.py \
 - **怎么用**：
   > `/study-mode` 把今天学的电磁感应方向判别条件做成记忆卡，检查后导出成 Anki TSV。
 
+**溪语记忆卡 MCP 管理** · 可以直接说「查一下物理哪些卡还没导入」，再指定「只导入光学这批」。[管理流程](skills/study-mode/playbooks/card-management.md)支持宿主原生 MCP 或已授权的 Codex CLI。已配置的服务可用 `codex mcp login junjingxiyu` 登录。运行 `python3 tools/card_mcp.py --subject 物理 光学.md` 只读核对，只有加上 `--apply` 才会写入。可用 `--server` 指定其他兼容连接。
+
+**日常学情** · 在学习库 `study.config.json` 的 `flashcards` 内加入 `"learning": {"enabled": true, "server": "junjingxiyu", "minutes_per_subject": 5, "subjects": {"maths": "数学"}}`。学科目录名对应云端学科名或 ID，未配置时按本地学科全名匹配。命令行使用已授权学习读取的 Codex CLI。
+
+运行 `python3 tools/card_learning.py --root 学习库路径` 核对近七天，加 `--finish` 获取收尾摘要。`lesson_plan.py` 为今天及以前到期的在复习卡按科预留时间，和其他任务共用预算。分钟数设为 0 只分析，传 `--offline` 跳过联网。仅有分组数据、查询历史日期、同步异常或读取不完整时不自动排卡。自评不能改变掌握等级。
+
 #### `review-material` — 机检 + 真实渲染截图 + 独立只读审稿
 - **功能**：不让 AI 自己写完自己夸，也不允许拿同弱项号下的旧例题页顶替新错卷或复发主入口。先跑通 `build_lecture.py --check [--source-date YYYY-MM-DD]`（拦截剧透与旧页顶替 `STALE_LESSON_LINK`）、`check_svg.py`、`check_cards.py`，再截取桌面浅/深色（`1280px`）与手机端（`390px`）真实渲染画面（PDF 则逐页转图核对），最后派独立只读代理 `agents/study-reviewer.md` 核查**原题与子卡点对齐**、可读性、学科准确度、有无泄底和图文一致，分别给出成品判定（`SHIP / REVISE / REWRITE`）与任务完整度判定。
 - **怎么用**：制作讲义和练习卷的剧本会自动调用；也可以单独跑：
@@ -175,12 +181,13 @@ python3 tools/init_vault.py \
 
 ---
 
-## 8 套自动剧本（Playbooks）与 10 个本地工具（Tools）
+## 9 套自动剧本（Playbooks）与本地工具（Tools）
 
-输入 `/study-mode` 后，总入口会自动匹配下面 8 套剧本之一，并调用 `tools/` 里的零依赖 Python 脚本把关：
+输入 `/study-mode` 后，总入口会自动匹配下面 9 套剧本之一，并调用 `tools/` 里的零依赖 Python 脚本把关：
 
 | 你的场景 | 自动匹配的剧本 (`skills/study-mode/playbooks/`) | 串联的核心技能与检查脚本 |
 |---|---|---|
+| 查询或导入溪语记忆卡 | `card-management.md` | `memory-cards` → `card_mcp.py` |
 | 开新章节或新模块 | `new-topic.md` | `new-lesson` → `micro-probe` → `micro-lesson` → `drill-and-verify` |
 | 批改作业、试卷照片或错题 | `diagnose-work.md` | `diagnose-work` → `memory-cards` → `micro-lesson` → `study-finish` |
 | 某道题卡住或概念混淆 | `explain-concept.md` | `micro-lesson` → `review-material`（`check_svg.py` + 独立审稿） |
@@ -198,5 +205,5 @@ python3 tools/init_vault.py \
 
 - **中英双语支持**：日常对话、互动 HTML 讲义（`lang="zh-CN"` / `lang="en"` 自动切换按钮语言）、离线看板 `board.html`、记忆卡（Anki TSV / CSV / Markdown / 溪语记忆卡 `::` 与 `:::`）及台账表头均原生支持中英双语。`init_vault.py --language zh-CN`（或在 `study.config.json` 中设 `"language": "zh-CN"`）会直接生成中文二级标题与中文表头（如 `## 当前主攻池`、`| 编号 | 要会的动作 | 当前等级 | 最新证据与真源 | 下次怎么验 |`、`待定位`、`主攻1`、`并入 #NN`）；`check_vault.py` 与 `build_board.py` 同时兼容英文与中文表头。台账文件名保留标准英文（如 `weakness-ledger.md`、`profile.md`）以便跨平台脚本零配置定位。
 - **个人数据隔离**：请把自己的试卷照片、分数和日常记录放在 `study-stack` 之外的私有学习文件夹或私有仓库中，不要提交到公开仓库。
-- **本地运行全套测试**：执行 `npm test`（含 50 项 Python 单元测试、样板库校验与覆盖 `universal` / `claude-code` / `cursor` / `workbuddy` 四端共 187 个打包文件的链接检查）。
+- **本地运行全套测试**：执行 `npm test`（含 Python 单元测试、样板库校验与覆盖 `universal` / `claude-code` / `cursor` / `workbuddy` 四端打包文件的链接检查）。
 - **致谢与开源协议**：技能路由与脚本校验架构深受 Lauren Tan（[`@poteto`](https://github.com/poteto)）的 `pstack` 与 `brainmaxxing` 启发。采用 [MIT](LICENSE) 协议开源。
