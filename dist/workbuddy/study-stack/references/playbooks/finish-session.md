@@ -5,7 +5,7 @@ Use at the end of a study session (or multi-subject round) to reconcile real evi
 Copy these steps verbatim into your active task list:
 
 1. Review the inline Pedagogical Principles Index in `SKILL.md` (especially `evidence-over-exposure`, `dual-track-graduation`, `wip-cap`, `encode-in-validators`).
-2. Execute `references/skills/study-finish.md`: audit every subject touched in this session for raw first-attempt evidence, hint level, corrections, flash-drill ice-breakers, and full-task or FIRe graduation evidence.
+2. Include the opted-in InkBrook learning receipt in the final handoff. Execute `references/skills/study-finish.md`: audit every subject touched in this session for raw first-attempt evidence, hint level, corrections, flash-drill ice-breakers, and full-task or FIRe graduation evidence.
 3. Update `weakness-ledger.md` using the frictionless 0–5 rubric (`unlocated`, `0/5`–`5/5`):
    - Enforce dual-track graduation: 90-second flash drills cap at `3/5`; `4/5` requires >=2 independent unhinted passes on distinct dates (>=2 days after last lesson) with at least 1 controlled full task or verified FIRe transfer.
    - Move `4/5` graduated items and merged duplicates to the closed section, preserving `#wNN` anchors.

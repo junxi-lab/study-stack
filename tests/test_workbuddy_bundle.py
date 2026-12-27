@@ -83,7 +83,11 @@ class WorkBuddyBundleTests(unittest.TestCase):
         self.assertTrue((WORKBUDDY_SKILL_DIR / "assets" / "templates" / "lecture-v4" / "lecture.css").is_file())
         self.assertTrue((WORKBUDDY_SKILL_DIR / "assets" / "templates" / "lecture-v4" / "lecture.js").is_file())
         self.assertTrue((WORKBUDDY_SKILL_DIR / "references" / "agents" / "study-reviewer.md").is_file())
-        self.assertEqual(len(list((WORKBUDDY_SKILL_DIR / "references" / "playbooks").glob("*.md"))), 8)
+        playbooks = WORKBUDDY_SKILL_DIR / "references" / "playbooks"
+        self.assertEqual({p.name for p in playbooks.glob("*.md")},
+                         {p.name for p in (REPO_ROOT / "skills/study-mode/playbooks").glob("*.md")})
+        self.assertTrue((playbooks / "card-management.md").is_file())
+        self.assertTrue((WORKBUDDY_SKILL_DIR / "scripts/card_mcp.py").is_file())
 
     def test_pack_zip_folder_and_flat_layouts(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -152,6 +156,9 @@ class WorkBuddyBundleTests(unittest.TestCase):
                 encoding="utf-8",
             )
             for day, actions in (("2026-12-25", []), ("2026-12-26", ["recall-then-mix"])):
+                receipt = self._run_script(scripts_dir, "card_learning.py", "--root", str(vault_dir), "--finish")
+                self.assertEqual(receipt.returncode, 0, receipt.stderr)
+                self.assertEqual(json.loads(receipt.stdout)["status"], "disabled")
                 plan = self._run_script(scripts_dir, "lesson_plan.py", "--root", str(vault_dir), "--as-of", day)
                 self.assertEqual(plan.returncode, 0, plan.stderr)
                 self.assertEqual([t["action"] for t in json.loads(plan.stdout)["today"]], actions)

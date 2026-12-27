@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 Whenever diagnosis, probing, or teaching exposes something that must be recalled verbatim (definitions, formulas + applicability conditions, vocabulary, exam command words, symbols), create and deliver flashcards in the same session.
 
+For cloud inventory or authorized imports, follow the central card-management playbook. Local authoring or export alone never authorizes an upload.
+
 ## 1. Content Boundary (What Belongs in Cards vs. Drills)
 
 - **Put in cards**: definitions, formulas *together with their validity condition*, vocabulary/collocations, exam command words (`state` vs. `explain` vs. `show that`), irregular forms, key constants.

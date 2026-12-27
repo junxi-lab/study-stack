@@ -98,7 +98,7 @@ In daily study, start your message with **`/study-mode` + what you want to do** 
 ### 1. Front Door & Setup
 
 #### `study-mode` — Central Router & Playbook Dispatcher
-- **What it does**: Matches your prompt to one of 8 structured playbooks, copies the playbook's steps verbatim into the agent's live todo list (requiring explicit `skip: <reason>` if a step does not apply), loads only the needed leaf skills, and runs validator scripts before finishing. Steps aside automatically for quick single-fact questions.
+- **What it does**: Matches your prompt to one of 9 structured playbooks, copies the playbook's steps verbatim into the agent's live todo list (requiring explicit `skip: <reason>` if a step does not apply), loads only the needed leaf skills, and runs validator scripts before finishing. Steps aside automatically for quick single-fact questions.
 - **How to use**: Prefix any study task with `/study-mode` and describe your goal in plain words.
 
 #### `setup-study` — Private Vault & Rhythm Wizard
@@ -154,6 +154,12 @@ Probe prior knowledge, model one example, withdraw support and ask for closed-bo
 - **How to use**:
   > `/study-mode` Turn today's electromagnetic induction direction rules into atomic flashcards and export an Anki TSV file.
 
+**InkBrook MCP** · Ask `/study-mode` to check which physics cards are missing, then import selected files. The [management playbook](skills/study-mode/playbooks/card-management.md) works with native MCP tools or an authenticated Codex CLI (`codex mcp login junjingxiyu` for an already configured server). Run `python3 tools/card_mcp.py --subject Physics optics.md` for a read-only comparison. Only `--apply` writes cards. Use `--server` to select another compatible connection.
+
+**Learning analysis** · Opt in within `study.config.json` under `flashcards` by adding `"learning": {"enabled": true, "server": "junjingxiyu", "minutes_per_subject": 5, "subjects": {"math": "Mathematics"}}`. Map local slugs to exact MCP names or IDs. Unmapped slugs default to the vault subject name. The Python adapter uses a signed-in Codex CLI with learning read permission.
+
+Run `python3 tools/card_learning.py --root VAULT` for the last seven days or add `--finish` for a compact receipt. `lesson_plan.py` automatically allocates a time box per subject with active cards due by the end of today. Set minutes to 0 for analysis only or pass `--offline` to skip MCP. Group-only, historical or incomplete data never trigger new review blocks. Self-ratings never change mastery.
+
 #### `review-material` — Linters, Real Screenshots & Independent Read-Only Review
 - **What it does**: Stops the AI from grading its own draft or substituting an older example for a new missed problem. Runs `build_lecture.py --check [--source-date YYYY-MM-DD]`, `check_svg.py`, and `check_cards.py` first, captures desktop light (`1280px`), desktop dark (`1280px`), and mobile (`390px`) screenshots (or rendered PDF pages), and dispatches `agents/study-reviewer.md` in a read-only context to enforce **Source-Problem & Sub-Break Alignment** alongside visual/pedagogical checks, scoring **Artifact Verdict** (`SHIP / REVISE / REWRITE`) and **Task Completeness** separately.
 - **How to use**: Runs automatically inside lesson and drill playbooks, or explicitly:
@@ -177,10 +183,11 @@ Probe prior knowledge, model one example, withdraw support and ask for closed-bo
 
 ## Playbook Routing & Local Python Toolchain
 
-When `/study-mode` runs, it selects one of 8 playbooks (`skills/study-mode/playbooks/`) backed by zero-dependency Python validators (`tools/`):
+When `/study-mode` runs, it selects one of 9 playbooks (`skills/study-mode/playbooks/`) backed by zero-dependency Python validators (`tools/`):
 
 | Scenario | Playbook | Core Skills & Validators |
 |---|---|---|
+| Audit or import InkBrook cards | `card-management.md` | `memory-cards` → `card_mcp.py` |
 | Starting a new chapter or module | `new-topic.md` | `new-lesson` → `micro-probe` → `micro-lesson` → `drill-and-verify` |
 | Grading homework, exam photos, or errors | `diagnose-work.md` | `diagnose-work` → `memory-cards` → `micro-lesson` → `study-finish` |
 | Stuck on a problem or confusing two ideas | `explain-concept.md` | `micro-lesson` → `review-material` (`check_svg.py` + reviewer) |
@@ -190,7 +197,7 @@ When `/study-mode` runs, it selects one of 8 playbooks (`skills/study-mode/playb
 | Weekly review, archiving & linter hardening | `weekly-hygiene.md` | `study-finish` → `study-correct` → `npm test` |
 | Authoring a new subject pack or diagram helper | `author-subject-pack.md` | `micro-lesson` (`figlib.py`) → `memory-cards` → `review-material` |
 
-See **[Chapter 3 — The Trust Pyramid & Local Script Reference](docs/guide/03-trust-pyramid.md)** for a full CLI reference of all 10 scripts in `tools/`.
+See **[Chapter 3 — The Trust Pyramid & Local Script Reference](docs/guide/03-trust-pyramid.md)** for a reference for local scripts in `tools/`.
 
 ---
 
@@ -198,5 +205,5 @@ See **[Chapter 3 — The Trust Pyramid & Local Script Reference](docs/guide/03-t
 
 - **Bilingual study content & table headers**: Chat prompts, interactive HTML lessons (`lang="en"` or `lang="zh-CN"`), offline `board.html` dashboards, flashcards (Anki TSV, CSV, Markdown, and InkBrook `::` / `:::`), and vault Markdown headings/table headers work natively in both English and Chinese. Pass `--language zh-CN` to `init_vault.py` (or set `"language": "zh-CN"` in `study.config.json`) to scaffold Chinese section headings and table headers (`## 当前主攻池`, `| 编号 | 要会的动作 | 当前等级 | 最新证据与真源 | 下次怎么验 |`, `待定位`, `主攻1`, `并入 #NN`). Both `check_vault.py` and `build_board.py` accept English and Chinese headers seamlessly while keeping standard filenames (`weakness-ledger.md`, `profile.md`).
 - **Strict privacy boundary**: Keep your personal exam scans, grades, and daily logs in a separate private folder or private repository outside `study-stack`.
-- **Run all checks locally**: `npm test` runs all 50 Python unit tests, sample vault checks, and 187-file multi-harness link verification across `universal`, `claude-code`, `cursor`, and `workbuddy`.
+- **Run all checks locally**: `npm test` runs the Python unit tests, sample vault checks, and multi-harness link verification across `universal`, `claude-code`, `cursor`, and `workbuddy`.
 - **Acknowledgments & License**: Architecture inspired by Lauren Tan's ([`@poteto`](https://github.com/poteto)) `pstack` and `brainmaxxing`. Released under the [MIT License](LICENSE).
