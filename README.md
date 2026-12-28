@@ -174,6 +174,14 @@ Run `python3 tools/card_learning.py --root VAULT` for the last seven days or add
 - **How to use**:
   > `/study-mode` Wrap up today's session: I solved fresh full variant #2 in maths unhinted, and missed the boundary check on #5. Update my ledger and `board.html`.
 
+#### Review scheduling and session close
+
+Opt in with `"planning":{"start":"2026-12-27","require_handoff_from":"2026-12-27"}` in `study.config.json`. Choose your own migration dates. The first activates checks against focus dates, explicit verification dates and 14-day retention. The second requires a same-day evidence anchor and an explicit handoff for each new observation. Before switching, register outstanding reviews and reconcile legacy lesson IDs and anchors.
+
+1. Pipe the [handoff array](skills/study-finish/SKILL.md) to `python3 tools/record_lesson.py --root VAULT --subject SLUG --date YYYY-MM-DD`. Preview and add `--apply` to write it.
+2. `python3 tools/lesson_plan.py --root VAULT` reconciles stable IDs across today's work, deferrals and blocked tasks. It never changes grades.
+3. `python3 tools/build_board.py --root VAULT --finish` validates the vault and produces the plan and dashboard in one pass. The remaining budget defaults to zero. Override it with `--minutes N`, or skip card reads with `--offline`. For custom dashboards, add `--bundle` to emit the plan, agenda fragment and full HTML without writing files.
+
 #### `study-correct` — Trust Pyramid Guardrails & Weekly Vault Meditation
 - **What it does**: Inspired by `@poteto`'s `/correct` and `brainmaxxing`'s `/ruminate` + `/meditate`. Whenever an AI mistake recurs, locks the fix into schema, Python linters (`tools/*.py`), unit tests (`tests/`), or HTML templates before touching prose. On weekly/monthly runs, scans `log.md` for items stuck at `1/5` over 14 days, archives old closed rows to `weakness-archive.md`, and prunes stale snapshots.
 - **How to use**:

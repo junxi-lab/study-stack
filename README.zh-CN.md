@@ -174,6 +174,14 @@ python3 tools/init_vault.py \
 - **怎么用**：
   > `/study-mode` 今天学完了：数学 #2 完整变式题我独立全做对了，物理 #5 还差边界条件没答上来。帮我收尾记账并刷新看板。
 
+#### 复测和收尾
+
+在 `study.config.json` 中加入 `"planning":{"start":"2026-12-27","require_handoff_from":"2026-12-27"}`，日期换成自己的启用日。前者开始核对主攻、定日验收和归档满 14 天回查，后者要求每条新日志有同日证据锚点和对应的 `@lesson`。切换前先补登仍然开放的复测，并为旧课程记录补齐编号和证据。
+
+1. 按[收尾技能](skills/study-finish/SKILL.md)准备 JSON 数组，送给 `python3 tools/record_lesson.py --root VAULT --subject SLUG --date YYYY-MM-DD` 的标准输入。检查预览，确认后加 `--apply`。
+2. `python3 tools/lesson_plan.py --root VAULT` 按编号合并，显示今天、顺延、待回收及冲突。排程不修改等级。
+3. `python3 tools/build_board.py --root VAULT --finish` 校验后输出同一份计划与看板，默认今日余时为零。加 `--minutes N` 指定余时，`--offline` 只读本地。集成其他看板时加 `--bundle` 取得计划、日程片段和完整 HTML，不写文件。
+
 #### `study-correct` — 信任金字塔自纠与台账定期清理
 - **功能**：参考 `@poteto` 的 `/correct` 和 `brainmaxxing` 的 `/ruminate` + `/meditate`。每次发现 AI 又犯老毛病（比如排期踩休息日、卡片格式写错），按“数据结构 → Python 检查脚本 → 回归单测 → 网页模板 → 最后才是文字规则”的顺序把漏洞堵死；每周/每月定期扫描 `log.md` 里卡在 `1/5` 超过两周的隐性盲区、归档旧销号项、清理过期快照。
 - **怎么用**：

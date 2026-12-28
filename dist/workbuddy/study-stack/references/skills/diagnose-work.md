@@ -33,3 +33,5 @@ For each missed problem:
 
 - Scan *correct*, unhinted problems in the same submission for **FIRe higher-order credit**: award 1 pass only when the learner (a) wrote the target step explicitly (no shortcut bypass), (b) hit the tricky boundary case, and (c) solved it on a separate day from any prior pass.
 - Pick **at most 1 highest-urgency bottleneck** from this submission for immediate micro-lesson delivery (`references/skills/micro-lesson.md`), respecting `focus_pool_max` in `study.config.json`.
+
+When a diagnosis changes the vault and planning is enabled, register each follow-up per references/skills/study-finish.md, including a fresh independent check after supported corrections. Keep unreturned work visible until evidence arrives.

@@ -151,6 +151,7 @@ class ClosedItem:
     title: str
     level: str
     closure: str
+    slug: str | None = None
 
 
 @dataclass(frozen=True)
@@ -241,11 +242,14 @@ def parse_vault_data(root: Path, as_of: date) -> dict:
             id_str = row.get("id", "")
             if not id_str.isdecimal():
                 continue
+            linked = {sub["slug"] for sub in config["subjects"]
+                      if f']({sub["slug"]}/' in row.get("evidence", "")}
             closed_items.append(ClosedItem(
                 wid=int(id_str),
                 title=_strip_md(row.get("skill", "")),
                 level=row.get("level", "").strip("* `"),
                 closure=row.get("closure", "").strip("* `"),
+                slug=next(iter(linked)) if len(linked) == 1 else None,
             ))
 
     # Parse Subject Logs
@@ -281,7 +285,7 @@ def parse_vault_data(root: Path, as_of: date) -> dict:
     }
 
 
-def render_board_html(data: dict) -> str:
+def render_board_html(data: dict, agenda: str = "") -> str:
     cfg = data["config"]
     as_of: date = data["as_of"]
     limits = cfg.get("limits", {})
@@ -539,6 +543,7 @@ def render_board_html(data: dict) -> str:
     <div class="kpi"><b>{kpi_rhythm_t}</b><div class="num">{kpi_rhythm_num}</div><div class="sub">{kpi_rhythm_s}</div></div>
   </section>
 
+  {agenda}
   <h2>{h2_focus}</h2>
   <section class="focus-grid">{''.join(focus_html_parts)}</section>
 
@@ -577,9 +582,22 @@ def render_board_html(data: dict) -> str:
 """
 
 
+def board_bundle(root, data, *, offline=False, minutes=None):
+    from lesson_plan import plan_from_data
+    from plan_view import render_agenda, verify_board
+    plan = plan_from_data(root, data, minutes=minutes, offline=offline)
+    agenda = render_agenda(plan, data["config"])
+    board = render_board_html(data, agenda)
+    verify_board(plan, board)
+    return {"plan": plan, "agenda": agenda, "board": board}
+
+
 def build_board(root: Path, out_path: Path, as_of: date | None = None) -> Path:
     data = parse_vault_data(root, as_of or date.today())
-    html_text = render_board_html(data)
+    if data["config"].get("planning"):
+        html_text = board_bundle(root, data, offline=True)["board"]
+    else:
+        html_text = render_board_html(data)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(html_text, encoding="utf-8")
     return out_path
@@ -590,12 +608,34 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", default=".", help="Path to StudyStack learner vault root.")
     ap.add_argument("--out", default=None, help="Output HTML path (default: <root>/board.html).")
     ap.add_argument("--as-of", default=None, help="Reference date YYYY-MM-DD (default: today).")
+    ap.add_argument("--bundle", action="store_true", help="Print plan, agenda and board as JSON without writing")
+    ap.add_argument("--finish", action="store_true", help="Validate the vault and close with zero remaining minutes by default")
+    ap.add_argument("--offline", action="store_true", help="Skip optional card reads for --bundle or --finish")
+    ap.add_argument("--minutes", type=int, help="Today's remaining minutes for --bundle or --finish")
     args = ap.parse_args(argv)
 
     root = Path(args.root).resolve()
     out_path = Path(args.out).resolve() if args.out else (root / "board.html")
     as_of = datetime.strptime(args.as_of, "%Y-%m-%d").date() if args.as_of else date.today()
     try:
+        if args.finish:
+            code, messages = check_vault.run_checks(root, as_of=as_of)
+            if code:
+                print("\n".join(messages), file=sys.stderr)
+                return code
+            if args.minutes is None:
+                args.minutes = 0
+        if args.bundle or args.finish:
+            bundle = board_bundle(root, parse_vault_data(root, as_of), offline=args.offline, minutes=args.minutes)
+            if args.bundle:
+                print(json.dumps(bundle, default=date.isoformat, ensure_ascii=False))
+            else:
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_path.write_text(bundle["board"], encoding="utf-8")
+                print(json.dumps(bundle["plan"], default=date.isoformat, ensure_ascii=False, indent=2))
+            return 0
+        if args.minutes is not None:
+            ap.error("--minutes requires --finish or --bundle")
         built = build_board(root, out_path, as_of=as_of)
     except Exception as exc:
         print(f"BAD {root}: {exc}", file=sys.stderr)

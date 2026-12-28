@@ -30,7 +30,7 @@ When a real learning task begins:
 3. **Copy the playbook's numbered steps verbatim into your active task/todo list** before authoring materials or updating records.
    - Step 1 of every run is reviewing the inline **Pedagogical Principles Index** below.
    - Any omitted step must remain visible in the task list as `skip: <specific reason>`—never drop a step silently.
-4. **Close with deterministic checks and principle citations.** Before declaring done, run `python3 <study-stack>/tools/check_vault.py` (when vault files changed) and `python3 <study-stack>/tools/build_lecture.py --check` (when HTML lessons changed). In your closing summary, separate **delivered**, **pending**, and **unverified mastery**, and cite the principles that governed key choices.
+4. **Close with deterministic checks and principle citations.** When planning is enabled, every dated log update needs the matching @lesson handoff in skills/study-finish/SKILL.md, including returned work, corrections and unreturned assignments. Before declaring done, run `python3 <study-stack>/tools/check_vault.py` (when vault files changed) and `python3 <study-stack>/tools/build_lecture.py --check` (when HTML lessons changed). In your closing summary, separate **delivered**, **pending**, and **unverified mastery**, and cite the principles that governed key choices.
 
 ## 2. Playbook Routing Table
 

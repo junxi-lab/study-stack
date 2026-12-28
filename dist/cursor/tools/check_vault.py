@@ -145,6 +145,14 @@ def load_config(root: Path) -> tuple[dict | None, list[str]]:
     rest_days = rhythm.get("rest_weekdays", [])
     if not isinstance(rest_days, list) or any(not isinstance(d, int) or d < 0 or d > 6 for d in rest_days):
         errors.append("config: rhythm.rest_weekdays must be integers 0..6 (0=Mon..6=Sun). Fix: correct rest_weekdays.")
+    if "planning" in data:
+        try:
+            start = date.fromisoformat(data["planning"]["start"])
+            first = date.fromisoformat(data["planning"]["require_handoff_from"])
+            if first < start:
+                errors.append("config: planning.require_handoff_from precedes planning.start")
+        except (KeyError, TypeError, ValueError):
+            errors.append("config: planning needs start and require_handoff_from (YYYY-MM-DD)")
     return data, errors
 
 
@@ -552,7 +560,7 @@ def check_weakness_ledger(root: Path, config: dict, as_of: date) -> list[str]:
             else:
                 try:
                     due = datetime.strptime(raw_date, "%Y-%m-%d").date()
-                    if due < as_of:
+                    if due < as_of and not (config.get("planning") and as_of >= date.fromisoformat(config["planning"]["start"])):
                         v.append(f"weakness-ledger: {slot} target date {raw_date} is overdue (as-of {as_of}). Fix: reschedule or reconcile.")
                     elif due > as_of + timedelta(days=focus_horizon):
                         v.append(
@@ -736,6 +744,17 @@ def run_checks(root: Path, subjects_filter: list[str] | None = None, as_of: date
             messages.append(f"   - {x}")
         bad += len(vs)
 
+    if not skip_weakness and config.get("planning"):
+        from lesson_plan import make_plan
+        try:
+            plan = make_plan(root, as_of_date, offline=True)
+            for row in plan["today"] + plan["pending"] + plan["blocked"]:
+                if row["focus"] and row["due"] < as_of_date:
+                    messages.append(f"WARN overdue focus #{row['wid']} from {row['due']} retained in plan")
+            messages.append(f"OK  review coverage     {plan['coverage']['accounted']} tasks")
+        except (ValueError, OSError, OverflowError) as exc:
+            messages.append(f"BAD review coverage: {exc}")
+            bad += 1
     return (1 if bad else 0), messages
 
 

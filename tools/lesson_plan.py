@@ -3,93 +3,32 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict, dataclass
+from collections import Counter
+from dataclasses import asdict
 from datetime import date, timedelta
 import json
 from pathlib import Path
-import re
 
 import build_board
 import card_learning
-from lesson_policy import next_action
-from read_vault import content_lines
-
-
-@dataclass
-class Task:
-    subject: str
-    block: str
-    action: str
-    due: date
-    minutes: int
-    source: str
-    wid: int | None = None
-    deadline: date | None = None
-    event: str | None = None
-    kind: str | None = None
-    focus: bool = False
-
-
-def iso_day(value: str) -> date:
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
-        raise ValueError("expected YYYY-MM-DD")
-    return date.fromisoformat(value)
-
-
-def parse_lesson(slug: str, day: date, raw: str, source: str) -> Task:
-    data = json.loads(raw)
-    if not isinstance(data, dict):
-        raise ValueError("expected a lesson object")
-    block = data.get("block")
-    if not isinstance(block, str) or not block.strip():
-        raise ValueError("expected a nonempty block")
-    event, kind = data.get("event"), data.get("kind", "concept")
-    action = next_action(event, kind)
-    evidence = data.get("evidence")
-    if event != "untested" and not (isinstance(evidence, str) and evidence.strip()):
-        raise ValueError("missing evidence")
-    minutes, wid = data.get("minutes"), data.get("wid")
-    if type(minutes) is not int or minutes <= 0:
-        raise ValueError("minutes must be a positive integer")
-    if "wid" in data and (type(wid) is not int or wid <= 0):
-        raise ValueError("wid must be a positive integer")
-    deadline = iso_day(data["deadline"]) if "deadline" in data else None
-    due = iso_day(data["due"]) if "due" in data else day
-    if event in ("recall-pass", "route-pass", "transfer-pass"):
-        due = max(due, day + timedelta(days=1))
-    return Task(slug, block.strip(), action, due, minutes, source, wid, deadline, event, kind)
-
-
-def latest_lessons(root: Path, slug: str, as_of: date) -> list[Task]:
-    path = root / slug / "log.md"
-    if not path.exists():
-        return []
-    latest = {}
-    for index, line in content_lines(path.read_text(encoding="utf-8").splitlines()):
-        match = build_board.LOG_ENTRY_RE.match(line.strip())
-        if not match or not re.match(r"@lesson\b", match[2]):
-            continue
-        source = f"{slug}/log.md:{index + 1}"
-        try:
-            day = iso_day(match[1])
-            if day > as_of:
-                continue
-            item = parse_lesson(slug, day, match[2][len("@lesson"):], source)
-        except (ValueError, OverflowError) as exc:
-            raise ValueError(f"{source}: {exc}") from exc
-        if item.block not in latest or day > latest[item.block][0]:
-            latest[item.block] = day, item
-    return [task for _, task in latest.values()]
+from lesson_records import Task, check_obligations, iso_day, latest_lessons
 
 
 def collect_tasks(root: Path, data: dict, subject: str | None) -> list[Task]:
     subjects = {s["name"]: s["slug"] for s in data["config"]["subjects"]}
     if subject is not None and subject not in subjects.values():
         raise ValueError(f"unknown subject slug: {subject}")
-    tasks = [
+    cfg = data["config"].get("planning")
+    start = iso_day(cfg["start"]) if cfg else None
+    strict = start and data["as_of"] >= start
+    require_from = iso_day(cfg["require_handoff_from"]) if strict else None
+    records = [
         task for slug in subjects.values() if subject is None or slug == subject
-        for task in latest_lessons(root, slug, data["as_of"]) if task.action != "done"
+        for task in latest_lessons(root, slug, data["as_of"], require_from)
     ]
+    if strict:
+        check_obligations(data, records, start, subject)
+    tasks = [t for t in records if t.action not in ("done", "retired")]
     focus = {}
     for card in data["focus_cards"]:
         slug = subjects.get(card.subject)
@@ -107,7 +46,7 @@ def collect_tasks(root: Path, data: dict, subject: str | None) -> list[Task]:
     for (slug, wid), card in focus.items():
         if (slug, wid) not in linked:
             tasks.append(Task(slug, f"#{wid}", card.next_action, iso_day(card.target_date),
-                              10, "weakness-ledger.md", wid, focus=True))
+                              10, "weakness-ledger.md", wid, focus=True, task_id=f"{slug}:w{wid}"))
     return tasks
 
 
@@ -119,40 +58,68 @@ def schedule(tasks: list[Task], as_of: date, rhythm: dict, minutes: int | None) 
     budget = min(cap, minutes) if minutes is not None else cap
     today, pending, blocked = [], [], []
     available = {as_of: budget}
+    # Each exercise uses one time slot. Its targets still have independent evidence and IDs.
+    batches = {}
+    for task in tasks:
+        key = (task.subject, task.exercise, task.due) if task.exercise else task.task_id
+        batches.setdefault(key, []).append(task)
+
+    def priority(batch):
+        return (min(t.deadline or date.max for t in batch), not any(t.focus for t in batch), batch[0].due)
+
     scheduled = set()
-    for task in sorted(tasks, key=lambda t: (t.deadline or date.max, not t.focus, t.due)):
-        item = asdict(task)
-        if len(set(rest)) == 7:
-            blocked.append(dict(item, reason="no-study-day"))
+    for batch in sorted(batches.values(), key=priority):
+        task = batch[0]
+        items = [asdict(t) for t in batch]
+        if task.action in ("awaiting", "mixed"):
+            reason = "awaiting-response" if task.action == "awaiting" else "next-mix"
+            blocked.append(dict(items[0], reason=reason))
             continue
-        if task.minutes > cap:
-            blocked.append(dict(item, reason="exceeds-daily-budget"))
+        if len(set(rest)) == 7:
+            blocked.extend(dict(item, reason="no-study-day") for item in items)
+            continue
+        duration = sum(t.minutes for t in batch)
+        if duration > cap:
+            blocked.extend(dict(item, reason="exceeds-daily-budget") for item in items)
             continue
         day = max(as_of, task.due)
         reason = "future" if day > as_of else "rest"
-        while task.deadline is None or day < task.deadline:
-            key = day, task.subject, task.wid
+        deadline = min((t.deadline for t in batch if t.deadline), default=None)
+        while deadline is None or day < deadline:
+            keys = {(day, t.subject, t.wid) for t in batch if t.wid}
             if day.weekday() not in rest:
-                if key in scheduled:
+                if keys & scheduled:
                     reason = "same-weakness"
-                elif task.minutes > available.get(day, cap):
+                elif duration > available.get(day, cap):
                     reason = "budget"
                 else:
-                    available[day] = available.get(day, cap) - task.minutes
-                    if task.wid:
-                        scheduled.add(key)
+                    available[day] = available.get(day, cap) - duration
+                    scheduled.update(keys)
                     if day == as_of:
-                        today.append(item)
+                        today.extend(items)
                     else:
-                        pending.append(dict(item, reason=reason, next_date=day))
+                        pending.extend(dict(item, reason=reason, next_date=day) for item in items)
                     break
+            elif reason == "future":
+                reason = "rest"
             day += timedelta(days=1)
         else:
-            blocked.append(dict(item, reason="deadline"))
+            blocked.extend(dict(item, reason="deadline") for item in items)
+    coverage = verify_coverage(tasks, today + pending + blocked)
     return {
+        "coverage": coverage,
         "as_of": as_of, "budget_minutes": budget, "rest_day": as_of.weekday() in rest,
         "today": today, "pending": pending, "blocked": blocked,
     }
+
+
+def verify_coverage(tasks, rows):
+    expected = Counter(t.task_id for t in tasks)
+    actual = Counter(r["task_id"] for r in rows)
+    if any(n != 1 for n in expected.values()) or actual != expected:
+        raise ValueError("plan coverage failure: missing or duplicated task ID")
+    return {"registered": len(expected), "accounted": len(actual),
+            "missing": sum((expected - actual).values()), "duplicates": len(rows) - len(actual)}
 
 
 def card_tasks(report, day, options):
@@ -166,8 +133,26 @@ def card_tasks(report, day, options):
     subjects = sorted(report["subjects"].items(), key=lambda pair: (
         -pair[1]["overdue"], -len(pair[1]["repeatCards"]), -pair[1]["due"]))
     return [Task(slug, f"InkBrook ({item['due']})", "review-due-cards", day, minutes,
-                 "get_card_learning", kind="flashcards")
+                 "get_card_learning", kind="flashcards", task_id=f"{slug}:cards")
             for slug, item in subjects if item["due"]]
+
+
+def make_plan(root, day, subject=None, minutes=None, offline=False):
+    data = build_board.parse_vault_data(root, day)
+    data.setdefault("as_of", day)
+    return plan_from_data(root, data, subject, minutes, offline)
+
+
+def plan_from_data(root, data, subject=None, minutes=None, offline=False):
+    day = data["as_of"]
+    tasks = collect_tasks(root, data, subject)
+    report = None if offline else card_learning.load(data["config"], day, subject)
+    if report:
+        tasks.extend(card_tasks(report, day, data["config"]["flashcards"]["learning"]))
+    plan = schedule(tasks, day, data["config"].get("rhythm", {}), minutes)
+    if report:
+        plan["card_learning"] = card_learning.finish(report)
+    return plan
 
 
 def main() -> None:
@@ -179,14 +164,7 @@ def main() -> None:
     parser.add_argument("--offline", action="store_true", help="Skip optional MCP reads")
     args = parser.parse_args()
     try:
-        data = build_board.parse_vault_data(args.root, args.as_of)
-        tasks = collect_tasks(args.root, data, args.subject)
-        report = None if args.offline else card_learning.load(data["config"], args.as_of, args.subject)
-        if report:
-            tasks.extend(card_tasks(report, args.as_of, data["config"]["flashcards"]["learning"]))
-        plan = schedule(tasks, args.as_of, data["config"].get("rhythm", {}), args.minutes)
-        if report:
-            plan["card_learning"] = card_learning.finish(report)
+        plan = make_plan(args.root, args.as_of, args.subject, args.minutes, args.offline)
     except (ValueError, OSError, OverflowError) as exc:
         parser.error(str(exc))
     print(json.dumps(plan, default=date.isoformat, ensure_ascii=False, indent=2))

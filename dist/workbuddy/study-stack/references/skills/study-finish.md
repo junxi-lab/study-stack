@@ -2,7 +2,7 @@
 
 Close every study session on verified evidence, clean single-source records, and green automated checks.
 
-When `flashcards.learning.enabled` is true, refresh `python3 <skill-dir>/scripts/card_learning.py --root . --finish` at close. Report each relevant subject's today and seven-day review and forgot counts separately, current due load, cross-day signals and sync gaps. Include a fresh independent check only when the topic also warrants one. Never copy card IDs, raw reviews or answers into the ledger. Do not log a second attempt for a review or count it toward graduation. If unavailable, continue the local close and mark cloud evidence unknown.
+When `flashcards.learning.enabled` is true, use the embedded `card_learning` receipt from the close command below. Do not query a second time. Report each relevant subject's today and seven-day review and forgot counts separately, current due load, cross-day signals and sync gaps. Include a fresh independent check only when the topic also warrants one. Never copy card IDs, raw reviews or answers into the ledger. Do not log a second attempt for a review or count it toward graduation. If unavailable, continue the local close and mark cloud evidence unknown.
 
 ## 1. Frictionless 0–5 Mastery Rubric
 
@@ -25,7 +25,12 @@ Use only these 7 exact states in `weakness-ledger.md` (no fuzzy qualifiers like 
 
 ## 3. Single-Source Record Updates
 
-For a new lesson, resume or delayed check, use the block handoff in references/skills/new-lesson.md in the same subject log. Do not duplicate a recorded event. Probe results and coverage tags never assign grades. Diagnose only confirmed post-instruction independent failures for possible weakness changes. Keep ongoing lesson events distinct from mastery ratings.
+Use the observation handoff in references/skills/new-lesson.md for lessons and the following rules for **all** work when `planning` is enabled. A scheduled date, a packet and a guided answer never establish mastery.
+
+- Give each dated log entry a unique anchor. For each distinct follow-up, keep one stable ledger `wid` (including non-focus and archived items) or a stable subject-local `id` for work without a weakness. Multiple targets can share one exercise. Give them the same `exercise` slug and due date to keep the set together. Allocate only incremental minutes to each target. Keep the focus date and explicit next-check date in agreement.
+- Send a JSON array to `python3 <skill-dir>/scripts/record_lesson.py --root . --subject <slug> --date YYYY-MM-DD` on stdin. Preview first. Add `--apply` to register authorized changes. Point `evidence` to a same-day anchor. Repeated identical rows are safe. For a changed decision on the same day increment `revision`. A later observation supersedes the prior decision.
+- For example, `{"wid":7,"block":"Check units on a fresh graph","event":"review","action":"full-check","due":"2026-12-29","minutes":8,"evidence":"#graph26"}` follows a Dec 26 observation. Use `fresh-attempt` for an independent retry, `full-check` for complete verification or `spaced-check` for retention at least 14 days after 4/5. Give an actual future date for each review.
+- Use `awaiting` for an issued exercise with no response, `mixed` for an undated next mixed set, or `record-only` with a reason for a note that leaves any pending work intact. Use `done` with `result` set to `verified` only after actually verifying the response. Use `retired` with a reason for a deliberate withdrawal. Reconcile focus and dated ledger obligations before closing. Keep mastery decisions separate.
 
 1. **Raw Evidence -> `<subject>/log.md`**: prepend dated entries (`- YYYY-MM-DD: ...`); never rewrite historical lines (append explicit correction notes if fixing an earlier misread).
 2. **Current Snapshot -> `<subject>/profile.md`**: keep concise pointers (`<= limits.snapshot_max_chars`, default `180` in `study.config.json`) to `log.md` / `ledger.md`, pruning snapshots older than `snapshot_stale_days`.
@@ -37,11 +42,10 @@ For a new lesson, resume or delayed check, use the block handoff in references/s
 ## 4. Mandatory Deterministic Check & Dashboard Refresh
 
 ```bash
-python3 <skill-dir>/scripts/check_vault.py --root <vault-root>
-python3 <skill-dir>/scripts/build_board.py --root <vault-root>
+python3 <skill-dir>/scripts/build_board.py --root <vault-root> --finish
 ```
 
-Resolve every violation until `check_vault.py` exits `0`, then refresh the offline dashboard (`board.html`) from single-source vault files. Never claim completion while `check_vault.py` fails.
+The close command runs the validator and uses zero remaining minutes unless `--minutes N` is supplied. Use a vault-specific wrapper when configured. Reconcile every open ID exactly once across today, pending and blocked. Report overdue carry-overs, next seven days, later dates, missing responses, mixed practice and conflicts. Resolve every violation until `check_vault.py` exits `0`, then refresh the offline dashboard (`board.html`) from single-source vault files. Never claim completion while `check_vault.py` fails.
 
 ## 5. Closing Receipt
 

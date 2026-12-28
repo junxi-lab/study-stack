@@ -38,6 +38,8 @@ Before releasing each section, cover the final rule. Could a beginner reconstruc
 
 Read the current plan with `python3 <skill-dir>/scripts/lesson_plan.py --root . --subject <slug>` from the vault. Inspect the cited log line and first response privately. When no structured line exists, consult dated evidence and resume the first unfinished step. If the evidence is ambiguous ask what was attempted. Never infer a pass from a prepared packet, syllabus tag or scheduled date.
 
+When the vault enables `planning`, follow references/skills/study-finish.md for registration. Add stable `id` or `wid` and replace inline evidence in the legacy example below with a same-day anchor pointing to the full observation.
+
 When authorized to record, keep the normal dated evidence entry for actual work. The board excludes @lesson metadata from activity counts. Prepend one line per changed block to the existing subject log, newest first below its heading. Use the actual observation date. Keep the same block name across sessions. The text in evidence must preserve or link the first response, help, correction and the exact task to resume. Keep untouched blocks as untested. For a read-only request return a proposed handoff without writing it.
 
 ```text
