@@ -4,7 +4,7 @@
 
 [English README](README.md) · [中文使用指南（3 章）](docs/guide/README.zh-CN.md) · [English Guide](docs/guide/README.md) · [点开试玩：互动讲义样板](examples/demo-lecture-right-triangle-circles.html) · [点开试玩：学习看板样板](examples/self-learner-vault/board.html) · [版本记录](CHANGELOG.md)
 
-**v0.3.1** 新增 `@lesson` 批量复测登记（`record_lesson.py`）、一次校验并刷新计划与看板的 `build_board.py --finish`、可选的溪语记忆卡 MCP 核对导入与到期卡预算排程（`card_mcp.py`、`card_learning.py`），以及新课讲义“先推导讲理再用公式”的审稿门禁。新配置均默认按需启用，旧库和旧日志可无缝继续使用。[查看更新记录](CHANGELOG.md) · [查看上课与续课示例](docs/guide/02-anti-fluency-loop.zh-CN.md)
+**v0.3.1** 要求新课先讲清推导再用公式，打通了课后批量登记复测与一键校验刷新看板，并支持按需连接溪语记忆卡核对导入、将到期卡计入每日时间预算。新功能默认按需开启，旧库和旧日志可继续使用。[查看更新记录](CHANGELOG.md) · [查看上课与续课示例](docs/guide/02-anti-fluency-loop.zh-CN.md)
 
 ---
 
