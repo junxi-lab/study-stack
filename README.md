@@ -1,10 +1,10 @@
-# StudyStack `v0.3.0`
+# StudyStack `v0.3.1`
 
 **Open-source agent skills to help students and self-learners study effectively with LLMs (for Claude Code, Cursor, Codex, Antigravity, and Tencent WorkBuddy).**
 
 [中文说明 (README.zh-CN.md)](README.zh-CN.md) · [Human Guide (3 Chapters)](docs/guide/README.md) · [中文使用指南](docs/guide/README.zh-CN.md) · [Try Interactive Lesson Demo](examples/demo-lecture-right-triangle-circles.html) · [Try Dashboard Demo](examples/self-learner-vault/board.html) · [Changelog](CHANGELOG.md)
 
-**v0.3.0** adds guided lessons, cross-session resumption and daily review planning. Existing logs still work. Before building or printing older lessons, move independent answers to a separate teacher file. [Try the two-session example](docs/guide/02-anti-fluency-loop.md)
+**v0.3.1** adds batch `@lesson` handoff recording (`record_lesson.py`), single-pass `--finish` planning and dashboard refresh (`build_board.py --finish`), optional InkBrook MCP card sync and due-card budgeting (`card_mcp.py`, `card_learning.py`), and required formula-derivation checks in new lessons. All new integrations are opt-in; existing vaults and logs keep working as-is. [See the changelog](CHANGELOG.md) · [Try the two-session example](docs/guide/02-anti-fluency-loop.md)
 
 ---
 

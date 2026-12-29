@@ -7,11 +7,25 @@ This project follows [Semantic Versioning](https://semver.org/):
 - **`0.3.x`** — New lessons, cross-session planning and behavioral checks.
 - **`1.0.0`** — First stable release after sustained multi-subject verification.
 
-## Unreleased
+## [0.3.1] - 2026-12-29
 
-- Added optional read-only InkBrook review analysis, due-card time blocks in the daily budget, and compact session receipts. Older servers provide group evidence only.
+### Added
+- **Structured `@lesson` handoffs & single-pass session close**:
+  - `tools/record_lesson.py` and `tools/lesson_records.py` validate and batch-record `@lesson` handoff entries into `<subject>/log.md` with dry-run preview before `--apply`.
+  - `tools/plan_view.py` and updated `tools/lesson_plan.py` reconcile stable weakness/lesson IDs across today's work, deferrals, awaiting-return items, and deadline conflicts without mutating grades.
+  - `tools/build_board.py --finish` validates the vault and produces the daily plan and `board.html` in one pass (remaining budget defaults to `0`; supports `--minutes N`, `--offline`, and `--bundle` for custom dashboards).
+  - `tools/check_vault.py` supports opt-in planning-window checks (`planning.start` and `planning.require_handoff_from` in `study.config.json`) enforcing focus dates, explicit verification dates, 14-day retention follow-ups, same-day evidence anchors, and `@lesson` handoffs.
+- **Optional InkBrook MCP sync & read-only learning analysis**:
+  - `tools/card_learning.py` reads 7-day InkBrook review history and emits compact `--finish` receipts; `tools/lesson_plan.py` allocates shared daily due-card time blocks per subject when opted in via `flashcards.learning` (older servers provide group evidence only; self-ratings never change mastery).
+  - `tools/card_mcp.py` and `skills/study-mode/playbooks/card-management.md` provide read-only card inventory, full-card comparison, guarded explicit `--apply` import, operation status lookup, and readback verification via native MCP tools or an authenticated Codex CLI.
+- **Regression tests**: Added `tests/test_card_learning.py`, `tests/test_card_mcp.py`, and `tests/test_review_handoff.py` (107 total Python tests).
 
-- Added InkBrook MCP inventory, full-card comparison, explicit import, operation lookup and readback verification through study-mode and the optional Codex CLI adapter.
+### Changed
+- **Derive formulas & explain key steps before use**: Updated `skills/new-lesson/SKILL.md` and `skills/micro-lesson/SKILL.md` so every teaching section connects concrete cases to general rules and explains where new factors, offsets, and key moves come from before applying them; added a blocking reasoning check in `agents/study-reviewer.md`.
+
+### Upgrade
+- All new planning-window checks and InkBrook integrations are opt-in in `study.config.json` (`planning` and `flashcards.learning`); existing vaults and logs continue working unchanged.
+- Before enabling `planning.start` / `planning.require_handoff_from`, register open reviews and reconcile legacy lesson IDs and anchors.
 
 ## [0.3.0] - 2026-12-24
 

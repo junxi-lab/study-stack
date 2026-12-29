@@ -6,22 +6,25 @@ Borrowing Lauren Tan's ([`@poteto`](https://github.com/poteto)) **Trust Pyramid*
 
 ---
 
-## 1. `tools/` Reference (All 10 Scripts)
+## 1. `tools/` Reference (Zero-Dependency Python Toolchain)
 
-Every script uses only the Python standard library. During `/study-mode` sessions, the AI runs them automatically; you can also invoke them directly to initialize a vault, export flashcards, or print an A4 lesson PDF:
+Every script uses only the Python standard library. During `/study-mode` sessions, the AI runs them automatically; you can also invoke them directly to initialize a vault, record `@lesson` handoffs, plan a study block, sync InkBrook cards, export flashcards, or print an A4 lesson PDF:
 
 | Script | When It Runs | Purpose & Command |
 |---|---|---|
 | `init_vault.py` | Manually once at setup | Scaffolds a private study vault (`study.config.json`, `weakness-ledger.md`, and per-subject `profile.md`, `ledger.md`, `log.md`, `lessons/`) without overwriting existing files. |
-| `check_vault.py` | Automatically after ledger edits | Validates focus-pool caps (`<=5` total, `<=2` per subject), blocks target dates on rest days, flags `4/5` items left in active tables, and warns on `profile.md` snapshots older than 14 days.<br>`python3 tools/check_vault.py --root ../my-study-vault` |
-| `build_board.py` | Automatically at wrap-up | Reads `study.config.json`, `weakness-ledger.md`, and `<subject>/log.md` to build an offline progress dashboard (`board.html`).<br>`python3 tools/build_board.py --root ../my-study-vault` |
-| `lesson_plan.py` | Plan or resume | Run `python3 tools/lesson_plan.py --root ../my-study-vault --minutes 20` to merge lesson log entries with active focus, inspect deferrals and detect conflicts. Add `--subject maths` to filter. |
+| `check_vault.py` | Automatically after ledger edits | Validates focus-pool caps (`<=5` total, `<=2` per subject), blocks target dates on rest days, flags `4/5` items left in active tables, warns on stale `profile.md` snapshots (>14 days), and enforces opt-in `planning` window rules (`start`, `require_handoff_from`).<br>`python3 tools/check_vault.py --root ../my-study-vault` |
+| `record_lesson.py` & `lesson_records.py` | At session close / handoff | Validates and batch-records `@lesson` JSON handoffs under a dated anchor in `<subject>/log.md`; previews by default and writes only with `--apply`.<br>`python3 tools/record_lesson.py --root ../my-study-vault --subject maths --date YYYY-MM-DD --apply` |
+| `lesson_plan.py`, `lesson_policy.py` & `plan_view.py` | Plan or resume | Read-only planner reconciling stable IDs across `@lesson` handoffs, the active focus pool, and optional InkBrook due cards within the shared daily budget; reports today's queue, deferrals, awaiting items, and deadline conflicts.<br>`python3 tools/lesson_plan.py --root ../my-study-vault --minutes 20 [--subject maths] [--offline]` |
+| `build_board.py` | Automatically at wrap-up | Builds the offline progress dashboard (`board.html`). Add `--finish` to validate the vault and produce the daily plan + `board.html` in one pass (defaults to `--minutes 0`; supports `--offline` and `--bundle`).<br>`python3 tools/build_board.py --root ../my-study-vault --finish` |
 | `read_vault.py` | Automatically during lookups | Extracts a single weakness ID (`--item 2`), Markdown section (`--section`), or stripped HTML text (`--text`) so long histories never flood context. |
-| `build_lecture.py` | Automatically when building HTML lessons | Assembles `.src.html` into a standalone offline `.html` file and blocks `placeholder` hints, prediction buttons inside quizzes, missing `.lab-print-pair` figures, or stale lessons older than `--source-date` (`STALE_LESSON_LINK`).<br>`python3 tools/build_lecture.py --check [--source-date YYYY-MM-DD] lesson.html` |
+| `build_lecture.py` | Automatically when building HTML lessons | Assembles `.src.html` into a standalone offline `.html` file and blocks `placeholder` hints, prediction buttons inside quizzes, embedded independent answer keys, missing `.lab-print-pair` figures, or stale lessons older than `--source-date` (`STALE_LESSON_LINK`).<br>`python3 tools/build_lecture.py --check [--source-date YYYY-MM-DD] lesson.html` |
 | `print_lecture.py` | On demand for paper handouts | Uses local Chrome/Chromium to expand an interactive HTML lesson into a clean A4 PDF and moves only faded-step feedback to the last page. Keep independent answers in a separate file.<br>`python3 tools/print_lecture.py lesson.html` |
 | `figlib.py` & `_svg_geom.py` | Called when drawing geometry | Builds coordinate-exact SVGs with step visibility attributes (`data-steps`) and automatic label collision avoidance. |
 | `check_svg.py` | Automatically on SVG pages | Audits each step state for overlapping labels, line collisions, `viewBox` clipping, and disallowed SVG `transform` attributes.<br>`python3 tools/check_svg.py lesson.html` |
-| `check_cards.py` | Automatically after card creation / Manually for export | Validates Markdown flashcards for missing backs, unbalanced `$` math delimiters, and context-dependent prompts ("as shown above"), and exports to other formats. |
+| `check_cards.py` | Automatically after card creation / Manually for export | Validates Markdown flashcards for missing backs, unbalanced `$` math delimiters, and context-dependent prompts ("as shown above"), and exports to Anki TSV, CSV, Markdown, or InkBrook. |
+| `card_learning.py` | Optional daily review check / session close | Read-only 7-day InkBrook learning analysis and compact `--finish` receipt via configured MCP / Codex CLI (self-ratings never change mastery).<br>`python3 tools/card_learning.py --root ../my-study-vault [--subject maths] [--finish]` |
+| `card_mcp.py` | On demand for InkBrook card sync | Read-only InkBrook MCP inventory and full-card comparison; writes only with explicit `--apply` plus operation receipt and readback verification.<br>`python3 tools/card_mcp.py --subject Physics optics.md` |
 
 ---
 

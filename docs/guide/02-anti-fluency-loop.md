@@ -15,7 +15,7 @@ Instead of waiting for a bad quiz score or running a slow 30-minute placement te
    - What is your first move or core equation?
    - Change one condition so this rule stops holding—what breaks?
 3. Stop after the requested probe or its findings. Untaught content or an unanswered probe alone does not establish a weakness.
-4. For instruction, `new-lesson` skips demonstrated knowledge, models one example and fades support on another. Compare closed-book recall against the source. Resume with recall and unhinted transfer after sleep.
+4. For instruction, `new-lesson` skips demonstrated knowledge, derives formulas and explains key moves from concrete cases before using them, models one example and fades support on another. Compare closed-book recall against the source. Resume with recall and unhinted transfer after sleep.
 
 ### Continue a lesson on another day
 
@@ -23,13 +23,13 @@ Start on Thursday with a short request.
 
 > /study-mode Teach me moments from scratch. I have 20 minutes. Ask one question and wait for me.
 
-Even if the syllabus covers levers, check whether the learner can explain why pushing a door near its handle helps. Teach the missing idea if needed. Preserve the first attempt, assistance and correction in the subject log. When authorized, the tutor adds an `@lesson` line below the log heading. The dashboard counts the study entry only.
+Even if the syllabus covers levers, check whether the learner can explain why pushing a door near its handle helps. Teach the missing idea if needed. Preserve the first attempt, assistance and correction in the subject log. When authorized, register structured `@lesson` handoffs via `record_lesson.py` below the dated log anchor. The dashboard counts the study entry only.
 
 On the next study day, ask for a plan.
 
 > /study-mode I have 15 minutes. Check due reviews and resume where we stopped.
 
-If the learner completed closed-book recall on Thursday and rests on Friday, Saturday is the earliest follow-up. Start with unaided recall, then mix problem types. The [planner](03-trust-pyramid.md) combines lessons with the active focus pool. It estimates 10 minutes for focus-only tasks and flags work that cannot fit before a deadline. It runs on request and sends no notifications.
+If the learner completed closed-book recall on Thursday and rests on Friday, Saturday is the earliest follow-up. Start with unaided recall, then mix problem types. The [planner](03-trust-pyramid.md) (`lesson_plan.py`) reconciles stable IDs across lessons, the active focus pool, and—when opted in—due InkBrook flashcards within the shared daily budget. It estimates 10 minutes for focus-only tasks and flags work that cannot fit before a deadline. At wrap-up, `build_board.py --finish` validates the vault and produces the plan and `board.html` in one pass. It runs on request and sends no notifications.
 
 Older logs need no conversion. Without structured entries the tutor checks earlier attempts. A delivered worksheet alone leaves the first attempt pending.
 

@@ -16,5 +16,5 @@ This three-chapter guide walks through setting up **StudyStack**, running all 11
    - Quick reference for all 12 pedagogical principles (`principle-*`).
 3. **[Chapter 3 — The Trust Pyramid & Local Script Reference](03-trust-pyramid.md)**
    - Why we moved from 100KB prompt warnings to zero-dependency Python validators;
-   - CLI cheat sheet for all 10 scripts in `tools/` (including Anki/InkBrook card export and A4 PDF printing);
+   - CLI cheat sheet for all `tools/` scripts (review handoffs, daily planning, single-pass `--finish` board refresh, InkBrook MCP sync/analysis, Anki/InkBrook card export, and A4 PDF printing);
    - Bilingual notes and recurring-mistake self-correction (`/study-correct`).

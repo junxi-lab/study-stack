@@ -1,10 +1,10 @@
-# StudyStack `v0.3.0`
+# StudyStack `v0.3.1`
 
 **帮助学生和自学者高效利用大模型学习的开源技能套件（适用于 Claude Code、Cursor、Codex、Antigravity、腾讯 WorkBuddy）。**
 
 [English README](README.md) · [中文使用指南（3 章）](docs/guide/README.zh-CN.md) · [English Guide](docs/guide/README.md) · [点开试玩：互动讲义样板](examples/demo-lecture-right-triangle-circles.html) · [点开试玩：学习看板样板](examples/self-learner-vault/board.html) · [版本记录](CHANGELOG.md)
 
-**v0.3.0** 新增新课教学、跨日续课和每日复测排程。旧日志可以继续用。旧讲义若内嵌独立题答案，请先把答案移到单独的教师文件，再构建或打印。[查看上课与续课示例](docs/guide/02-anti-fluency-loop.zh-CN.md)
+**v0.3.1** 新增 `@lesson` 批量复测登记（`record_lesson.py`）、一次校验并刷新计划与看板的 `build_board.py --finish`、可选的溪语记忆卡 MCP 核对导入与到期卡预算排程（`card_mcp.py`、`card_learning.py`），以及新课讲义“先推导讲理再用公式”的审稿门禁。新配置均默认按需启用，旧库和旧日志可无缝继续使用。[查看更新记录](CHANGELOG.md) · [查看上课与续课示例](docs/guide/02-anti-fluency-loop.zh-CN.md)
 
 ---
 
