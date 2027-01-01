@@ -46,6 +46,7 @@ def render_agenda(plan, config):
         "bidirectional-recall": tr("双向回忆", "Bidirectional recall"),
         "small-set": tr("小组练习", "Small set"),
         "diagnose": tr("诊断首错", "Diagnose"),
+        "awaiting-correction": tr("待交订正", "Awaiting correction"),
         "awaiting-response": tr("待回收", "Awaiting response"),
         "next-mix": tr("待随练", "Next mixed set"),
         "no-study-day": tr("无可用学习日", "No study day"),
@@ -63,9 +64,14 @@ def render_agenda(plan, config):
         groups[today].append(row)
     for row in plan["pending"]:
         groups[date.fromisoformat(str(row["next_date"]))].append(row)
-    waits, conflicts = [], []
+    corrections, waits, conflicts = [], [], []
     for row in plan["blocked"]:
-        (waits if row["reason"] in ("awaiting-response", "next-mix") else conflicts).append(row)
+        if row["reason"] == "awaiting-correction":
+            corrections.append(row)
+        elif row["reason"] in ("awaiting-response", "next-mix"):
+            waits.append(row)
+        else:
+            conflicts.append(row)
 
     def task(row, scheduled=True):
         due = date.fromisoformat(str(row["due"]))
@@ -115,6 +121,8 @@ def render_agenda(plan, config):
             target.append(group(label, groups[day], expanded=day <= end))
     if conflicts:
         boxes.insert(1, group(tr("排程冲突", "Blocked"), conflicts, False))
+    if corrections:
+        boxes.insert(2 if conflicts else 1, group(tr("待交订正", "Awaiting corrections"), corrections, False, expanded=True))
     if waits:
         boxes.append(group(tr("待回收或随练", "Awaiting work"), waits, False))
 
@@ -143,8 +151,9 @@ def render_agenda(plan, config):
     later = len(plan["pending"]) - len(week)
     total = sum(row["minutes"] for row in week)
     title = tr("学习日程", "Study schedule")
-    info = tr(f'未来七天 {len(week)} 项 / {total} 分钟 · 更远 {later} 项 · 待跟进 {len(waits)} 项 · 冲突 {len(conflicts)} 项',
-              f'Next 7 days {len(week)} / {total} min · Later {later} · {len(waits)} waiting · {len(conflicts)} conflicts')
+    corr_info = tr(f' · 待交订正 {len(corrections)} 项', f' · {len(corrections)} corrections') if corrections else ''
+    info = tr(f'未来七天 {len(week)} 项 / {total} 分钟 · 更远 {later} 项{corr_info} · 待跟进 {len(waits)} 项 · 冲突 {len(conflicts)} 项',
+              f'Next 7 days {len(week)} / {total} min · Later {later}{corr_info} · {len(waits)} waiting · {len(conflicts)} conflicts')
     return f"""<section class="ss-agenda" aria-label="{title}">
 <style>
 .ss-agenda {{margin:0 0 18px; color:inherit; font-variant-numeric:tabular-nums}}

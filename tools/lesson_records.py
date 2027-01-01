@@ -29,6 +29,7 @@ class Task:
     observed: date | None = None
     revision: int = 1
     exercise: str | None = None
+    track: str = "review"
 
     def __post_init__(self):
         if not self.task_id:
@@ -48,6 +49,9 @@ def parse_lesson(slug, day, data, source, strict):
     if not isinstance(block, str) or not block.strip():
         raise ValueError("expected a nonempty block")
     event, kind = data.get("event"), data.get("kind", "concept")
+    track = data.get("track", "review")
+    if track not in ("review", "correction"):
+        raise ValueError("invalid lesson track")
     evidence = data.get("evidence")
     if event != "untested" and not (isinstance(evidence, str) and evidence.strip()):
         raise ValueError("missing evidence")
@@ -75,9 +79,9 @@ def parse_lesson(slug, day, data, source, strict):
         action = next_action(event, kind)
     if event in ("recall-pass", "route-pass", "transfer-pass"):
         due = max(due, day + timedelta(days=1))
-    if strict and event in ("done", "retired", "record-only", "mixed") and ("due" in data or "deadline" in data):
+    if (strict or track == "correction") and event in ("done", "retired", "record-only", "mixed") and ("due" in data or "deadline" in data):
         raise ValueError("this event cannot schedule a due date")
-    if strict and event == "done" and data.get("result") != "verified":
+    if (strict or track == "correction") and event == "done" and data.get("result") != "verified":
         raise ValueError("done requires a verified result; use awaiting for unreturned work")
     exercise = data.get("exercise")
     if "exercise" in data and (event != "review" or not isinstance(exercise, str)
@@ -86,7 +90,16 @@ def parse_lesson(slug, day, data, source, strict):
     identity = data.get("id")
     if "id" in data and (not isinstance(identity, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", identity)):
         raise ValueError("invalid lesson id")
-    if wid and (strict or event in ("review", "awaiting", "mixed", "retired") or identity):
+    if track == "correction":
+        if not identity:
+            raise ValueError("correction requires a stable id")
+        if event not in ("awaiting", "done", "retired"):
+            raise ValueError("correction only allows awaiting, done, or retired")
+        for forbidden in ("action", "exercise", "deadline"):
+            if forbidden in data:
+                raise ValueError(f"{forbidden} is not allowed on correction track")
+        key = f"corr:{identity}"
+    elif wid and (strict or event in ("review", "awaiting", "mixed", "retired") or identity):
         key = f"w{wid}"
     elif identity:
         key = "id:" + identity
@@ -96,7 +109,8 @@ def parse_lesson(slug, day, data, source, strict):
         # Legacy logs can have several independent blocks for one weakness.
         key = f"block:{wid or '-'}:{block.strip()}"
     return Task(slug, block.strip(), action, due, minutes, source, wid, deadline,
-                event, kind, task_id=f"{slug}:{key}", observed=day, revision=revision, exercise=exercise)
+                event, kind, task_id=f"{slug}:{key}", observed=day, revision=revision,
+                exercise=exercise, track=track)
 
 
 _ANCHOR = re.compile(r"""<a\s+id=["']([^"']+)["']\s*>\s*</a>""")
@@ -156,7 +170,7 @@ def latest_lessons(root: Path, slug: str, as_of: date, require_from: date | None
                 referenced.setdefault((anchor, day), set()).add(str(item.wid))
             if item.event == "record-only":
                 continue
-            if require_from or item.event in ("review", "awaiting", "mixed", "retired"):
+            if require_from or item.track == "correction" or item.event in ("review", "awaiting", "mixed", "retired"):
                 version = (item.task_id, day, item.revision)
                 if version in versions and versions[version] != data:
                     raise ValueError(f"conflicting {item.task_id} on the same day; increment revision")
@@ -188,7 +202,11 @@ def check_obligations(data, records, start, subject):
     """Cross-check independent ledger commitments. Text can flag a gap, never create a grade or task."""
     subjects = {s["name"]: s["slug"] for s in data["config"]["subjects"]}
     by_wid = {}
+    corrections = []
     for item in records:
+        if item.track == "correction":
+            corrections.append(item)
+            continue
         if item.wid:
             if item.wid in by_wid:
                 raise ValueError(f"#{item.wid}: conflicting subjects or task IDs")
@@ -203,6 +221,26 @@ def check_obligations(data, records, start, subject):
             issues.append(f"#{wid} wrong archive subject")
         if wid in active and active[wid] != task.subject:
             issues.append(f"#{wid} wrong subject")
+    for item in corrections:
+        if item.wid is None:
+            continue
+        wid = item.wid
+        if wid not in active and wid not in closed:
+            issues.append(f"#{wid} unknown weakness")
+        if wid in closed and closed[wid].slug and closed[wid].slug != item.subject:
+            issues.append(f"#{wid} wrong archive subject")
+        if wid in active and active[wid] != item.subject:
+            issues.append(f"#{wid} wrong subject")
+        if wid in active:
+            mastery = by_wid.get(wid)
+            if mastery is None:
+                issues.append(f"#{wid} correction requires an active independent mastery follow-up")
+            elif item.action == "awaiting" and mastery.action in ("done", "retired"):
+                issues.append(f"#{wid} correction requires an active independent mastery follow-up")
+            elif (item.action in ("done", "retired")
+                  and mastery.action in ("done", "retired")
+                  and mastery.observed <= item.observed):
+                issues.append(f"#{wid} correction requires an active independent mastery follow-up")
 
     def require(wid, due, slug=None, *, focus=False, retention=False):
         if subject and subject != slug and not (slug is None and wid in by_wid):

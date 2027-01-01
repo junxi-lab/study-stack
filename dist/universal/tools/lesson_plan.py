@@ -39,6 +39,8 @@ def collect_tasks(root: Path, data: dict, subject: str | None) -> list[Task]:
         focus[slug, card.wid] = card
     linked = set()
     for task in tasks:
+        if task.track == "correction":
+            continue
         key = task.subject, task.wid
         if key in focus:
             task.focus = True
@@ -72,7 +74,10 @@ def schedule(tasks: list[Task], as_of: date, rhythm: dict, minutes: int | None) 
         task = batch[0]
         items = [asdict(t) for t in batch]
         if task.action in ("awaiting", "mixed"):
-            reason = "awaiting-response" if task.action == "awaiting" else "next-mix"
+            if task.action == "awaiting":
+                reason = "awaiting-correction" if task.track == "correction" else "awaiting-response"
+            else:
+                reason = "next-mix"
             blocked.append(dict(items[0], reason=reason))
             continue
         if len(set(rest)) == 7:

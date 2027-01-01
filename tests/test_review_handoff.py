@@ -140,3 +140,207 @@ class ReviewHandoffTests(unittest.TestCase):
             self.write(dict(self.row, wid=8))
         self.write(dict(self.row, wid=8, action="spaced-check", due="2024-04-15"))
         self.assertEqual(self.plan()["pending"][0]["wid"], 8)
+
+    def _write_active_ledger(self, *, focus_due=None, next_check="Fresh variant"):
+        focus_section = ""
+        if focus_due:
+            focus_section = (
+                "## Active Focus Pool\n\n"
+                "| Slot | Subject | Skill | Level | Next Action & Channel | Target Date |\n"
+                "|---|---|---|---|---|---|\n"
+                f"| Focus 1 | Math | [#113 Area ratio](#w113) | 1/5 | Fresh proof | {focus_due} |\n\n"
+            )
+        (self.root / "weakness-ledger.md").write_text(
+            focus_section
+            + "## Math\n\n"
+            "| ID | Target Skill | Level | Latest Evidence & Source | Next Verification |\n"
+            "|---|---|---|---|---|\n"
+            f"| 113 | <a id=\"w113\"></a>Area ratio | 1/5 | [try](math/log.md#try) | {next_check} |\n",
+            encoding="utf-8",
+        )
+
+    def test_correction_coexists_with_delayed_review_and_renders_on_board(self):
+        later = date(2024, 4, 4)
+        self._write_active_ledger(focus_due=str(later))
+        self.log.write_text('# Observations\n- 2024-04-01: <a id="try"></a>Missed #113\n', encoding="utf-8")
+        review = dict(wid=113, block="Fresh area ratio proof", event="review", action="fresh-attempt",
+                      due=str(later), evidence="#try", minutes=7)
+        corr = dict(wid=113, id="c1-q5b", track="correction", event="awaiting",
+                    block="Submit written correction for Q5(2)", evidence="#try", minutes=5)
+        self.write(review, corr)
+        plan = self.plan()
+        self.assertEqual(plan["coverage"], dict(registered=2, accounted=2, missing=0, duplicates=0))
+        pending_task, = plan["pending"]
+        blocked_task, = plan["blocked"]
+        self.assertEqual((pending_task["task_id"], pending_task["focus"], pending_task["track"]),
+                         ("math:w113", True, "review"))
+        self.assertEqual((blocked_task["task_id"], blocked_task["reason"], blocked_task["focus"], blocked_task["track"]),
+                         ("math:corr:c1-q5b", "awaiting-correction", False, "correction"))
+        bundle = build_board.board_bundle(self.root, build_board.parse_vault_data(self.root, DAY), offline=True)
+        self.assertIn('data-task-id="math:corr:c1-q5b"', bundle["agenda"])
+        self.assertIn("Awaiting corrections", bundle["agenda"])
+        verify_board(bundle["plan"], bundle["board"])
+
+        self.log.write_text(self.log.read_text(encoding="utf-8") + '- 2024-04-01: <a id="fix1"></a>Fixed #113\n',
+                            encoding="utf-8")
+        same_day_done = dict(wid=113, id="c1-q5b", track="correction", event="done", result="verified",
+                             block="Q5(2) written correction verified", evidence="#fix1")
+        with self.assertRaises(ValueError):
+            self.write(same_day_done)
+        self.write(dict(same_day_done, revision=2))
+        after = self.plan()
+        self.assertEqual(after["blocked"], [])
+        self.assertEqual([t["task_id"] for t in after["pending"]], ["math:w113"])
+
+    def test_later_day_correction_return_satisfies_anchor_and_preserves_review(self):
+        later = date(2024, 4, 4)
+        self._write_active_ledger()
+        self.log.write_text('# Observations\n- 2024-04-01: <a id="try"></a>Missed #113\n', encoding="utf-8")
+        self.write(
+            dict(wid=113, block="Fresh proof", event="review", action="fresh-attempt",
+                 due=str(later), evidence="#try", minutes=7),
+            dict(wid=113, id="c1-q5b", track="correction", event="awaiting",
+                 block="Submit Q5(2) correction", evidence="#try", minutes=5),
+        )
+        self.log.write_text(self.log.read_text(encoding="utf-8") + '- 2024-04-02: <a id="fix2"></a>Returned #113 redo\n',
+                            encoding="utf-8")
+        self.write(dict(wid=113, id="c1-q5b", track="correction", event="done", result="verified",
+                        block="Q5(2) correction verified", evidence="#fix2"), day=DUE)
+        plan = self.plan(DUE)
+        self.assertEqual(plan["blocked"], [])
+        self.assertEqual([t["task_id"] for t in plan["pending"]], ["math:w113"])
+
+    def test_correction_validation_enforced_in_strict_and_nonstrict_vaults(self):
+        self._write_active_ledger()
+        self.log.write_text('# Observations\n- 2024-04-01: <a id="try"></a>Missed #113\n', encoding="utf-8")
+        base_review = dict(wid=113, block="Fresh proof", event="review", action="fresh-attempt",
+                           due="2024-04-04", evidence="#try", minutes=7)
+        bad_rows = [
+            dict(wid=113, id="c1", track="unknown", event="awaiting", block="x", evidence="#try", minutes=5),
+            dict(wid=113, track="correction", event="awaiting", block="x", evidence="#try", minutes=5),
+            dict(wid=113, id="c1", track="correction", event="review", action="fresh-attempt",
+                 due="2024-04-04", block="x", evidence="#try", minutes=5),
+            dict(wid=113, id="c1", track="correction", event="mixed", block="x", evidence="#try", minutes=5),
+            dict(wid=113, id="c1", track="correction", event="record-only", reason="note",
+                 block="x", evidence="#try"),
+            dict(wid=113, id="c1", track="correction", event="awaiting", exercise="set1",
+                 block="x", evidence="#try", minutes=5),
+            dict(wid=113, id="c1", track="correction", event="awaiting", deadline="2024-04-05",
+                 block="x", evidence="#try", minutes=5),
+            dict(wid=113, id="c1", track="correction", event="awaiting", action="fresh-attempt",
+                 block="x", evidence="#try", minutes=5),
+            dict(wid=113, id="c1", track="correction", event="done", block="x", evidence="#try"),
+            dict(wid=113, id="c1", track="correction", event="done", result="verified", due="2024-04-05",
+                 block="x", evidence="#try"),
+            dict(wid=113, id="c1", track="correction", event="retired", block="x", evidence="#try"),
+            dict(wid=113, id="c1", track="correction", event="retired", reason="waived", due="2024-04-05",
+                 block="x", evidence="#try"),
+        ]
+        for bad in bad_rows:
+            with self.subTest(strict=True, bad=bad):
+                with self.assertRaises(ValueError):
+                    self.write(base_review, bad)
+
+        # Non-strict vault (no planning config): same safety checks and same-day revision conflict must hold.
+        (self.root / "study.config.json").write_text(
+            json.dumps(dict(mode="self", subjects=[dict(slug="math", name="Math")])),
+            encoding="utf-8",
+        )
+        for bad in (
+            dict(id="c1", track="correction", event="done", block="x", evidence="verbal"),
+            dict(id="c1", track="correction", event="done", result="verified", due="2024-04-05",
+                 block="x", evidence="photo"),
+            dict(id="c1", track="correction", event="retired", block="x", evidence="note"),
+            dict(id="c1", track="correction", event="record-only", reason="note", block="x", evidence="note"),
+        ):
+            with self.subTest(strict=False, bad=bad):
+                self.log.write_text(f"- 2024-04-01: @lesson {json.dumps(bad)}\n", encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    make_plan(self.root, DAY, offline=True)
+
+        self.log.write_text(
+            '- 2024-04-01: @lesson {"id":"c1","track":"correction","event":"done","result":"verified","block":"Fixed","evidence":"photo"}\n'
+            '- 2024-04-01: @lesson {"id":"c1","track":"correction","event":"awaiting","block":"Fix","minutes":5,"evidence":"quiz"}\n',
+            encoding="utf-8",
+        )
+        with self.assertRaises(ValueError):
+            make_plan(self.root, DAY, offline=True)
+
+    def test_correction_cannot_replace_active_mastery_followup(self):
+        self._write_active_ledger()
+        self.log.write_text('# Observations\n- 2024-04-01: <a id="try"></a>Missed #113\n', encoding="utf-8")
+        # Zero mastery follow-up: awaiting, done, and retired must all fail.
+        for corr in (
+            dict(wid=113, id="c1", track="correction", event="awaiting", block="Fix", evidence="#try", minutes=5),
+            dict(wid=113, id="c1", track="correction", event="done", result="verified", block="Fixed", evidence="#try"),
+            dict(wid=113, id="c1", track="correction", event="retired", reason="waived", block="Fix", evidence="#try"),
+        ):
+            with self.subTest(corr=corr["event"]):
+                with self.assertRaises(ValueError):
+                    self.write(corr)
+
+        # Stale earlier mastery done cannot cover a later correction miss.
+        self.log.write_text(
+            '# Observations\n'
+            '- 2024-04-01: @lesson {"wid":113,"event":"done","result":"verified","block":"old","evidence":"#old"}\n'
+            '- 2024-04-01: <a id="old"></a>Old #113\n'
+            '- 2024-04-05: <a id="c5"></a>New miss #113\n',
+            encoding="utf-8",
+        )
+        with self.assertRaises(ValueError):
+            self.write(
+                dict(wid=113, id="c5-q5", track="correction", event="done", result="verified",
+                     block="Corrected", evidence="#c5"),
+                day=date(2024, 4, 5),
+            )
+
+        # Legitimate later-day mastery retirement after an earlier closed correction passes.
+        self.log.write_text('# Observations\n- 2024-04-01: <a id="try"></a>Missed #113\n', encoding="utf-8")
+        self.write(
+            dict(wid=113, block="Fresh", event="review", action="fresh-attempt",
+                 due="2024-04-04", evidence="#try", minutes=7),
+            dict(wid=113, id="c1", track="correction", event="awaiting", block="Fix", evidence="#try", minutes=5),
+        )
+        self.log.write_text(self.log.read_text(encoding="utf-8") + '- 2024-04-02: <a id="fix2"></a>Fixed #113\n',
+                            encoding="utf-8")
+        self.write(dict(wid=113, id="c1", track="correction", event="done", result="verified",
+                        block="Verified", evidence="#fix2"), day=date(2024, 4, 2))
+        self.log.write_text(self.log.read_text(encoding="utf-8") + '- 2024-04-05: <a id="ret5"></a>Paused #113\n',
+                            encoding="utf-8")
+        self.write(dict(wid=113, event="retired", reason="Deferred after finals", block="Pause", evidence="#ret5"),
+                   day=date(2024, 4, 5))
+        self.assertEqual(self.plan(date(2024, 4, 5))["coverage"]["registered"], 0)
+
+        # Moving #113 to Closed or Merged after an earlier closed correction passes cleanly.
+        (self.root / "weakness-ledger.md").write_text(
+            "## Closed or Merged\n\n"
+            "| ID | Target Skill | Level at Close | Graduated Date or Merged Into | Evidence |\n"
+            "|---|---|---|---|---|\n"
+            "| 113 | <a id=\"w113\"></a>Area ratio | 4/5 | 2024-04-05 | [ret5](math/log.md#ret5) |\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(self.plan(date(2024, 4, 5))["coverage"]["registered"], 0)
+
+        # A correction record cannot satisfy a focus slot or dated verification obligation.
+        self._write_active_ledger(focus_due="2024-04-04", next_check="2024-04-04 fresh variant")
+        self.log.write_text('# Observations\n- 2024-04-01: <a id="try"></a>Missed #113\n', encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.write(dict(wid=113, id="c1", track="correction", event="awaiting",
+                            block="Fix", evidence="#try", minutes=5))
+
+    def test_widless_correction_opens_and_closes_in_strict_mode(self):
+        self.config["language"] = "zh-CN"
+        (self.root / "study.config.json").write_text(json.dumps(self.config), encoding="utf-8")
+        self.log.write_text('# Observations\n- 2024-04-01: <a id="slip1"></a>Sign slip on Q1\n', encoding="utf-8")
+        self.write(dict(id="q1-slip", track="correction", event="awaiting",
+                        block="Fix Q1 sign slip", evidence="#slip1", minutes=3))
+        task, = self.plan()["blocked"]
+        self.assertEqual((task["task_id"], task["reason"], task["wid"]), ("math:corr:q1-slip", "awaiting-correction", None))
+        bundle = build_board.board_bundle(self.root, build_board.parse_vault_data(self.root, DAY), offline=True)
+        self.assertIn("待交订正", bundle["agenda"])
+        verify_board(bundle["plan"], bundle["board"])
+        self.log.write_text(self.log.read_text(encoding="utf-8") + '- 2024-04-01: <a id="slipfix"></a>Fixed Q1\n',
+                            encoding="utf-8")
+        self.write(dict(id="q1-slip", track="correction", event="done", result="verified", revision=2,
+                        block="Q1 sign fixed", evidence="#slipfix"))
+        self.assertEqual(self.plan()["blocked"], [])

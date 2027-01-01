@@ -7,6 +7,24 @@ This project follows [Semantic Versioning](https://semver.org/):
 - **`0.3.x`** — New lessons, cross-session planning and behavioral checks.
 - **`1.0.0`** — First stable release after sustained multi-subject verification.
 
+## [0.3.2] - 2027-01-01
+
+### Added
+- **Parallel written-correction tracking (`track: "correction"`)**:
+  - `@lesson` now supports `track: "correction"` with a stable `id` and optional `wid` (`task_id = "<subject>:corr:<id>"`), so one weakness can track an open written correction alongside its scheduled delayed review (`tools/lesson_records.py`, `tools/lesson_plan.py`).
+  - Correction entries allow only three states (`awaiting`, `done` with `result: "verified"`, and `retired` with `reason`), enforced in both strict and non-strict vaults with same-day `revision` conflict checks. Open corrections render in a dedicated `Awaiting corrections` (`待交订正`) section on `board.html` without consuming daily study budget (`tools/plan_view.py`).
+  - `check_obligations()` rejects any attempt to satisfy a focus slot, dated verification, or active weakness follow-up with a correction record alone.
+- **Tests**: Added regression tests for parallel correction/review tracking, strict and non-strict validation, obligation-bypass rejection, `wid`-less slip corrections, and multi-target bundle checks (`tests/test_review_handoff.py`, `tests/test_workbuddy_bundle.py`; 113 Python tests total).
+
+### Changed
+- **Self-contained per-problem grading feedback**: `skills/diagnose-work/SKILL.md` and `skills/study-mode/playbooks/diagnose-work.md` now require concise, actionable written feedback for every missed or deducted sub-part on the spot (last valid step, first invalid step, reason, and key continuation steps), plus an entry point for blank answers without guessing an unproven formula gap. The `<= 1` limit applies only to interactive HTML micro-lessons, never to per-problem explanations.
+- **Tiered correction requests & companion `.predict-gate` alignment**: Substantive misses, blank items, and micro-lesson practice items request written red-pen correction uploads (`track: "correction"`), while isolated slips and full-credit notation notes remain brief one-line reminders. When an interactive micro-lesson accompanies an already-explained graded problem, `skills/micro-lesson/SKILL.md` sets Step 0's `.predict-gate` to test a misconception contrast or condition-change prediction rather than spoiled recall.
+- **Reviewer & principles alignment**: `agents/study-reviewer.md` blocks graded-work handoffs missing per-problem explanations, unsupported formula-gap claims on blank work, or missing tiered correction tracking. `principle-wip-cap` and `principle-diagnose-first-break` match the same boundaries.
+
+### Upgrade
+- Existing vaults and logs require no migration; `@lesson` records without `track` continue working as mastery-track items.
+- Custom downstream wrappers that display `plan["blocked"]` reason labels can add `"awaiting-correction"` (`待交订正` / `Awaiting correction`).
+
 ## [0.3.1] - 2026-12-29
 
 ### Added

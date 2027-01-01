@@ -1,10 +1,10 @@
-# StudyStack `v0.3.1`
+# StudyStack `v0.3.2`
 
 **Open-source agent skills to help students and self-learners study effectively with LLMs (for Claude Code, Cursor, Codex, Antigravity, and Tencent WorkBuddy).**
 
 [中文说明 (README.zh-CN.md)](README.zh-CN.md) · [Human Guide (3 Chapters)](docs/guide/README.md) · [中文使用指南](docs/guide/README.zh-CN.md) · [Try Interactive Lesson Demo](examples/demo-lecture-right-triangle-circles.html) · [Try Dashboard Demo](examples/self-learner-vault/board.html) · [Changelog](CHANGELOG.md)
 
-**v0.3.1** requires new lessons to derive formulas before using them, connects batch follow-up recording with one-pass `--finish` planning and dashboard updates, and adds optional InkBrook card comparison/import and due-card time budgeting. New checks and integrations are opt-in; existing vaults keep working as-is. [Changelog](CHANGELOG.md) · [Two-session example](docs/guide/02-anti-fluency-loop.md)
+**v0.3.2** fixes two gaps in homework grading: every missed sub-part now gets a clear, self-contained explanation on the spot (including a starting move for blank answers without guessing an unproven formula gap), while interactive micro-lessons stay capped at 1 per submission. Substantive misses, blank items, and lesson practice also enter a parallel "Awaiting corrections" dashboard queue (`track: "correction"`) that never replaces delayed independent review. Existing vaults and logs keep working as-is. [Changelog](CHANGELOG.md) · [Grading & review workflow](docs/guide/02-anti-fluency-loop.md)
 
 ---
 
@@ -127,7 +127,7 @@ Probe prior knowledge, model one example, withdraw support and ask for closed-bo
 - **What it does**: Grades typed drafts or photographed handwritten work without hallucination—inspecting high-res original crops, transcribing visible writing before judging, tallying visible red-ink marks independently without fudging totals, and marking unclear ink as `UNREADABLE` rather than an error. Traces reasoning to the **first invalid step** (marking downstream ripple steps as `blocked / untested`) and routes it 3 ways:
   1. Missing fact, formula premise, or term → immediate flashcards (`memory-cards`);
   2. One-off slip on an already-solid skill → note in `log.md` only, no weakness ID;
-  3. Concept or route-selection gap → merge or open in `weakness-ledger.md` while enforcing the Active Focus Pool cap (`<=5` total, `<=2` per subject). Also scans unhinted correct multi-step problems for implicit review credit (FIRe).
+  3. Concept or route-selection gap → merge or open in `weakness-ledger.md` while enforcing the Active Focus Pool cap (`<=5` total, `<=2` per subject). Every missed sub-part still receives concise written feedback right away (the `<=1` cap limits interactive HTML micro-lessons only), and substantive errors or blank items enter a parallel `track: "correction"` queue on the dashboard until verified or retired. Also scans unhinted correct multi-step problems for implicit review credit (FIRe).
 - **How to use**:
   > `/study-mode` Check `physics/2026-12-06-quiz.jpg`—find the first invalid step on each missed problem, make flashcards if I missed a premise, and update my ledger.
 

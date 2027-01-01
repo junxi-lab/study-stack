@@ -43,7 +43,7 @@ On handwritten homework or quiz photos, `diagnose-work` inspects original high-r
 2. **Isolated slip** (a proven skill with a one-off copy error on the final line) → logged in `log.md` only, no weakness ID;
 3. **Concept or method gap** → merged into an existing parent item in `weakness-ledger.md` or opened as one coarse-grained item.
 
-The **Active Focus Pool** at the top of `weakness-ledger.md` holds at most **5 items total (2 per subject)** (`unlocated` and `0/5–2/5` only), keeping evening effort locked onto the single highest-urgency bottleneck. Meanwhile, unhinted correct multi-step problems are scanned for implicit review credit (FIRe) when the step is written explicitly, hits the boundary case, and occurs on a separate date.
+The **Active Focus Pool** at the top of `weakness-ledger.md` holds at most **5 items total (2 per subject)** (`unlocated` and `0/5–2/5` only), keeping evening interactive micro-lesson effort (`<= 1` per submission) locked onto the single highest-urgency bottleneck. Every missed or deducted sub-part still receives concise, self-contained written feedback on the spot so the learner knows where to start correcting, and substantive misses or blank items enter a parallel `track: "correction"` queue on the dashboard without replacing delayed independent verification. Meanwhile, unhinted correct multi-step problems are scanned for implicit review credit (FIRe) when the step is written explicitly, hits the boundary case, and occurs on a separate date.
 
 ---
 

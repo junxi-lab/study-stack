@@ -1,10 +1,10 @@
-# StudyStack `v0.3.1`
+# StudyStack `v0.3.2`
 
 **帮助学生和自学者高效利用大模型学习的开源技能套件（适用于 Claude Code、Cursor、Codex、Antigravity、腾讯 WorkBuddy）。**
 
 [English README](README.md) · [中文使用指南（3 章）](docs/guide/README.zh-CN.md) · [English Guide](docs/guide/README.md) · [点开试玩：互动讲义样板](examples/demo-lecture-right-triangle-circles.html) · [点开试玩：学习看板样板](examples/self-learner-vault/board.html) · [版本记录](CHANGELOG.md)
 
-**v0.3.1** 要求新课先讲清推导再用公式，打通了课后批量登记复测与一键校验刷新看板，并支持按需连接溪语记忆卡核对导入、将到期卡计入每日时间预算。新功能默认按需开启，旧库和旧日志可继续使用。[查看更新记录](CHANGELOG.md) · [查看上课与续课示例](docs/guide/02-anti-fluency-loop.zh-CN.md)
+**v0.3.2** 补上了批改作业后最容易漏掉的两步：每道错题当场写清错在哪、下一步怎么改（空白题也给起笔思路，不猜学生忘了哪个公式），每次最多挑 1 道最紧迫的题做互动精讲；需要回传订正稿的错题会挂进看板的“待交订正”队列（`track: "correction"`），和隔天换题复测分开记账、互不顶替。旧库和旧日志无需改动即可继续使用。[查看更新记录](CHANGELOG.md) · [查看批改与复测流程](docs/guide/02-anti-fluency-loop.zh-CN.md)
 
 ---
 
@@ -127,7 +127,7 @@ python3 tools/init_vault.py \
 - **功能**：批改做完的练习或手写试卷照片。对照片强制核对原始高清裁图、逐题抄录可见笔迹、红笔扣分独立加总（不凑卷头分，看不清的字标 `待核` 不瞎判错）。顺着推理链找**第一处出错步骤（First Break）**（后面受前步错数牵连的步骤标“受阻未测”不重复记账），分三路处理：
   1. 漏记定义、公式适用条件或生词 → 当场调用 `memory-cards` 做卡；
   2. 平时稳对、只在题末偶发抄丢负号 → 记进 `log.md` 留观，不开弱项号；
-  3. 概念混淆或不会选路 → 合并或新增到 `weakness-ledger.md`，把当前主攻池锁在上限内（默认全局 ≤5、单科 ≤2）。同时扫描同卷独立做对的综合大题，给高阶连带通过记次（FIRe）。
+  3. 概念混淆或不会选路 → 合并或新增到 `weakness-ledger.md`，把当前主攻池锁在上限内（默认全局 ≤5、单科 ≤2）。每道扣分错题仍会当场给出简明可订正讲解（每次最多 1 题的上限只管完整互动讲义），实质错题和空白题同时挂入看板“待交订正”队列（`track: "correction"`），不替代隔天换题复测。同时扫描同卷独立做对的综合大题，给高阶连带通过记次（FIRe）。
 - **怎么用**：
   > `/study-mode` 批改这张物理周测照片 `physics/2026-12-06-quiz.jpg`，找第一处错步并更新弱项表和记忆卡。
 

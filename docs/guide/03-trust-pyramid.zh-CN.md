@@ -14,8 +14,8 @@
 |---|---|---|
 | `init_vault.py` | 建库时运行 1 次 | 创建私有学习文件夹（`study.config.json`、`weakness-ledger.md`、各科 `profile.md / ledger.md / log.md / lessons/`），默认不覆盖已有文件。 |
 | `check_vault.py` | AI 每次改台账后自动运行 | 校验全库：主攻池上限（总计 ≤5、单科 ≤2）、目标日避开休息日、`4/5` 项及时移出活跃表、`profile.md` 快照不超 14 天，以及可选的 `planning` 窗口规则（主攻/定日/14 天回查、同日证据锚点与 `@lesson` 交接）。<br>`python3 tools/check_vault.py --root ../my-study-vault` |
-| `record_lesson.py` 与 `lesson_records.py` | 课后或收尾登记复测时 | 校验并将 `@lesson` JSON 交接数组批量写入 `<subject>/log.md` 的同日锚点下；默认只预览，确认后加 `--apply` 落盘。<br>`python3 tools/record_lesson.py --root ../my-study-vault --subject maths --date YYYY-MM-DD --apply` |
-| `lesson_plan.py`、`lesson_policy.py` 与 `plan_view.py` | 安排当天任务或续课 | 只读按编号合并 `@lesson` 复测、主攻池与（若已开启的）溪语到期记忆卡预算，输出今日队列、顺延日期、待回收项与截止冲突。<br>`python3 tools/lesson_plan.py --root ../my-study-vault --minutes 20 [--subject maths] [--offline]` |
+| `record_lesson.py` 与 `lesson_records.py` | 课后或收尾登记复测时 | 校验并将 `@lesson` JSON 交接数组（含跨日复测与并行的 `track: "correction"` 待交订正）批量写入 `<subject>/log.md` 的同日锚点下；默认只预览，确认后加 `--apply` 落盘。<br>`python3 tools/record_lesson.py --root ../my-study-vault --subject maths --date YYYY-MM-DD --apply` |
+| `lesson_plan.py`、`lesson_policy.py` 与 `plan_view.py` | 安排当天任务或续课 | 只读按编号合并 `@lesson` 复测、待交订正、主攻池与（若已开启的）溪语到期记忆卡预算，输出今日队列、顺延日期、待交订正、待回收项与截止冲突。<br>`python3 tools/lesson_plan.py --root ../my-study-vault --minutes 20 [--subject maths] [--offline]` |
 | `build_board.py` | AI 收尾时自动运行 | 生成单文件离线进度看板 `board.html`。加 `--finish` 在同一次运行中完成全库校验、排程与看板刷新（默认今日余时为 `0`，支持 `--minutes N`、`--offline` 与自定义看板用的 `--bundle`）。<br>`python3 tools/build_board.py --root ../my-study-vault --finish` |
 | `read_vault.py` | AI 查阅记录时自动运行 | 按弱项编号（`--item 2`）、章节标题（`--section`）或讲义纯文本（`--text`）精准读取片段，防止几万字历史撑爆上下文。 |
 | `build_lecture.py` | AI 制作讲义时自动运行 | 将 `.src.html` 组装成单文件离线 `.html`，并拦截练习框 `placeholder` 剧透、独立自测区混入预测按钮、内嵌独立题答案、漏写 `.lab-print-pair` 打印双态图，以及讲义日期早于新错卷 `--source-date` 的旧页顶替（`STALE_LESSON_LINK`）。<br>`python3 tools/build_lecture.py --check [--source-date YYYY-MM-DD] lesson.html` |

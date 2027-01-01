@@ -219,6 +219,30 @@ class WorkBuddyBundleTests(unittest.TestCase):
             self.assertIn("scripts/init_vault.py", missing_res.stdout + missing_res.stderr)
             self.assertNotIn("tools/init_vault.py", missing_res.stdout + missing_res.stderr)
 
+    def test_grading_feedback_and_correction_loop_present_in_all_targets(self):
+        for target in ("universal", "cursor", "claude-code", "workbuddy"):
+            with self.subTest(target=target):
+                if target == "workbuddy":
+                    root = WORKBUDDY_SKILL_DIR
+                    diagnose = root / "references/skills/diagnose-work.md"
+                    micro = root / "references/skills/micro-lesson.md"
+                    finish = root / "references/skills/study-finish.md"
+                    playbook = root / "references/playbooks/diagnose-work.md"
+                    reviewer = root / "references/agents/study-reviewer.md"
+                else:
+                    root = REPO_ROOT / "dist" / target
+                    diagnose = root / "skills/diagnose-work/SKILL.md"
+                    micro = root / "skills/micro-lesson/SKILL.md"
+                    finish = root / "skills/study-finish/SKILL.md"
+                    playbook = root / "skills/study-mode/playbooks/diagnose-work.md"
+                    reviewer = root / "agents/study-reviewer.md"
+                self.assertIn("Per-Problem Student Feedback", diagnose.read_text(encoding="utf-8"))
+                self.assertIn('track: "correction"', diagnose.read_text(encoding="utf-8"))
+                self.assertIn("misconception contrast", micro.read_text(encoding="utf-8"))
+                self.assertIn('track: "correction"', finish.read_text(encoding="utf-8"))
+                self.assertIn("per-problem student feedback", playbook.read_text(encoding="utf-8"))
+                self.assertIn("Graded-Work Per-Problem Feedback", reviewer.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
